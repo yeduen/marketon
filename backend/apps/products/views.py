@@ -2,7 +2,7 @@ from rest_framework import viewsets, status, parsers
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.pagination import PageNumberPagination
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from django.db import transaction, models
 from django.shortcuts import get_object_or_404
 
@@ -21,10 +21,11 @@ class ProductPagination(PageNumberPagination):
 
 class ProductViewSet(viewsets.ModelViewSet):
     """
-    상품 ViewSet
+    상품 ViewSet (조회는 누구나, 등록·수정·삭제는 로그인한 사용자만)
     """
     queryset = Product.objects.all()
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticatedOrReadOnly]
+    ordering_choices = ('price', '-price', 'created_at', '-created_at')
     pagination_class = ProductPagination
     parser_classes = [parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser]
     
@@ -37,6 +38,10 @@ class ProductViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = Product.objects.all()
+        
+        # 로그인하지 않은 방문자에게는 판매 중인 상품만 공개
+        if not self.request.user.is_authenticated:
+            queryset = queryset.filter(is_active=True)
         
         # 검색 필터
         search = self.request.query_params.get('search', None)
@@ -53,7 +58,12 @@ class ProductViewSet(viewsets.ModelViewSet):
         if is_active is not None:
             queryset = queryset.filter(is_active=is_active.lower() == 'true')
         
-        return queryset.prefetch_related('images')
+        # 정렬 (허용한 값만, 페이지가 섞이지 않도록 id로 순서 고정)
+        ordering = self.request.query_params.get('ordering')
+        if ordering not in self.ordering_choices:
+            ordering = '-created_at'
+        
+        return queryset.order_by(ordering, '-id').select_related('created_by').prefetch_related('images')
 
     @action(detail=True, methods=['post'], url_path='reorder-images')
     def reorder_images(self, request, pk=None):
@@ -173,7 +183,8 @@ class ProductViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['get'], url_path='categories')
     def categories(self, request):
         """사용 가능한 카테고리 목록"""
-        categories = Product.objects.values_list('category', flat=True).distinct()
+        # 기본 정렬(created_at)이 남아 있으면 distinct가 중복을 걸러내지 못함
+        categories = self.get_queryset().order_by('category').values_list('category', flat=True).distinct()
         return Response(list(categories))
 
     @action(detail=False, methods=['get'], url_path='search')

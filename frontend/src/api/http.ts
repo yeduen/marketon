@@ -4,6 +4,8 @@ declare module 'axios' {
   interface AxiosRequestConfig {
     // 401이어도 로그인 화면으로 보내지 않음 (공개 화면에서 로그인 상태만 확인할 때)
     skipLoginRedirect?: boolean
+    // 로그인 없이도 볼 수 있는 요청. 로그인이 만료됐으면 토큰 없이 다시 요청함
+    publicRequest?: boolean
   }
 }
 
@@ -12,9 +14,15 @@ type RetriableRequest = InternalAxiosRequestConfig & { _retried?: boolean }
 function clearSession(request?: RetriableRequest) {
   localStorage.removeItem('access_token')
   localStorage.removeItem('refresh_token')
+  if (request?.publicRequest) {
+    request._retried = true
+    request.headers.delete('Authorization')
+    return httpClient.request(request)
+  }
   if (!request?.skipLoginRedirect && window.location.pathname !== '/login') {
     window.location.href = '/login'
   }
+  return undefined
 }
 
 // API Base URL from environment variable
@@ -102,16 +110,19 @@ httpClient.interceptors.response.use(
           } else {
             // refresh 실패 시 로그아웃
             console.warn('🔒 Token refresh failed. Please login again.')
-            clearSession(originalRequest)
+            const retry = clearSession(originalRequest)
+            if (retry) return retry
           }
         } catch (refreshError) {
           console.error('❌ Token refresh error:', refreshError)
-          clearSession(originalRequest)
+          const retry = clearSession(originalRequest)
+          if (retry) return retry
         }
       } else {
         // refresh token이 없으면 바로 로그아웃
         console.warn('🔒 No refresh token. Please login again.')
-        clearSession(originalRequest)
+        const retry = clearSession(originalRequest)
+        if (retry) return retry
       }
     }
     

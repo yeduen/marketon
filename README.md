@@ -23,7 +23,14 @@ python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
 # 처음 한 번: 아래 "환경변수 설정"에 따라 backend/.env 생성
+python manage.py migrate
 python manage.py runserver 0.0.0.0:8000
+```
+
+샘플 상품 11개를 넣으려면 관리자 계정을 만든 뒤 실행합니다. 이미 있는 상품은 건드리지 않습니다.
+```powershell
+python manage.py createsuperuser
+python manage.py seed_sample_products
 ```
 
 ### 프론트엔드 실행

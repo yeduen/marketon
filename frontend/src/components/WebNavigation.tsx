@@ -26,6 +26,12 @@ const WebNavigation: React.FC = () => {
     if (event.pointerType === 'mouse') setShowCategories(open)
   }
 
+  const handleSearch = (event: React.FormEvent) => {
+    event.preventDefault()
+    const query = searchQuery.trim()
+    navigate(query ? `/products?search=${encodeURIComponent(query)}` : '/products')
+  }
+
   const openCategory = (name: string) => {
     setShowCategories(false)
     navigate(`/categories/${encodeURIComponent(name)}`)
@@ -39,12 +45,13 @@ const WebNavigation: React.FC = () => {
           <span aria-hidden="true">🌱</span> MarketOn
         </button>
 
-        <IonSearchbar
-          className="web-nav__search"
-          placeholder="농산물을 검색해보세요"
-          value={searchQuery}
-          onIonInput={(e) => setSearchQuery(e.detail.value || '')}
-        />
+        <form className="web-nav__search" role="search" onSubmit={handleSearch}>
+          <IonSearchbar
+            placeholder="농산물을 검색해보세요"
+            value={searchQuery}
+            onIonInput={(e) => setSearchQuery(e.detail.value || '')}
+          />
+        </form>
 
         <div className="web-nav__icons">
           <IonButton fill="clear" aria-label="장바구니" onClick={() => navigate('/cart')}>

@@ -19,7 +19,7 @@ class ProductAdmin(admin.ModelAdmin):
     
     fieldsets = (
         ('기본 정보', {
-            'fields': ('name', 'description', 'category')
+            'fields': ('name', 'description', 'category', 'image_url')
         }),
         ('가격 및 재고', {
             'fields': ('price', 'stock')

@@ -36,6 +36,9 @@
 .web-nav__search {
   flex: 1;
   max-width: 500px;
+}
+
+.web-nav__search ion-searchbar {
   padding: 0;
   --background: var(--background-light);
   --border-radius: 25px;
