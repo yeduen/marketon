@@ -1,0 +1,179 @@
+.web-nav {
+  padding-top: var(--ion-safe-area-top, 0);
+  background: var(--background-color);
+  color: var(--text-primary);
+}
+
+.web-nav button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.web-nav__top,
+.web-nav__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 2rem;
+}
+
+.web-nav__top {
+  border-bottom: 1px solid var(--border-light);
+}
+
+.web-nav .web-nav__logo {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--primary-light);
+  font-size: 1.8rem;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.web-nav__search {
+  flex: 1;
+  max-width: 500px;
+  padding: 0;
+  --background: var(--background-light);
+  --border-radius: 25px;
+  --box-shadow: none;
+}
+
+.web-nav__icons,
+.web-nav__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.web-nav__icons ion-button {
+  --color: var(--text-secondary);
+}
+
+.web-nav__actions ion-button {
+  --background: var(--primary-light);
+}
+
+.web-nav__actions ion-button[fill='outline'] {
+  --background: transparent;
+  --color: var(--primary-light);
+  --border-color: var(--primary-light);
+}
+
+.web-nav__menu {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+}
+
+.web-nav__menu ion-button {
+  flex-shrink: 0;
+  --color: var(--text-primary);
+  --color-hover: var(--primary-light);
+  font-weight: 500;
+}
+
+.web-nav__categories {
+  position: relative;
+}
+
+.web-nav__categories-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--background-light);
+  font-weight: 600 !important;
+  white-space: nowrap;
+}
+
+.web-nav__dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+  width: min(420px, calc(100vw - 2rem));
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.web-nav__dropdown button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+}
+
+.web-nav__dropdown button:hover {
+  background: var(--background-light);
+}
+
+.web-nav__dropdown strong,
+.web-nav__dropdown small {
+  display: block;
+}
+
+.web-nav__dropdown small {
+  color: var(--text-secondary);
+}
+
+.web-nav__category-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  color: white;
+}
+
+@media (max-width: 900px) {
+  .web-nav__top,
+  .web-nav__bottom {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    padding: 0.25rem 0.75rem;
+  }
+
+  .web-nav .web-nav__logo {
+    font-size: 1.25rem;
+  }
+
+  .web-nav__icons {
+    gap: 0;
+  }
+
+  .web-nav__icons ion-button {
+    --padding-start: 0.4rem;
+    --padding-end: 0.4rem;
+    margin: 0;
+  }
+
+  .web-nav__menu {
+    scrollbar-width: none;
+  }
+
+  .web-nav__search,
+  .web-nav__menu {
+    order: 1;
+    flex: 1 0 100%;
+    max-width: 100%;
+  }
+}

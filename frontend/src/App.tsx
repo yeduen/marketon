@@ -9,7 +9,9 @@ import { AuthProvider } from '@/contexts/AuthContext'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 
 // Pages
+import HomePage from '@/pages/HomePage'
 import LoginPage from '@/pages/LoginPage'
+import ComingSoonPage from '@/pages/ComingSoonPage'
 import DashboardPage from '@/pages/DashboardPage'
 import TestApiPage from '@/pages/TestApiPage'
 import TestProductsPage from '@/pages/TestProductsPage'
@@ -26,14 +28,23 @@ const App: React.FC = () => {
       <AuthProvider>
         <Routes>
           {/* Public Routes */}
+          <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
           
           {/* Protected Routes */}
           <Route path="/dashboard" element={<ProtectedRoute component={DashboardPage} />} />
-          <Route path="/profile" element={<ProtectedRoute component={() => <div>Profile Page</div>} />} />
-          <Route path="/products" element={<ProtectedRoute component={() => <div>Products Page</div>} />} />
-          <Route path="/cart" element={<ProtectedRoute component={() => <div>Cart Page</div>} />} />
-          <Route path="/wishlist" element={<ProtectedRoute component={() => <div>Wishlist Page</div>} />} />
+
+          {/* 아직 옮기지 않은 화면 */}
+          <Route path="/register" element={<ComingSoonPage title="회원가입" />} />
+          <Route path="/products" element={<ComingSoonPage title="전체상품" />} />
+          <Route path="/categories/:name" element={<ComingSoonPage title="카테고리별 상품" />} />
+          <Route path="/cart" element={<ComingSoonPage title="장바구니" />} />
+          <Route path="/wishlist" element={<ComingSoonPage title="찜한 상품" />} />
+          <Route path="/profile" element={<ComingSoonPage title="내 정보" />} />
+          <Route path="/farmers" element={<ComingSoonPage title="농부스토리" />} />
+          <Route path="/events" element={<ComingSoonPage title="이벤트" />} />
+          <Route path="/support" element={<ComingSoonPage title="고객지원" />} />
+          <Route path="/about" element={<ComingSoonPage title="회사소개" />} />
           
           {/* API Test Routes */}
           <Route path="/test" element={<TestApiPage />} />
@@ -41,11 +52,8 @@ const App: React.FC = () => {
           <Route path="/test/carts" element={<TestCartsPage />} />
           <Route path="/test/orders" element={<TestOrdersPage />} />
           
-          {/* Default redirect */}
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          
-          {/* Catch all - redirect to dashboard */}
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          {/* Catch all - redirect to home */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>
     </IonApp>

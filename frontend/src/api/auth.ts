@@ -51,15 +51,15 @@ export const authApi = {
       
       // Handle specific error cases
       if (error.response?.status === 400) {
-        throw new Error('Invalid credentials. Please check your username and password.')
+        throw new Error('아이디 또는 비밀번호가 올바르지 않습니다.')
       } else if (error.response?.status === 404) {
-        throw new Error('Login endpoint not found. Please check backend configuration.')
+        throw new Error('로그인 서버를 찾을 수 없습니다.')
       } else if (error.response?.status === 500) {
-        throw new Error('Server error. Please try again later.')
+        throw new Error('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.')
       } else if (!error.response) {
-        throw new Error('Network error. Please check your connection.')
+        throw new Error('서버에 연결할 수 없습니다. 네트워크를 확인해주세요.')
       } else {
-        throw new Error(error.response?.data?.message || 'Login failed. Please try again.')
+        throw new Error(error.response?.data?.message || '로그인에 실패했습니다. 다시 시도해주세요.')
       }
     }
   },
@@ -101,7 +101,7 @@ export const authApi = {
       } else if (error.response?.status === 404) {
         throw new Error('Registration endpoint not found. Please check backend configuration.')
       } else if (!error.response) {
-        throw new Error('Network error. Please check your connection.')
+        throw new Error('서버에 연결할 수 없습니다. 네트워크를 확인해주세요.')
       } else {
         throw new Error(error.response?.data?.message || 'Registration failed. Please try again.')
       }
@@ -142,7 +142,7 @@ export const authApi = {
    */
   async getProfile(): Promise<any> {
     try {
-      const response = await httpClient.get('/auth/profile/')
+      const response = await httpClient.get('/auth/profile/', { skipLoginRedirect: true })
       return response.data
     } catch (error: any) {
       console.error('👤 Profile fetch failed:', error.response?.data || error.message)

@@ -1,7 +1,7 @@
 import React from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
-import { IonLoading, IonContent, IonText } from '@ionic/react'
+import { IonContent, IonSpinner, IonText } from '@ionic/react'
 
 interface ProtectedRouteProps {
   component: React.ComponentType<any>
@@ -20,9 +20,11 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   if (isLoading) {
     return (
       <IonContent className="ion-padding">
-        <IonLoading isOpen={true} message="Loading..." />
+        {/* IonLoading은 화면 이동 후에도 남아 로그인 화면을 가려서 쓰지 않음 */}
         <div style={{ textAlign: 'center', marginTop: '50px' }}>
-          <IonText color="medium">Initializing...</IonText>
+          <IonSpinner name="crescent" />
+          <br />
+          <IonText color="medium">불러오는 중...</IonText>
         </div>
       </IonContent>
     )

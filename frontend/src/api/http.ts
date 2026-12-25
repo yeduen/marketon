@@ -1,6 +1,21 @@
 import axios, { AxiosInstance, AxiosResponse, AxiosError, InternalAxiosRequestConfig } from 'axios'
 
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    // 401이어도 로그인 화면으로 보내지 않음 (공개 화면에서 로그인 상태만 확인할 때)
+    skipLoginRedirect?: boolean
+  }
+}
+
 type RetriableRequest = InternalAxiosRequestConfig & { _retried?: boolean }
+
+function clearSession(request?: RetriableRequest) {
+  localStorage.removeItem('access_token')
+  localStorage.removeItem('refresh_token')
+  if (!request?.skipLoginRedirect && window.location.pathname !== '/login') {
+    window.location.href = '/login'
+  }
+}
 
 // API Base URL from environment variable
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api').replace(/\/+$/, '')
@@ -86,34 +101,17 @@ httpClient.interceptors.response.use(
             }
           } else {
             // refresh 실패 시 로그아웃
-            localStorage.removeItem('access_token')
-            localStorage.removeItem('refresh_token')
-            if (typeof window !== 'undefined') {
-              console.warn('🔒 Token refresh failed. Please login again.')
-              if (window.location.pathname !== '/login') {
-                window.location.href = '/login'
-              }
-            }
+            console.warn('🔒 Token refresh failed. Please login again.')
+            clearSession(originalRequest)
           }
         } catch (refreshError) {
           console.error('❌ Token refresh error:', refreshError)
-          localStorage.removeItem('access_token')
-          localStorage.removeItem('refresh_token')
-          if (typeof window !== 'undefined') {
-            if (window.location.pathname !== '/login') {
-              window.location.href = '/login'
-            }
-          }
+          clearSession(originalRequest)
         }
       } else {
         // refresh token이 없으면 바로 로그아웃
-        localStorage.removeItem('access_token')
-        if (typeof window !== 'undefined') {
-          console.warn('🔒 No refresh token. Please login again.')
-          if (window.location.pathname !== '/login') {
-            window.location.href = '/login'
-          }
-        }
+        console.warn('🔒 No refresh token. Please login again.')
+        clearSession(originalRequest)
       }
     }
     

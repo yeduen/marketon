@@ -1,0 +1,322 @@
+/* MarketOn Theme inspired by BestFruit Design */
+
+:root {
+  /* 베스트프룻 스타일 컬러 팔레트 */
+  --primary-color: #2e7d32;        /* 메인 그린 */
+  --primary-light: #4caf50;        /* 라이트 그린 */
+  --primary-dark: #1b5e20;         /* 다크 그린 */
+  --secondary-color: #ff9800;      /* 오렌지 액센트 */
+  --accent-color: #ffc107;         /* 골드 액센트 */
+  
+  /* 배경 컬러 */
+  --background-color: #ffffff;
+  --background-light: #f8f9fa;
+  --background-gray: #f5f5f5;
+  
+  /* 텍스트 컬러 */
+  --text-primary: #333333;
+  --text-secondary: #666666;
+  --text-light: #999999;
+  --text-white: #ffffff;
+  
+  /* 보더 컬러 */
+  --border-color: #e0e0e0;
+  --border-light: #f0f0f0;
+  
+  /* 그림자 */
+  --shadow-light: 0 2px 8px rgba(0, 0, 0, 0.1);
+  --shadow-medium: 0 4px 16px rgba(0, 0, 0, 0.15);
+  --shadow-heavy: 0 8px 32px rgba(0, 0, 0, 0.2);
+  
+  /* 폰트 */
+  --font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 2rem;
+  
+  /* 간격 */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
+  
+  /* 보더 라디우스 */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  
+  /* 트랜지션 */
+  --transition-fast: 0.15s ease;
+  --transition-base: 0.2s ease;
+  --transition-slow: 0.3s ease;
+}
+
+/* Ionic Variables */
+:root {
+  /** primary **/
+  --ion-color-primary: #3880ff;
+  --ion-color-primary-rgb: 56, 128, 255;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #3171e0;
+  --ion-color-primary-tint: #479dff;
+
+  /** secondary **/
+  --ion-color-secondary: #3dc2ff;
+  --ion-color-secondary-rgb: 61, 194, 255;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #36abe0;
+  --ion-color-secondary-tint: #50c8ff;
+
+  /** tertiary **/
+  --ion-color-tertiary: #5260ff;
+  --ion-color-tertiary-rgb: 82, 96, 255;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #4854e0;
+  --ion-color-tertiary-tint: #6370ff;
+
+  /** success **/
+  --ion-color-success: #2dd36f;
+  --ion-color-success-rgb: 45, 211, 111;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #28ba62;
+  --ion-color-success-tint: #42d77d;
+
+  /** warning **/
+  --ion-color-warning: #ffc409;
+  --ion-color-warning-rgb: 255, 196, 9;
+  --ion-color-warning-contrast: #000000;
+  --ion-color-warning-contrast-rgb: 0, 0, 0;
+  --ion-color-warning-shade: #e0ac08;
+  --ion-color-warning-tint: #ffca22;
+
+  /** danger **/
+  --ion-color-danger: #eb445a;
+  --ion-color-danger-rgb: 235, 68, 90;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #cf3c4f;
+  --ion-color-danger-tint: #ed576b;
+
+  /** dark **/
+  --ion-color-dark: #222428;
+  --ion-color-dark-rgb: 34, 36, 40;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-contrast-rgb: 255, 255, 255;
+  --ion-color-dark-shade: #1e2023;
+  --ion-color-dark-tint: #383a3e;
+
+  /** medium **/
+  --ion-color-medium: #92949c;
+  --ion-color-medium-rgb: 146, 148, 156;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #808289;
+  --ion-color-medium-tint: #9d9fa6;
+
+  /** light **/
+  --ion-color-light: #f4f5f8;
+  --ion-color-light-rgb: 244, 245, 248;
+  --ion-color-light-contrast: #000000;
+  --ion-color-light-contrast-rgb: 0, 0, 0;
+  --ion-color-light-shade: #d7d8da;
+  --ion-color-light-tint: #f5f6f9;
+
+  /* 접근성 최적화 */
+  --ion-page-transition-duration: 300ms;
+  --ion-page-transition-timing: cubic-bezier(0.4, 0, 0.2, 1);
+  
+  /* 포커스 관리 */
+  --ion-focus-outline: 2px solid var(--ion-color-primary);
+  --ion-focus-outline-offset: 2px;
+}
+
+/* 접근성 개선을 위한 전역 스타일 */
+.ion-page-hidden {
+  pointer-events: none !important;
+}
+
+/* 커스텀 로딩 스타일 */
+.custom-loading {
+  --backdrop-opacity: 0.3;
+}
+
+.custom-loading ion-backdrop {
+  pointer-events: none !important;
+}
+
+.custom-loading .loading-wrapper {
+  pointer-events: none !important;
+}
+
+/* aria-hidden 경고 해결 */
+.overlay-hidden {
+  pointer-events: none !important;
+}
+
+.overlay-hidden * {
+  pointer-events: none !important;
+}
+
+ion-loading[aria-hidden="true"] {
+  pointer-events: none !important;
+}
+
+ion-loading[aria-hidden="true"] * {
+  pointer-events: none !important;
+}
+
+/* 추가 접근성 해결 */
+ion-loading.overlay-hidden {
+  pointer-events: none !important;
+}
+
+ion-loading.overlay-hidden * {
+  pointer-events: none !important;
+}
+
+/* 포커스 관련 문제 해결 */
+ion-loading:focus {
+  outline: none !important;
+}
+
+ion-loading *:focus {
+  outline: none !important;
+}
+
+/* inert 속성 대체 */
+ion-loading[aria-hidden="true"] {
+  pointer-events: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+}
+
+.ion-page-hidden * {
+  pointer-events: none !important;
+}
+
+/* 포커스 표시 개선 */
+*:focus {
+  outline: var(--ion-focus-outline);
+  outline-offset: var(--ion-focus-outline-offset);
+}
+
+/* 버튼 포커스 개선 */
+ion-button:focus {
+  outline: var(--ion-focus-outline);
+  outline-offset: var(--ion-focus-outline-offset);
+}
+
+/* 페이지 전환 애니메이션 최적화 */
+.ion-page {
+  transition: transform var(--ion-page-transition-duration) var(--ion-page-transition-timing);
+}
+
+/* 로딩 상태 스타일 */
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  font-size: 1.2rem;
+  color: var(--ion-color-medium);
+}
+
+/* 베스트프룻 스타일 유틸리티 클래스 */
+.premium-card {
+  background: white;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-light);
+  border: 1px solid var(--border-light);
+  transition: var(--transition-base);
+}
+
+.premium-card:hover {
+  box-shadow: var(--shadow-medium);
+  transform: translateY(-2px);
+}
+
+.premium-button {
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md) var(--spacing-lg);
+  font-weight: 600;
+  font-size: var(--font-size-base);
+  transition: var(--transition-base);
+  cursor: pointer;
+}
+
+.premium-button:hover {
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-color) 100%);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-medium);
+}
+
+.premium-text {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.premium-price {
+  color: var(--primary-color);
+  font-weight: 700;
+  font-size: var(--font-size-lg);
+}
+
+.premium-badge {
+  background: var(--secondary-color);
+  color: white;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+/* 베스트프룻 스타일 그리드 */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--spacing-lg);
+  padding: var(--spacing-md);
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+}
+
+/* 베스트프룻 스타일 헤더 */
+.premium-header {
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+  color: white;
+  padding: var(--spacing-xl) var(--spacing-md);
+  text-align: center;
+}
+
+.premium-header h1 {
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+  margin-bottom: var(--spacing-sm);
+}
+
+.premium-header p {
+  font-size: var(--font-size-lg);
+  opacity: 0.9;
+  margin: 0;
+}
