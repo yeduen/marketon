@@ -2,9 +2,9 @@ import os
 from PIL import Image
 from django.conf import settings
 from rest_framework import status
-from rest_framework.decorators import api_view, parser_classes
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework.parsers import MultiPartParser, FormParser
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from .models import UploadedFile, UploadedImage
@@ -21,7 +21,7 @@ class FileUploadView(APIView):
     File upload endpoint for testing media directory
     """
     parser_classes = (MultiPartParser, FormParser)
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
     
     def post(self, request):
         serializer = FileUploadSerializer(data=request.data)
@@ -53,7 +53,7 @@ class ImageUploadView(APIView):
     Image upload endpoint for testing media directory
     """
     parser_classes = (MultiPartParser, FormParser)
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
     
     def post(self, request):
         serializer = ImageUploadSerializer(data=request.data)
@@ -90,9 +90,9 @@ class ImageUploadView(APIView):
 
 class FileListView(APIView):
     """
-    List all uploaded files
+    List all uploaded files (admin only)
     """
-    permission_classes = [AllowAny]
+    permission_classes = [IsAdminUser]
     
     def get(self, request):
         files = UploadedFile.objects.all().order_by('-uploaded_at')
@@ -105,9 +105,9 @@ class FileListView(APIView):
 
 class ImageListView(APIView):
     """
-    List all uploaded images
+    List all uploaded images (admin only)
     """
-    permission_classes = [AllowAny]
+    permission_classes = [IsAdminUser]
     
     def get(self, request):
         images = UploadedImage.objects.all().order_by('-uploaded_at')
@@ -119,9 +119,10 @@ class ImageListView(APIView):
 
 
 @api_view(['GET'])
+@permission_classes([IsAdminUser])
 def media_info(request):
     """
-    Get media directory information for testing
+    Get media directory information for testing (admin only: it reveals server paths)
     """
     media_root = settings.MEDIA_ROOT
     static_root = settings.STATIC_ROOT if hasattr(settings, 'STATIC_ROOT') else None
