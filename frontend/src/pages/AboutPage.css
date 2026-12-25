@@ -57,7 +57,7 @@
 
 .about-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: 1.5rem;
 }
 
@@ -132,23 +132,72 @@
 }
 
 .about-timeline strong,
-.about-stats strong {
+.about-facts strong {
   color: var(--primary-light);
 }
 
-.about-stats {
+.about-facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 2rem;
 }
 
-.about-stats strong {
+.about-facts strong {
   display: block;
   font-size: 2rem;
 }
 
-.about-stats span {
+.about-facts span {
   color: var(--text-secondary);
+}
+
+.about-story {
+  max-width: 800px;
+}
+
+.about-story blockquote {
+  margin: 0 0 2rem;
+  color: var(--primary-color);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+/* 소스의 줄바꿈이 화면에 그대로 나오지 않게 함 */
+.about-story > p {
+  margin-bottom: 1rem;
+  white-space: normal;
+}
+
+.about-table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.about-table th,
+.about-table td {
+  padding: 1rem 0.5rem;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-secondary);
+}
+
+.about-table th {
+  color: var(--text-primary);
+}
+
+.about-table th:last-child,
+.about-table td:last-child {
+  background: var(--background-light);
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+.about-section > .about-note {
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
 }
 
 .about-cta {
