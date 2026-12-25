@@ -11,6 +11,9 @@ import { ProtectedRoute } from '@/components/ProtectedRoute'
 // Pages
 import HomePage from '@/pages/HomePage'
 import LoginPage from '@/pages/LoginPage'
+import AboutPage from '@/pages/AboutPage'
+import ProductListPage from '@/pages/ProductListPage'
+import ProductDetailPage from '@/pages/ProductDetailPage'
 import ComingSoonPage from '@/pages/ComingSoonPage'
 import DashboardPage from '@/pages/DashboardPage'
 import TestApiPage from '@/pages/TestApiPage'
@@ -30,21 +33,22 @@ const App: React.FC = () => {
           {/* Public Routes */}
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/products" element={<ProductListPage />} />
+          <Route path="/products/:id" element={<ProductDetailPage />} />
+          <Route path="/categories/:name" element={<ProductListPage />} />
+          <Route path="/about" element={<AboutPage />} />
           
           {/* Protected Routes */}
           <Route path="/dashboard" element={<ProtectedRoute component={DashboardPage} />} />
 
           {/* 아직 옮기지 않은 화면 */}
           <Route path="/register" element={<ComingSoonPage title="회원가입" />} />
-          <Route path="/products" element={<ComingSoonPage title="전체상품" />} />
-          <Route path="/categories/:name" element={<ComingSoonPage title="카테고리별 상품" />} />
           <Route path="/cart" element={<ComingSoonPage title="장바구니" />} />
           <Route path="/wishlist" element={<ComingSoonPage title="찜한 상품" />} />
           <Route path="/profile" element={<ComingSoonPage title="내 정보" />} />
           <Route path="/farmers" element={<ComingSoonPage title="농부스토리" />} />
           <Route path="/events" element={<ComingSoonPage title="이벤트" />} />
           <Route path="/support" element={<ComingSoonPage title="고객지원" />} />
-          <Route path="/about" element={<ComingSoonPage title="회사소개" />} />
           
           {/* API Test Routes */}
           <Route path="/test" element={<TestApiPage />} />

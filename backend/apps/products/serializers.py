@@ -39,16 +39,22 @@ class ProductSerializer(serializers.ModelSerializer):
     images = ProductImageSerializer(many=True, read_only=True)
     main_image = ProductImageSerializer(read_only=True)
     image_count = serializers.ReadOnlyField()
-    created_by = serializers.ReadOnlyField(source='created_by.username')
+    created_by = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
         fields = [
             'id', 'name', 'description', 'price', 'category', 'stock',
             'is_active', 'created_by', 'created_at', 'updated_at',
-            'images', 'main_image', 'image_count'
+            'image_url', 'images', 'main_image', 'image_count'
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
+
+    def get_created_by(self, obj):
+        # 로그인 아이디이므로 로그인하지 않은 방문자에게는 숨김
+        if self.context['request'].user.is_authenticated:
+            return obj.created_by.username
+        return None
 
 
 class ProductResponseMixin:

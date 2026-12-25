@@ -1,6 +1,14 @@
 import { httpClient } from './http'
 
 // Types
+export interface ProductImageInfo {
+  id: number
+  image_url: string | null
+  alt_text: string
+  order: number
+  is_main: boolean
+}
+
 export interface Product {
   id: number
   name: string
@@ -9,6 +17,7 @@ export interface Product {
   category: string
   stock: number
   image_url?: string
+  images?: ProductImageInfo[]
   created_at: string
   updated_at: string
 }
@@ -37,6 +46,7 @@ export interface ProductListParams {
   search?: string
   category?: string
   ordering?: string
+  is_active?: boolean
 }
 
 // API Functions
@@ -53,11 +63,12 @@ export const productsApi = {
       if (params?.search) searchParams.append('search', params.search)
       if (params?.category) searchParams.append('category', params.category)
       if (params?.ordering) searchParams.append('ordering', params.ordering)
+      if (params?.is_active !== undefined) searchParams.append('is_active', String(params.is_active))
 
       const queryString = searchParams.toString()
       const url = `/products/${queryString ? `?${queryString}` : ''}`
       
-      const response = await httpClient.get<ProductListResponse>(url)
+      const response = await httpClient.get<ProductListResponse>(url, { publicRequest: true })
       return response.data
     } catch (error) {
       console.error('Products list API error:', error)
@@ -70,7 +81,7 @@ export const productsApi = {
    */
   detail: async (id: number): Promise<Product> => {
     try {
-      const response = await httpClient.get<Product>(`/products/${id}/`)
+      const response = await httpClient.get<Product>(`/products/${id}/`, { publicRequest: true })
       return response.data
     } catch (error) {
       console.error('Product detail API error:', error)

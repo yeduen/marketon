@@ -1,0 +1,109 @@
+.product-list {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.product-list h1 {
+  margin: 0 0 0.5rem;
+  color: var(--text-primary);
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  font-weight: 700;
+  text-align: center;
+}
+
+.product-list__intro {
+  margin: 0 0 1.5rem;
+  color: var(--text-secondary);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.product-list__filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.product-list__filters button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  background: white;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.product-list__filters .active {
+  border-color: var(--primary-color);
+  background: var(--primary-color);
+  color: white;
+}
+
+.product-list__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1.5rem 0 1rem;
+  color: var(--text-secondary);
+}
+
+.product-list__toolbar select {
+  padding: 0.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: white;
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.product-list__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, calc(50% - 0.5rem)), 1fr));
+  gap: 1rem;
+}
+
+.product-list__card {
+  overflow: hidden;
+  border-radius: 12px;
+  background: white;
+  box-shadow: var(--shadow-medium);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+
+.product-list__card:hover {
+  transform: translateY(-4px);
+}
+
+.product-list__card > div:last-child {
+  padding: 1rem;
+}
+
+.product-list__card small {
+  color: var(--text-secondary);
+}
+
+.product-list__card h2 {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.product-list__card strong {
+  color: var(--primary-color);
+  font-size: 1.1rem;
+}
+
+.product-list__soldout {
+  margin-left: 0.5rem;
+  color: var(--ion-color-danger);
+}
+
+.product-list__status {
+  padding: 2rem 0;
+  text-align: center;
+}
