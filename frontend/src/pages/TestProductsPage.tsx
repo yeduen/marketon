@@ -115,28 +115,15 @@ const TestProductsPage: React.FC = () => {
       formDataToSend.append('stock', formData.stock.toString())
       formDataToSend.append('is_active', 'true')
       
-      // 이미지들 추가
+      // 이미지들 추가 (DRF 중첩 목록 형식: images[0]image)
       images.forEach((image, index) => {
-        formDataToSend.append(`images[${index}][image]`, image.file)
-        formDataToSend.append(`images[${index}][alt_text]`, image.altText)
-        formDataToSend.append(`images[${index}][order]`, image.order.toString())
-        formDataToSend.append(`images[${index}][is_main]`, image.isMain.toString())
+        formDataToSend.append(`images[${index}]image`, image.file)
+        formDataToSend.append(`images[${index}]alt_text`, image.altText)
+        formDataToSend.append(`images[${index}]order`, image.order.toString())
+        formDataToSend.append(`images[${index}]is_main`, image.isMain.toString())
       })
 
-      // API 호출 (FormData 사용)
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/products/`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
-        },
-        body: formDataToSend,
-      })
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-
-      const newProduct = await response.json()
+      const newProduct = await productsApi.createWithImages(formDataToSend)
       setProducts(prev => [newProduct, ...prev])
       
       // 폼 초기화

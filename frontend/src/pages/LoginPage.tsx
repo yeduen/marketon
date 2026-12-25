@@ -119,7 +119,7 @@ const LoginPage: React.FC = () => {
                   <IonInput
                     type="text"
                     value={formData.username}
-                    onIonChange={e => handleInputChange('username', e.detail.value || '')}
+                    onIonInput={e => handleInputChange('username', e.detail.value || '')}
                     placeholder="Enter your username"
                     required
                     disabled={state.isLoading}
@@ -132,7 +132,7 @@ const LoginPage: React.FC = () => {
                   <IonInput
                     type="password"
                     value={formData.password}
-                    onIonChange={e => handleInputChange('password', e.detail.value || '')}
+                    onIonInput={e => handleInputChange('password', e.detail.value || '')}
                     placeholder="Enter your password"
                     required
                     disabled={state.isLoading}

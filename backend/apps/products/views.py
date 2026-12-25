@@ -1,6 +1,7 @@
 from rest_framework import viewsets, status, parsers
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated
 from django.db import transaction, models
 from django.shortcuts import get_object_or_404
@@ -12,12 +13,19 @@ from .serializers import (
 )
 
 
+class ProductPagination(PageNumberPagination):
+    page_size = 20
+    page_size_query_param = 'page_size'
+    max_page_size = 100
+
+
 class ProductViewSet(viewsets.ModelViewSet):
     """
     상품 ViewSet
     """
     queryset = Product.objects.all()
     permission_classes = [IsAuthenticated]
+    pagination_class = ProductPagination
     parser_classes = [parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser]
     
     def get_serializer_class(self):

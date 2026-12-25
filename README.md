@@ -22,6 +22,7 @@ cd backend
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
+# 처음 한 번: 아래 "환경변수 설정"에 따라 backend/.env 생성
 python manage.py runserver 0.0.0.0:8000
 ```
 
@@ -34,14 +35,15 @@ npm run dev
 
 ## 환경변수 설정
 
-### 백엔드 (.env.dev)
+### 백엔드 (.env)
+`backend/.env.example`을 `backend/.env`로 복사하고 `SECRET_KEY`를 채웁니다. 값이 없으면 서버가 실행되지 않습니다.
+```powershell
+cd backend
+Copy-Item .env.example .env
+python -c "import secrets; print(secrets.token_urlsafe(50))"
 ```
-DEBUG=True
-SECRET_KEY=your-secret-key-here
-DATABASE_URL=postgresql://localhost:5432/marketon_db
-ALLOWED_HOSTS=localhost,127.0.0.1
-CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5173
-```
+출력된 키를 `.env`의 `SECRET_KEY=` 뒤에 붙여 넣고 UTF-8로 저장합니다. `.env`는 커밋하지 않습니다.
+배포 환경에서는 별도의 키를 만들어 환경변수로 설정합니다.
 
 ### 프론트엔드 (.env)
 ```

@@ -39,7 +39,7 @@ export const authApi = {
       
       // Store tokens
       if (data.token) {
-        localStorage.setItem('auth_token', data.token)
+        localStorage.setItem('access_token', data.token)
       }
       if (data.refresh_token) {
         localStorage.setItem('refresh_token', data.refresh_token)
@@ -74,7 +74,7 @@ export const authApi = {
       
       // Store tokens if auto-login is enabled
       if (data.token) {
-        localStorage.setItem('auth_token', data.token)
+        localStorage.setItem('access_token', data.token)
       }
       if (data.refresh_token) {
         localStorage.setItem('refresh_token', data.refresh_token)
@@ -123,14 +123,14 @@ export const authApi = {
       })
       
       const { token } = response.data
-      localStorage.setItem('auth_token', token)
+      localStorage.setItem('access_token', token)
       
       return { token }
     } catch (error: any) {
       console.error('🔄 Token refresh failed:', error.response?.data || error.message)
       
       // Clear invalid tokens
-      localStorage.removeItem('auth_token')
+      localStorage.removeItem('access_token')
       localStorage.removeItem('refresh_token')
       
       throw new Error('Token refresh failed. Please login again.')
@@ -154,7 +154,7 @@ export const authApi = {
    * Logout user
    */
   logout(): void {
-    localStorage.removeItem('auth_token')
+    localStorage.removeItem('access_token')
     localStorage.removeItem('refresh_token')
     console.log('👋 User logged out')
   },
@@ -163,14 +163,14 @@ export const authApi = {
    * Check if user is authenticated
    */
   isAuthenticated(): boolean {
-    return !!localStorage.getItem('auth_token')
+    return !!localStorage.getItem('access_token')
   },
 
   /**
    * Get stored auth token
    */
   getToken(): string | null {
-    return localStorage.getItem('auth_token')
+    return localStorage.getItem('access_token')
   }
 }
 

@@ -81,7 +81,6 @@ function authReducer(state: AuthState, action: AuthAction): AuthState {
     case 'REFRESH_START':
       return {
         ...state,
-        isLoading: true,
         error: null
       }
     

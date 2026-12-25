@@ -92,6 +92,22 @@ export const productsApi = {
   },
 
   /**
+   * 이미지를 포함한 상품 생성
+   */
+  createWithImages: async (data: FormData): Promise<Product> => {
+    try {
+      const response = await httpClient.post<Product>('/products/', data, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        timeout: 60000, // 이미지 업로드는 기본 10초보다 오래 걸릴 수 있음
+      })
+      return response.data
+    } catch (error) {
+      console.error('Product create with images API error:', error)
+      throw error
+    }
+  },
+
+  /**
    * 상품 수정
    */
   update: async (id: number, data: ProductUpdateRequest): Promise<Product> => {
