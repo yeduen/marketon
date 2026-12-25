@@ -7,6 +7,7 @@ from django.db import transaction, models
 from django.shortcuts import get_object_or_404
 
 from .models import Product, ProductImage
+from .permissions import IsOwnerOrAdminOrReadOnly
 from .serializers import (
     ProductSerializer, ProductCreateSerializer, ProductUpdateSerializer,
     ProductImageSerializer, ProductImageUpdateSerializer, ProductImageReorderSerializer
@@ -21,10 +22,10 @@ class ProductPagination(PageNumberPagination):
 
 class ProductViewSet(viewsets.ModelViewSet):
     """
-    상품 ViewSet (조회는 누구나, 등록·수정·삭제는 로그인한 사용자만)
+    상품 ViewSet (조회는 누구나, 등록은 로그인한 사용자, 수정·삭제는 등록한 사람과 관리자만)
     """
     queryset = Product.objects.all()
-    permission_classes = [IsAuthenticatedOrReadOnly]
+    permission_classes = [IsAuthenticatedOrReadOnly, IsOwnerOrAdminOrReadOnly]
     ordering_choices = ('price', '-price', 'created_at', '-created_at')
     pagination_class = ProductPagination
     parser_classes = [parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser]

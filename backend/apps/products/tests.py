@@ -8,7 +8,7 @@ from django.core.management import CommandError, call_command
 from PIL import Image
 from rest_framework.test import APITestCase
 
-from .models import Product
+from .models import Product, ProductImage
 
 PRODUCTS_URL = '/api/products/'
 
@@ -86,6 +86,82 @@ class PublicProductTests(APITestCase):
         response = self.client.get(f'{PRODUCTS_URL}categories/')
 
         self.assertCountEqual(response.data, ['채소류', '육류'])
+
+
+class ProductOwnerTests(APITestCase):
+    def setUp(self):
+        self.owner = self.add_user('owner')
+        self.product = Product.objects.create(
+            name='Apple', description='-', price=1000, category='food',
+            stock=1, created_by=self.owner)
+        # 파일 없이 경로만 저장 (이 테스트는 이미지 내용을 쓰지 않음)
+        self.first, self.second = [
+            ProductImage.objects.create(
+                product=self.product, image=f'{order}.png', order=order, is_main=order == 0)
+            for order in range(2)]
+        self.detail = f'{PRODUCTS_URL}{self.product.id}/'
+
+    def add_user(self, name, **extra):
+        return get_user_model().objects.create_user(
+            username=name, email=f'{name}@example.com', password='test-pass-123', **extra)
+
+    def write_requests(self):
+        """Every way to change an existing product, delete last."""
+        body = {'name': 'Pear', 'description': '-', 'price': 1, 'category': 'food', 'stock': 1}
+        second = self.second.id
+        return [
+            ('put', self.detail, body),
+            ('patch', self.detail, {'price': 1}),
+            ('patch', f'{self.detail}update-image/{second}/', {'alt_text': 'changed'}),
+            ('post', f'{self.detail}set-main-image/{second}/', None),
+            ('post', f'{self.detail}reorder-images/', []),
+            ('delete', f'{self.detail}delete-image/{second}/', None),
+            ('delete', self.detail, None),
+        ]
+
+    def assert_can_write(self, user):
+        self.client.force_authenticate(user)
+        for method, url, body in self.write_requests():
+            with self.subTest(method=method, url=url):
+                response = getattr(self.client, method)(url, body, format='json')
+                self.assertIn(response.status_code, (200, 204), response.data)
+        self.assertFalse(Product.objects.exists())
+
+    def test_other_user_cannot_change_or_delete_the_product(self):
+        self.client.force_authenticate(self.add_user('other'))
+
+        for method, url, body in self.write_requests():
+            with self.subTest(method=method, url=url):
+                response = getattr(self.client, method)(url, body, format='json')
+                self.assertEqual(response.status_code, 403)
+
+        self.product.refresh_from_db()
+        self.assertEqual((self.product.name, self.product.price), ('Apple', 1000))
+        images = self.product.images.values_list('id', 'alt_text', 'is_main')
+        self.assertEqual(list(images), [(self.first.id, '', True), (self.second.id, '', False)])
+
+    def test_other_user_is_told_why(self):
+        self.client.force_authenticate(self.add_user('other'))
+
+        response = self.client.delete(self.detail)
+
+        self.assertEqual(response.data['detail'], '상품을 등록한 사람과 관리자만 수정하거나 삭제할 수 있습니다.')
+
+    def test_other_user_can_still_view_and_add_products(self):
+        other = self.add_user('other')
+        self.client.force_authenticate(other)
+
+        self.assertEqual(self.client.get(self.detail).status_code, 200)
+        created = self.client.post(
+            PRODUCTS_URL, {'name': 'Mine', 'price': 1, 'category': 'food'}, format='json')
+        self.assertEqual(created.status_code, 201, created.data)
+        self.assertEqual(Product.objects.get(name='Mine').created_by, other)
+
+    def test_owner_can_change_and_delete_the_product(self):
+        self.assert_can_write(self.owner)
+
+    def test_admin_can_change_and_delete_the_product(self):
+        self.assert_can_write(self.add_user('staff', is_staff=True))
 
 
 class SeedSampleProductsTests(APITestCase):

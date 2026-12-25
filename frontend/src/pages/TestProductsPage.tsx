@@ -161,8 +161,8 @@ const TestProductsPage: React.FC = () => {
       })
       setProducts(prev => prev.map(p => p.id === id ? updatedProduct : p))
       showMessage('상품이 수정되었습니다.')
-    } catch (error) {
-      showMessage('상품 수정에 실패했습니다.')
+    } catch (error: any) {
+      showMessage(error.response?.data?.detail || '상품 수정에 실패했습니다.')
       console.error('Update product error:', error)
     } finally {
       setLoading(false)
@@ -179,8 +179,8 @@ const TestProductsPage: React.FC = () => {
         setSelectedProduct(null)
       }
       showMessage('상품이 삭제되었습니다.')
-    } catch (error) {
-      showMessage('상품 삭제에 실패했습니다.')
+    } catch (error: any) {
+      showMessage(error.response?.data?.detail || '상품 삭제에 실패했습니다.')
       console.error('Delete product error:', error)
     } finally {
       setLoading(false)
