@@ -1,0 +1,122 @@
+import React, { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { IonButton, IonHeader, IonIcon, IonSearchbar } from '@ionic/react'
+import { cart, chevronDown, notifications, person } from 'ionicons/icons'
+import { categories } from '@/constants/categories'
+import { useAuth } from '@/contexts/AuthContext'
+import './WebNavigation.css'
+
+const mainMenuItems = [
+  { name: '홈', path: '/' },
+  { name: '전체상품', path: '/products' },
+  { name: '농부스토리', path: '/farmers' },
+  { name: '이벤트', path: '/events' },
+  { name: '고객지원', path: '/support' },
+  { name: '회사소개', path: '/about' },
+]
+
+const WebNavigation: React.FC = () => {
+  const navigate = useNavigate()
+  const { state, logout } = useAuth()
+  const [searchQuery, setSearchQuery] = useState('')
+  const [showCategories, setShowCategories] = useState(false)
+
+  // 터치는 클릭으로, 마우스는 올리기만 해도 열리도록 구분
+  const handleHover = (event: React.PointerEvent, open: boolean) => {
+    if (event.pointerType === 'mouse') setShowCategories(open)
+  }
+
+  const openCategory = (name: string) => {
+    setShowCategories(false)
+    navigate(`/categories/${encodeURIComponent(name)}`)
+  }
+
+  return (
+    <IonHeader className="web-nav">
+      {/* 상단: 로고, 검색, 아이콘 */}
+      <div className="web-nav__top">
+        <button type="button" className="web-nav__logo" onClick={() => navigate('/')}>
+          <span aria-hidden="true">🌱</span> MarketOn
+        </button>
+
+        <IonSearchbar
+          className="web-nav__search"
+          placeholder="농산물을 검색해보세요"
+          value={searchQuery}
+          onIonInput={(e) => setSearchQuery(e.detail.value || '')}
+        />
+
+        <div className="web-nav__icons">
+          <IonButton fill="clear" aria-label="장바구니" onClick={() => navigate('/cart')}>
+            <IonIcon icon={cart} slot="icon-only" />
+          </IonButton>
+          <IonButton fill="clear" aria-label="알림">
+            <IonIcon icon={notifications} slot="icon-only" />
+          </IonButton>
+          <IonButton fill="clear" aria-label="내 정보" onClick={() => navigate('/dashboard')}>
+            <IonIcon icon={person} slot="icon-only" />
+          </IonButton>
+        </div>
+      </div>
+
+      {/* 하단: 카테고리, 메뉴, 로그인 */}
+      <div className="web-nav__bottom">
+        <div
+          className="web-nav__categories"
+          onPointerEnter={(e) => handleHover(e, true)}
+          onPointerLeave={(e) => handleHover(e, false)}
+        >
+          <button
+            type="button"
+            className="web-nav__categories-button"
+            aria-expanded={showCategories}
+            onClick={() => setShowCategories(prev => !prev)}
+          >
+            카테고리 <IonIcon icon={chevronDown} />
+          </button>
+
+          {showCategories && (
+            <div className="web-nav__dropdown">
+              {categories.map((category) => (
+                <button type="button" key={category.name} onClick={() => openCategory(category.name)}>
+                  <span className="web-nav__category-icon" style={{ backgroundColor: category.color }}>
+                    <IonIcon icon={category.icon} />
+                  </span>
+                  <span>
+                    <strong>{category.name}</strong>
+                    <small>{category.description}</small>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <nav className="web-nav__menu">
+          {mainMenuItems.map((item) => (
+            <IonButton key={item.path} fill="clear" onClick={() => navigate(item.path)}>
+              {item.name}
+            </IonButton>
+          ))}
+        </nav>
+
+        {/* 로그인 상태를 확인하는 동안에는 버튼이 깜빡이지 않도록 비워 둠 */}
+        <div className="web-nav__actions">
+          {!state.isLoading && (state.isAuthenticated ? (
+            <>
+              <span>{state.user?.username}님</span>
+              <IonButton fill="outline" size="small" onClick={logout}>로그아웃</IonButton>
+            </>
+          ) : (
+            <>
+              <IonButton fill="outline" size="small" onClick={() => navigate('/login')}>로그인</IonButton>
+              <IonButton size="small" onClick={() => navigate('/register')}>회원가입</IonButton>
+            </>
+          ))}
+        </div>
+      </div>
+    </IonHeader>
+  )
+}
+
+export default WebNavigation

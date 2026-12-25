@@ -55,6 +55,10 @@ const DashboardPage: React.FC = () => {
         <IonToolbar>
           <IonTitle>Dashboard</IonTitle>
           <IonButtons slot="end">
+            <IonButton onClick={() => navigate('/')}>
+              <IonIcon icon={homeOutline} slot="start" />
+              Home
+            </IonButton>
             <IonButton onClick={handleLogout}>
               <IonIcon icon={logOutOutline} slot="start" />
               Logout

@@ -1,87 +1,65 @@
-import React, { useState, useEffect } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import React, { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
-  IonPage,
-  IonContent,
-  IonHeader,
-  IonToolbar,
-  IonTitle,
+  IonAlert,
+  IonButton,
+  IonButtons,
   IonCard,
   IonCardContent,
+  IonCardHeader,
+  IonCardTitle,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonInput,
   IonItem,
   IonLabel,
-  IonInput,
-  IonButton,
+  IonPage,
   IonText,
-  IonToast,
-  IonLoading,
-  IonIcon
+  IonTitle,
+  IonToolbar
 } from '@ionic/react'
-import { person, lockClosed, logInOutline } from 'ionicons/icons'
+import { eye, eyeOff, home, lockClosed, person } from 'ionicons/icons'
 import { useAuth } from '@/contexts/AuthContext'
 
-const LoginPage: React.FC = () => {
-  const [formData, setFormData] = useState({
-    username: '',
-    password: ''
-  })
-  const [showToast, setShowToast] = useState(false)
-  const [toastMessage, setToastMessage] = useState('')
-  const [toastColor, setToastColor] = useState<'success' | 'danger'>('success')
+type FormData = { username: string; password: string }
 
-  const { state, login, clearError } = useAuth()
+const LoginPage: React.FC = () => {
+  const { state, login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
 
-        // 이미 로그인된 경우 리다이렉트
-      useEffect(() => {
-        if (state.isAuthenticated) {
-          const from = (location.state as any)?.from?.pathname || '/dashboard'
-          navigate(from, { replace: true })
-        }
-      }, [state.isAuthenticated, navigate, location])
+  const [formData, setFormData] = useState<FormData>({ username: '', password: '' })
+  const [errors, setErrors] = useState<Partial<FormData>>({})
+  const [showPassword, setShowPassword] = useState(false)
+  const [alertMessage, setAlertMessage] = useState('')
 
-  // 에러가 있을 때 토스트 표시
+  // 로그인되면 원래 가려던 화면으로, 없으면 홈으로 이동
   useEffect(() => {
-    if (state.error) {
-      setToastMessage(state.error)
-      setToastColor('danger')
-      setShowToast(true)
-      clearError()
+    if (state.isAuthenticated) {
+      const from = (location.state as any)?.from?.pathname || '/'
+      navigate(from, { replace: true })
     }
-  }, [state.error, clearError])
+  }, [state.isAuthenticated, navigate, location])
 
-  const handleInputChange = (field: keyof typeof formData, value: string) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value
-    }))
-  }
-
-  const showToastMessage = (message: string, color: 'success' | 'danger' = 'success') => {
-    setToastMessage(message)
-    setToastColor(color)
-    setShowToast(true)
+  const handleInputChange = (field: keyof FormData, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }))
+    setErrors(prev => ({ ...prev, [field]: undefined }))
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
-    if (!formData.username || !formData.password) {
-      showToastMessage('Please fill in all fields', 'danger')
-      return
-    }
+
+    const newErrors: Partial<FormData> = {}
+    if (!formData.username.trim()) newErrors.username = '아이디를 입력해주세요.'
+    if (!formData.password) newErrors.password = '비밀번호를 입력해주세요.'
+    setErrors(newErrors)
+    if (newErrors.username || newErrors.password) return
 
     try {
       await login(formData.username, formData.password)
-      showToastMessage('Login successful!')
-      
-      // 로그인 성공 시 이전 페이지로 리다이렉트
-      const from = (location.state as any)?.from?.pathname || '/dashboard'
-      navigate(from, { replace: true })
     } catch (error: any) {
-      // 에러는 이미 context에서 처리됨
-      console.error('Login error:', error)
+      setAlertMessage(error.message || '로그인에 실패했습니다.')
     }
   }
 
@@ -89,102 +67,105 @@ const LoginPage: React.FC = () => {
     <IonPage>
       <IonHeader>
         <IonToolbar>
-          <IonTitle>Login</IonTitle>
+          <IonTitle>로그인</IonTitle>
+          <IonButtons slot="end">
+            <IonButton aria-label="홈으로" onClick={() => navigate('/')}>
+              <IonIcon icon={home} slot="icon-only" />
+            </IonButton>
+          </IonButtons>
         </IonToolbar>
       </IonHeader>
-      
+
       <IonContent className="ion-padding">
-        <div style={{ 
-          display: 'flex', 
-          flexDirection: 'column', 
-          justifyContent: 'center', 
-          minHeight: '100%',
-          padding: '20px'
+        <div style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          minHeight: '80vh'
         }}>
           <IonCard>
-            <IonCardContent>
-              <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-                <IonIcon 
-                  icon={logInOutline} 
-                  style={{ fontSize: '48px', color: 'var(--ion-color-primary)' }}
-                />
-                <h2>Welcome Back</h2>
-                <p>Please sign in to continue</p>
-              </div>
+            <IonCardHeader>
+              <IonCardTitle className="ion-text-center">
+                MarketOn에 오신 것을 환영합니다
+              </IonCardTitle>
+            </IonCardHeader>
 
+            <IonCardContent>
               <form onSubmit={handleSubmit}>
                 <IonItem>
                   <IonIcon icon={person} slot="start" />
-                  <IonLabel position="stacked">Username</IonLabel>
+                  <IonLabel position="stacked">아이디</IonLabel>
                   <IonInput
                     type="text"
+                    aria-label="아이디"
+                    autocomplete="username"
+                    autocapitalize="off"
                     value={formData.username}
                     onIonInput={e => handleInputChange('username', e.detail.value || '')}
-                    placeholder="Enter your username"
-                    required
+                    placeholder="아이디를 입력하세요"
                     disabled={state.isLoading}
                   />
                 </IonItem>
-                
+                {errors.username && (
+                  <IonText color="danger" className="ion-padding-start">
+                    <small>{errors.username}</small>
+                  </IonText>
+                )}
+
                 <IonItem>
                   <IonIcon icon={lockClosed} slot="start" />
-                  <IonLabel position="stacked">Password</IonLabel>
+                  <IonLabel position="stacked">비밀번호</IonLabel>
                   <IonInput
-                    type="password"
+                    type={showPassword ? 'text' : 'password'}
+                    aria-label="비밀번호"
+                    autocomplete="current-password"
                     value={formData.password}
                     onIonInput={e => handleInputChange('password', e.detail.value || '')}
-                    placeholder="Enter your password"
-                    required
+                    placeholder="비밀번호를 입력하세요"
                     disabled={state.isLoading}
                   />
-                </IonItem>
-                
-                <div style={{ padding: '16px 0' }}>
                   <IonButton
-                    type="submit"
-                    expand="block"
-                    disabled={state.isLoading}
-
+                    fill="clear"
+                    slot="end"
+                    aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 보기'}
+                    onClick={() => setShowPassword(prev => !prev)}
                   >
-                    {state.isLoading ? 'Signing in...' : 'Sign In'}
+                    <IonIcon icon={showPassword ? eyeOff : eye} slot="icon-only" />
                   </IonButton>
-                </div>
+                </IonItem>
+                {errors.password && (
+                  <IonText color="danger" className="ion-padding-start">
+                    <small>{errors.password}</small>
+                  </IonText>
+                )}
+
+                <IonButton
+                  expand="block"
+                  type="submit"
+                  className="ion-margin-top"
+                  disabled={state.isLoading}
+                >
+                  {state.isLoading ? '로그인 중...' : '로그인'}
+                </IonButton>
               </form>
 
-              <div style={{ textAlign: 'center', marginTop: '20px' }}>
+              <div className="ion-text-center ion-margin-top">
                 <IonText color="medium">
-                  Don't have an account?{' '}
-                  <IonButton 
-                    fill="clear" 
-                    size="small"
-                    onClick={() => navigate('/register')}
-                  >
-                    Sign up
-                  </IonButton>
+                  계정이 없으신가요?{' '}
+                  <Link to="/register" style={{ textDecoration: 'none' }}>회원가입</Link>
                 </IonText>
               </div>
             </IonCardContent>
           </IonCard>
         </div>
 
-        {/* Toast for notifications */}
-        <IonToast
-          isOpen={showToast}
-          onDidDismiss={() => setShowToast(false)}
-          message={toastMessage}
-          duration={3000}
-          color={toastColor}
-          position="top"
-          buttons={[
-            {
-              text: 'Dismiss',
-              role: 'cancel'
-            }
-          ]}
+        <IonAlert
+          isOpen={!!alertMessage}
+          onDidDismiss={() => setAlertMessage('')}
+          header="로그인 실패"
+          message={alertMessage}
+          buttons={['확인']}
         />
-
-        {/* Loading indicator */}
-        <IonLoading isOpen={state.isLoading} message="Signing in..." />
       </IonContent>
     </IonPage>
   )
