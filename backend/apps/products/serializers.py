@@ -51,7 +51,13 @@ class ProductSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'created_at', 'updated_at']
 
 
-class ProductCreateSerializer(serializers.ModelSerializer):
+class ProductResponseMixin:
+    """생성·수정 응답을 조회 응답과 같은 형식으로 반환 (id, 이미지 URL 포함)"""
+    def to_representation(self, instance):
+        return ProductSerializer(instance, context=self.context).data
+
+
+class ProductCreateSerializer(ProductResponseMixin, serializers.ModelSerializer):
     """상품 생성 시리얼라이저"""
     images = ProductImageCreateSerializer(many=True, required=False)
     description = serializers.CharField(required=False, allow_blank=True)
@@ -82,7 +88,7 @@ class ProductCreateSerializer(serializers.ModelSerializer):
         return product
 
 
-class ProductUpdateSerializer(serializers.ModelSerializer):
+class ProductUpdateSerializer(ProductResponseMixin, serializers.ModelSerializer):
     """상품 수정 시리얼라이저"""
     images = ProductImageCreateSerializer(many=True, required=False)
     description = serializers.CharField(required=False, allow_blank=True)

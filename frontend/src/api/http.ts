@@ -1,7 +1,9 @@
-import axios, { AxiosInstance, AxiosResponse, AxiosError } from 'axios'
+import axios, { AxiosInstance, AxiosResponse, AxiosError, InternalAxiosRequestConfig } from 'axios'
+
+type RetriableRequest = InternalAxiosRequestConfig & { _retried?: boolean }
 
 // API Base URL from environment variable
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api'
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api').replace(/\/+$/, '')
 
 // Create axios instance
 export const httpClient: AxiosInstance = axios.create({
@@ -22,9 +24,9 @@ httpClient.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`
     }
     
-    // Log request in development
+    // Log request in development (no body: it can contain passwords)
     if (import.meta.env.DEV) {
-      console.log(`🚀 API Request: ${config.method?.toUpperCase()} ${config.url}`, config.data)
+      console.log(`🚀 API Request: ${config.method?.toUpperCase()} ${config.url}`)
     }
     
     return config
@@ -38,9 +40,9 @@ httpClient.interceptors.request.use(
 // Response interceptor
 httpClient.interceptors.response.use(
   (response: AxiosResponse) => {
-    // Log response in development
+    // Log response in development (no body: it can contain tokens)
     if (import.meta.env.DEV) {
-      console.log(`✅ API Response: ${response.status} ${response.config.url}`, response.data)
+      console.log(`✅ API Response: ${response.status} ${response.config.url}`)
     }
     
     return response
@@ -57,28 +59,30 @@ httpClient.interceptors.response.use(
     })
     
     // Handle common errors
-    if (error.response?.status === 401) {
+    // 재시도한 요청이 다시 401이면 무한 반복하지 않고 그대로 실패 처리
+    const originalRequest = error.config as RetriableRequest | undefined
+    if (error.response?.status === 401 && !originalRequest?._retried) {
       // 토큰 만료 시 자동 갱신 시도
       const refreshToken = localStorage.getItem('refresh_token')
       if (refreshToken) {
         try {
           // refresh token으로 새로운 access token 요청
-          const response = await fetch(`${API_BASE_URL}/auth/refresh/`, {
+          const response = await fetch(`${API_BASE_URL}/auth/token/refresh/`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
             },
-            body: JSON.stringify({ refresh: refreshToken }),
+            body: JSON.stringify({ refresh_token: refreshToken }),
           })
           
           if (response.ok) {
             const data = await response.json()
-            localStorage.setItem('access_token', data.access)
+            localStorage.setItem('access_token', data.token)
             
             // 원래 요청 재시도
-            if (error.config) {
-              error.config.headers.Authorization = `Bearer ${data.access}`
-              return httpClient.request(error.config)
+            if (originalRequest) {
+              originalRequest._retried = true
+              return httpClient.request(originalRequest)
             }
           } else {
             // refresh 실패 시 로그아웃
