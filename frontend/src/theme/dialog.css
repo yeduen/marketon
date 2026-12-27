@@ -1,0 +1,40 @@
+/* 로그인 창, 카테고리 수정 창처럼 화면 위에 겹쳐 뜨는 창. 화면 크기와 상관없이 내용 높이만큼만 가운데에 띄움 */
+ion-modal.dialog-modal {
+  --width: min(420px, calc(100vw - 32px));
+  --height: auto;
+  --max-height: calc(100vh - 32px);
+  --border-radius: var(--radius-xl);
+  --box-shadow: var(--shadow-heavy);
+  --backdrop-opacity: 0.45;
+
+  /* 메뉴와 같은 초록색 버튼 */
+  --ion-color-primary: var(--primary-color);
+  --ion-color-primary-shade: var(--primary-dark);
+  --ion-color-primary-tint: var(--primary-light);
+}
+
+.dialog-modal__body a {
+  color: var(--primary-color);
+}
+
+.dialog-modal__body {
+  position: relative;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: var(--spacing-lg);
+}
+
+.dialog-modal__body h2 {
+  margin: var(--spacing-sm) 0 var(--spacing-lg);
+  text-align: center;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+}
+
+.dialog-modal__close {
+  position: absolute;
+  top: var(--spacing-sm);
+  right: var(--spacing-sm);
+  z-index: 1;
+  margin: 0;
+}

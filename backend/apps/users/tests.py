@@ -31,6 +31,7 @@ class JWTAuthTests(APITestCase):
             'first_name': 'Buy',
             'last_name': 'Er',
             'profile_image': None,
+            'is_staff': False,
         })
 
     def test_login_token_opens_the_users_profile(self):

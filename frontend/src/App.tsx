@@ -4,6 +4,8 @@ import { Route, Routes, Navigate } from 'react-router-dom'
 
 // Context
 import { AuthProvider } from '@/contexts/AuthContext'
+import { CategoriesProvider } from '@/contexts/CategoriesContext'
+import { LoginModalProvider } from '@/contexts/LoginModalContext'
 
 // Components
 import { ProtectedRoute } from '@/components/ProtectedRoute'
@@ -15,6 +17,7 @@ import AboutPage from '@/pages/AboutPage'
 import ProductListPage from '@/pages/ProductListPage'
 import ProductDetailPage from '@/pages/ProductDetailPage'
 import ComingSoonPage from '@/pages/ComingSoonPage'
+import AdminPage from '@/pages/AdminPage'
 import DashboardPage from '@/pages/DashboardPage'
 import TestApiPage from '@/pages/TestApiPage'
 import TestProductsPage from '@/pages/TestProductsPage'
@@ -29,6 +32,8 @@ const App: React.FC = () => {
   return (
     <IonApp>
       <AuthProvider>
+        <CategoriesProvider>
+        <LoginModalProvider>
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<HomePage />} />
@@ -40,6 +45,7 @@ const App: React.FC = () => {
           
           {/* Protected Routes */}
           <Route path="/dashboard" element={<ProtectedRoute component={DashboardPage} />} />
+          <Route path="/admin" element={<ProtectedRoute component={AdminPage} adminOnly />} />
 
           {/* 아직 옮기지 않은 화면 */}
           <Route path="/register" element={<ComingSoonPage title="회원가입" />} />
@@ -59,6 +65,8 @@ const App: React.FC = () => {
           {/* Catch all - redirect to home */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </LoginModalProvider>
+        </CategoriesProvider>
       </AuthProvider>
     </IonApp>
   )

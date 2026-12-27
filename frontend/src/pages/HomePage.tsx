@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { IonContent, IonIcon, IonPage } from '@ionic/react'
 import { chevronBack, chevronForward } from 'ionicons/icons'
 import WebNavigation from '@/components/WebNavigation'
-import { categories } from '@/constants/categories'
+import { useCategories } from '@/contexts/CategoriesContext'
 import './HomePage.css'
 
 const slides = [
@@ -31,6 +31,7 @@ const slides = [
 
 const HomePage: React.FC = () => {
   const navigate = useNavigate()
+  const { categories } = useCategories()
   const [currentSlide, setCurrentSlide] = useState(0)
 
   const moveSlide = (step: number) => {
@@ -87,8 +88,8 @@ const HomePage: React.FC = () => {
             {categories.map((category) => (
               <button
                 type="button"
-                key={category.name}
-                style={{ background: `linear-gradient(135deg, ${category.color} 0%, ${category.lightColor} 100%)` }}
+                key={category.id}
+                style={{ background: `linear-gradient(135deg, ${category.color}, color-mix(in srgb, ${category.color} 70%, white))` }}
                 onClick={() => navigate(`/categories/${encodeURIComponent(category.name)}`)}
               >
                 <span className="home-categories__emoji" aria-hidden="true">{category.emoji}</span>
