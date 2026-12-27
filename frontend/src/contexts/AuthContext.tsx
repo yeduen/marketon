@@ -11,6 +11,8 @@ export interface User {
   profile_image?: string
   is_staff?: boolean
   is_seller?: boolean
+  /** 판매자로 가입하고 관리자 승인을 기다리는 중 */
+  seller_requested?: boolean
 }
 
 export interface AuthState {

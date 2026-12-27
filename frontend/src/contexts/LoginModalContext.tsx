@@ -55,6 +55,8 @@ export const LoginModalProvider: React.FC<{ children: ReactNode }> = ({ children
         ref={modalRef}
         className="dialog-modal"
         isOpen={isOpen}
+        // 길게 입력한 가입 내용이 바깥을 잘못 눌러 사라지지 않게 함. 닫기 버튼으로만 닫힘
+        backdropDismiss={mode === 'login'}
         aria-label={mode === 'login' ? '로그인' : '회원가입'}
         onDidPresent={() => modalRef.current?.querySelector('ion-input')?.setFocus()}
         onDidDismiss={() => setIsOpen(false)}

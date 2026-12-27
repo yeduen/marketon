@@ -1,15 +1,23 @@
+import time
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase
 
+from .phone import make_phone_token
+
 REGISTER_URL = '/api/auth/register/'
 PASSWORD = 'green-Farm-2027'
+PHONE = '01012345678'
 
 
 class RegisterTests(APITestCase):
     def register(self, **changes):
         return self.client.post(REGISTER_URL, {
             'username': 'newbie', 'email': 'newbie@example.com',
-            'password': PASSWORD, 'password_confirm': PASSWORD, **changes}, format='json')
+            'password': PASSWORD, 'password_confirm': PASSWORD,
+            'member_type': 'buyer', 'phone_token': make_phone_token(PHONE),
+            'postal_code': '58217', 'address': '전남 나주시 시청길 22', 'address_detail': '101호', **changes}, format='json')
 
     def assert_rejected(self, field, **changes):
         response = self.register(**changes)
@@ -31,6 +39,39 @@ class RegisterTests(APITestCase):
             '/api/auth/profile/', HTTP_AUTHORIZATION=f"Bearer {response.data['token']}")
         self.assertEqual(profile.data['id'], user.id)
         self.assertIn('refresh_token', response.data)
+
+    def test_saves_the_verified_phone_and_address(self):
+        self.register()
+
+        user = get_user_model().objects.get(username='newbie')
+        self.assertEqual(
+            (user.phone_number, user.postal_code, user.address, user.address_detail),
+            (PHONE, '58217', '전남 나주시 시청길 22', '101호'))
+
+    def test_phone_must_be_verified_and_unused(self):
+        self.assert_rejected('phone_token', phone_token='made-up')
+        with patch('django.core.signing.time.time', return_value=time.time() - 31 * 60):
+            old_token = make_phone_token(PHONE)
+        self.assert_rejected('phone_token', phone_token=old_token)
+
+        self.assertEqual(self.register().status_code, 201)
+        self.assertEqual(
+            self.assert_rejected('phone_token', username='second', email='second@example.com'),
+            '이미 가입된 휴대폰번호입니다.')
+
+    def test_address_is_checked(self):
+        self.assert_rejected('postal_code', postal_code='123')
+        self.assert_rejected('address', address=' ')
+        self.assertEqual(self.register(address_detail='').status_code, 201)
+
+    def test_buyer_does_not_ask_to_sell(self):
+        self.assertFalse(self.register().data['user']['seller_requested'])
+
+    def test_seller_waits_for_an_admin(self):
+        self.assert_rejected('member_type', member_type='admin')
+        user = self.register(member_type='seller').data['user']
+
+        self.assertEqual((user['is_seller'], user['seller_requested']), (False, True))
 
     def test_cannot_give_itself_a_role(self):
         self.register(is_staff=True, is_superuser=True, is_seller=True)
@@ -64,7 +105,9 @@ class RegisterTests(APITestCase):
         response = self.client.post(REGISTER_URL, {}, format='json')
 
         self.assertEqual(response.status_code, 400)
-        self.assertCountEqual(response.data, ['username', 'email', 'password', 'password_confirm'])
+        self.assertCountEqual(response.data, [
+            'member_type', 'username', 'email', 'password', 'password_confirm',
+            'phone_token', 'postal_code', 'address'])
 
     def test_an_expired_token_does_not_block_registration(self):
         self.client.credentials(HTTP_AUTHORIZATION='Bearer broken')

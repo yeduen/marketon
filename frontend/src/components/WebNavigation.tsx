@@ -132,7 +132,7 @@ const WebNavigation: React.FC = () => {
               {isAdmin(state.user) && (
                 <IonButton size="small" onClick={() => navigate('/admin')}>관리자</IonButton>
               )}
-              <span>{state.user?.username}님</span>
+              <span>{state.user?.username}님{state.user?.seller_requested && ' (판매자 승인 대기)'}</span>
               <IonButton fill="outline" size="small" onClick={logout}>로그아웃</IonButton>
             </>
           ) : (
