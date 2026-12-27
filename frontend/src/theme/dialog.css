@@ -13,8 +13,19 @@ ion-modal.dialog-modal {
   --ion-color-primary-tint: var(--primary-light);
 }
 
-.dialog-modal__body a {
+.dialog-modal__switch {
+  margin: var(--spacing-md) 0 0;
+  text-align: center;
+}
+
+.dialog-modal__switch button {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: none;
+  background: none;
   color: var(--primary-color);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .dialog-modal__body {

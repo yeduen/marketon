@@ -20,7 +20,7 @@ const mainMenuItems = [
 const WebNavigation: React.FC = () => {
   const navigate = useNavigate()
   const { state, logout } = useAuth()
-  const openLogin = useLoginModal()
+  const { openLogin, openRegister } = useLoginModal()
   const { categories } = useCategories()
   const [searchQuery, setSearchQuery] = useState('')
   const [showCategories, setShowCategories] = useState(false)
@@ -138,7 +138,7 @@ const WebNavigation: React.FC = () => {
           ) : (
             <>
               <IonButton fill="outline" size="small" onClick={() => openLogin()}>로그인</IonButton>
-              <IonButton size="small" onClick={() => navigate('/register')}>회원가입</IonButton>
+              <IonButton size="small" onClick={openRegister}>회원가입</IonButton>
             </>
           ))}
         </div>

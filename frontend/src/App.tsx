@@ -41,7 +41,8 @@ const App: React.FC = () => {
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<HomePage />} />
-          <Route path="/login" element={<LoginPage />} />
+          <Route path="/login" element={<LoginPage key="login" mode="login" />} />
+          <Route path="/register" element={<LoginPage key="register" mode="register" />} />
           <Route path="/products" element={<ProductListPage />} />
           <Route path="/products/:id" element={<ProductDetailPage />} />
           <Route path="/categories/:name" element={<ProductListPage />} />
@@ -55,7 +56,6 @@ const App: React.FC = () => {
           <Route path="/products/:id/edit" element={<ProtectedRoute component={ProductFormPage} />} />
 
           {/* 아직 옮기지 않은 화면 */}
-          <Route path="/register" element={<ComingSoonPage title="회원가입" />} />
           <Route path="/cart" element={<ComingSoonPage title="장바구니" />} />
           <Route path="/wishlist" element={<ComingSoonPage title="찜한 상품" />} />
           <Route path="/profile" element={<ComingSoonPage title="내 정보" />} />
