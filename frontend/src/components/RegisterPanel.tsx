@@ -53,10 +53,10 @@ const FieldError: React.FC<{ message?: string }> = ({ message }) => (message ? (
 ) : null)
 
 /** 회원가입 입력란. 가입하면 바로 로그인됨 */
-const RegisterPanel: React.FC = () => {
+const RegisterPanel: React.FC<{ memberType?: 'buyer' | 'seller' }> = ({ memberType = 'buyer' }) => {
   const { state, register } = useAuth()
   const postcodeRef = useRef<HTMLDivElement>(null)
-  const [form, setForm] = useState(emptyForm)
+  const [form, setForm] = useState<RegisterRequest>({ ...emptyForm, member_type: memberType })
   const [errors, setErrors] = useState<Errors>({})
   const [formError, setFormError] = useState('')
   const [searching, setSearching] = useState(false)
