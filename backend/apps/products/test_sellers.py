@@ -116,6 +116,18 @@ class SellerManagementTests(APITestCase):
         self.assertTrue(self.member.check_password('test-pass-123'))
         self.assertEqual(self.client.delete(self.detail).status_code, 405)
 
+    def test_admin_approves_or_declines_a_seller_request(self):
+        for change, is_seller in (({'is_seller': True}, True), ({'seller_requested': False}, False)):
+            with self.subTest(change=change):
+                get_user_model().objects.filter(pk=self.member.pk).update(is_seller=False, seller_requested=True)
+                self.client.force_authenticate(self.admin)
+                self.assertEqual(self.client.get(USERS_URL).data['results'][0]['id'], self.member.id)
+
+                response = self.client.patch(self.detail, change, format='json')
+
+                self.assertEqual(
+                    (response.data['is_seller'], response.data['seller_requested']), (is_seller, False))
+
     def test_members_can_be_searched(self):
         self.client.force_authenticate(self.admin)
 

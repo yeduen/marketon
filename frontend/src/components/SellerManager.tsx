@@ -37,11 +37,11 @@ const SellerManager: React.FC = () => {
     setQuery({ search: searchInput.trim(), page: 1 })
   }
 
-  const toggleSeller = async (member: Member) => {
+  const updateMember = async (member: Member, data: Parameters<typeof membersApi.update>[1]) => {
     setSavingId(member.id)
     setError('')
     try {
-      const updated = await membersApi.setSeller(member.id, !member.is_seller)
+      const updated = await membersApi.update(member.id, data)
       setMembers(prev => prev.map(item => (item.id === updated.id ? updated : item)))
     } catch (err) {
       setError(getErrorMessage(err))
@@ -65,7 +65,7 @@ const SellerManager: React.FC = () => {
           <IonButton type="submit" size="small" fill="outline">검색</IonButton>
         </form>
       </div>
-      <p className="admin-page__hint">판매자로 지정한 회원만 상품을 등록할 수 있습니다. 관리자는 지정하지 않아도 됩니다.</p>
+      <p className="admin-page__hint">승인하거나 지정한 판매자만 상품을 등록할 수 있습니다. 판매자로 가입한 회원은 맨 위에 나옵니다.</p>
 
       {error && <p role="alert" className="admin-form__error">{error}</p>}
 
@@ -76,15 +76,36 @@ const SellerManager: React.FC = () => {
               <strong>{member.username}</strong>
               {member.is_seller && <span className="admin-page__badge">판매자</span>}
               {member.is_staff && <span className="admin-page__badge">관리자</span>}
-              <small>{member.email}</small>
+              {member.seller_requested && <span className="admin-page__badge admin-page__badge--waiting">승인 대기</span>}
+              <small>{[member.email, member.phone_number, member.address].filter(Boolean).join(' · ')}</small>
             </div>
-            {!member.is_staff && (
+            {member.seller_requested && (
+              <div className="admin-page__decision">
+                <IonButton
+                  size="small"
+                  disabled={savingId === member.id}
+                  onClick={() => updateMember(member, { is_seller: true })}
+                >
+                  승인
+                </IonButton>
+                <IonButton
+                  size="small"
+                  fill="clear"
+                  color="danger"
+                  disabled={savingId === member.id}
+                  onClick={() => updateMember(member, { seller_requested: false })}
+                >
+                  거절
+                </IonButton>
+              </div>
+            )}
+            {!member.is_staff && !member.seller_requested && (
               <IonButton
                 size="small"
                 fill={member.is_seller ? 'clear' : 'outline'}
                 color={member.is_seller ? 'danger' : 'primary'}
                 disabled={savingId === member.id}
-                onClick={() => toggleSeller(member)}
+                onClick={() => updateMember(member, { is_seller: !member.is_seller })}
               >
                 {member.is_seller ? '판매자 해제' : '판매자로 지정'}
               </IonButton>

@@ -190,3 +190,13 @@
   font-size: var(--font-size-xs);
   font-weight: 600;
 }
+
+.admin-page__badge--waiting {
+  background: #fff3e0;
+  color: #b45309;
+}
+
+.admin-page__decision {
+  display: flex;
+  flex-shrink: 0;
+}

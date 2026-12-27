@@ -7,10 +7,16 @@ export interface LoginRequest {
 }
 
 export interface RegisterRequest {
+  member_type: 'buyer' | 'seller'
   username: string
   email: string
   password: string
   password_confirm: string
+  /** 휴대폰 인증을 마치면 받는 증표 */
+  phone_token: string
+  postal_code: string
+  address: string
+  address_detail: string
 }
 
 export interface AuthResponse {
@@ -70,6 +76,15 @@ export const authApi = {
   async register(userData: RegisterRequest): Promise<AuthResponse> {
     const response = await httpClient.post('/auth/register/', userData, { skipLoginRedirect: true })
     return response.data
+  },
+
+  /** 인증번호 문자 보내기. dev_code는 문자를 보내지 않는 개발용 서버만 알려줌 */
+  async sendPhoneCode(phone: string): Promise<{ detail: string; dev_code?: string }> {
+    return (await httpClient.post('/auth/phone/send/', { phone })).data
+  },
+
+  async verifyPhoneCode(phone: string, code: string): Promise<{ phone_token: string }> {
+    return (await httpClient.post('/auth/phone/verify/', { phone, code })).data
   },
 
   /**

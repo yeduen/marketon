@@ -33,6 +33,7 @@ class JWTAuthTests(APITestCase):
             'profile_image': None,
             'is_staff': False,
             'is_seller': False,
+            'seller_requested': False,
         })
 
     def test_login_token_opens_the_users_profile(self):
