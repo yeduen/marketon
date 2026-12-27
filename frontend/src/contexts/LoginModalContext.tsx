@@ -10,8 +10,8 @@ import '@/theme/dialog.css'
 interface LoginModalContextType {
   /** 로그인 창을 엶. redirectTo를 주면 로그인한 뒤 그 화면으로 이동하고, 없으면 보던 화면에 그대로 있음 */
   openLogin: (redirectTo?: string) => void
-  /** 회원가입 창을 엶 */
-  openRegister: () => void
+  /** 회원가입 창을 엶. 회원 종류를 미리 골라 둘 수 있음 */
+  openRegister: (memberType?: 'buyer' | 'seller') => void
 }
 
 const LoginModalContext = createContext<LoginModalContextType | undefined>(undefined)
@@ -24,6 +24,7 @@ export const LoginModalProvider: React.FC<{ children: ReactNode }> = ({ children
   const [isOpen, setIsOpen] = useState(false)
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [redirectTo, setRedirectTo] = useState<string>()
+  const [memberType, setMemberType] = useState<'buyer' | 'seller'>('buyer')
 
   const open = useCallback((nextMode: 'login' | 'register', path?: string) => {
     setMode(nextMode)
@@ -33,7 +34,10 @@ export const LoginModalProvider: React.FC<{ children: ReactNode }> = ({ children
 
   const value = useMemo<LoginModalContextType>(() => ({
     openLogin: (path) => open('login', path),
-    openRegister: () => open('register'),
+    openRegister: (type = 'buyer') => {
+      setMemberType(type)
+      open('register')
+    },
   }), [open])
 
   // 로그인되면 창을 닫고, 가려던 화면이 있으면 이동
@@ -72,7 +76,7 @@ export const LoginModalProvider: React.FC<{ children: ReactNode }> = ({ children
             <IonIcon icon={close} slot="icon-only" />
           </IonButton>
           <h2><span aria-hidden="true">🌱</span> MarketOn {mode === 'login' ? '로그인' : '회원가입'}</h2>
-          {mode === 'login' ? <LoginPanel /> : <RegisterPanel />}
+          {mode === 'login' ? <LoginPanel /> : <RegisterPanel key={memberType} memberType={memberType} />}
           <p className="dialog-modal__switch">
             <IonText color="medium">{mode === 'login' ? '계정이 없으신가요?' : '이미 회원이신가요?'}</IonText>
             <button type="button" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>

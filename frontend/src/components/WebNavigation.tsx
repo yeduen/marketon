@@ -138,7 +138,7 @@ const WebNavigation: React.FC = () => {
           ) : (
             <>
               <IonButton fill="outline" size="small" onClick={() => openLogin()}>로그인</IonButton>
-              <IonButton size="small" onClick={openRegister}>회원가입</IonButton>
+              <IonButton size="small" onClick={() => openRegister()}>회원가입</IonButton>
             </>
           ))}
         </div>
