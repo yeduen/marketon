@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useReducer, useEffect, ReactNode } from 'react'
-import { authApi } from '@/api/auth'
+import { authApi, type AuthResponse, type RegisterRequest } from '@/api/auth'
 
 // 타입 정의
 export interface User {
@@ -136,6 +136,7 @@ function authReducer(state: AuthState, action: AuthAction): AuthState {
 interface AuthContextType {
   state: AuthState
   login: (username: string, password: string) => Promise<void>
+  register: (data: RegisterRequest) => Promise<void>
   logout: () => void
   refreshToken: () => Promise<void>
   clearError: () => void
@@ -205,12 +206,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     return () => clearInterval(refreshInterval)
   }, [state.refreshToken])
 
-  // 로그인 함수
-  const login = async (username: string, password: string) => {
+  // 로그인과 회원가입은 받은 토큰을 저장하는 방식이 같음
+  const signIn = async (request: () => Promise<AuthResponse>) => {
     try {
       dispatch({ type: 'LOGIN_START' })
       
-      const response = await authApi.login({ username, password })
+      const response = await request()
       
       // 로컬 스토리지에 토큰 저장
       localStorage.setItem('access_token', response.token)
@@ -234,6 +235,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       throw error
     }
   }
+
+  const login = (username: string, password: string) => signIn(() => authApi.login({ username, password }))
+  const register = (data: RegisterRequest) => signIn(() => authApi.register(data))
 
   // 로그아웃 함수
   const logout = () => {
@@ -283,6 +287,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const value: AuthContextType = {
     state,
     login,
+    register,
     logout,
     refreshToken,
     clearError

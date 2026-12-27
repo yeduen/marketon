@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   IonButton,
   IonButtons,
@@ -11,15 +11,17 @@ import {
   IonHeader,
   IonIcon,
   IonPage,
+  IonText,
   IonTitle,
   IonToolbar
 } from '@ionic/react'
 import { home } from 'ionicons/icons'
 import LoginPanel from '@/components/LoginPanel'
+import RegisterPanel from '@/components/RegisterPanel'
 import { useAuth } from '@/contexts/AuthContext'
 
-// 주소로 바로 들어오거나 로그인이 만료됐을 때 쓰는 화면. 메뉴의 로그인 버튼은 LoginModal을 띄움
-const LoginPage: React.FC = () => {
+// 주소로 바로 들어오거나 로그인이 만료됐을 때 쓰는 화면. 메뉴의 로그인·회원가입 버튼은 창(LoginModalContext)을 띄움
+const LoginPage: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) => {
   const { state } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -36,7 +38,7 @@ const LoginPage: React.FC = () => {
     <IonPage>
       <IonHeader>
         <IonToolbar>
-          <IonTitle>로그인</IonTitle>
+          <IonTitle>{mode === 'login' ? '로그인' : '회원가입'}</IonTitle>
           <IonButtons slot="end">
             <IonButton aria-label="홈으로" onClick={() => navigate('/')}>
               <IonIcon icon={home} slot="icon-only" />
@@ -60,7 +62,19 @@ const LoginPage: React.FC = () => {
             </IonCardHeader>
 
             <IonCardContent>
-              <LoginPanel />
+              {mode === 'login' ? <LoginPanel /> : <RegisterPanel />}
+              <p className="ion-text-center">
+                <IonText color="medium">{mode === 'login' ? '계정이 없으신가요? ' : '이미 회원이신가요? '}</IonText>
+                {/* 로그인한 뒤 원래 가려던 화면으로 갈 수 있도록 state를 이어서 넘김 */}
+                <Link
+                  to={mode === 'login' ? '/register' : '/login'}
+                  state={location.state}
+                  replace
+                  style={{ textDecoration: 'none' }}
+                >
+                  {mode === 'login' ? '회원가입' : '로그인'}
+                </Link>
+              </p>
             </IonCardContent>
           </IonCard>
         </div>

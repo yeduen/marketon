@@ -65,47 +65,11 @@ export const authApi = {
   },
 
   /**
-   * User registration
+   * User registration (가입하면 바로 로그인됨). 오류는 칸별로 보여주도록 그대로 넘김
    */
   async register(userData: RegisterRequest): Promise<AuthResponse> {
-    try {
-      const response = await httpClient.post('/auth/register/', userData)
-      const data = response.data
-      
-      // Store tokens if auto-login is enabled
-      if (data.token) {
-        localStorage.setItem('access_token', data.token)
-      }
-      if (data.refresh_token) {
-        localStorage.setItem('refresh_token', data.refresh_token)
-      }
-      
-      return data
-    } catch (error: any) {
-      console.error('📝 Registration failed:', error.response?.data || error.message)
-      
-      // Handle validation errors
-      if (error.response?.status === 400) {
-        const errors = error.response.data
-        if (errors.username) {
-          throw new Error(`Username: ${errors.username.join(', ')}`)
-        } else if (errors.email) {
-          throw new Error(`Email: ${errors.email.join(', ')}`)
-        } else if (errors.password) {
-          throw new Error(`Password: ${errors.password.join(', ')}`)
-        } else if (errors.non_field_errors) {
-          throw new Error(errors.non_field_errors.join(', '))
-        } else {
-          throw new Error('Please check your input and try again.')
-        }
-      } else if (error.response?.status === 404) {
-        throw new Error('Registration endpoint not found. Please check backend configuration.')
-      } else if (!error.response) {
-        throw new Error('서버에 연결할 수 없습니다. 네트워크를 확인해주세요.')
-      } else {
-        throw new Error(error.response?.data?.message || 'Registration failed. Please try again.')
-      }
-    }
+    const response = await httpClient.post('/auth/register/', userData, { skipLoginRedirect: true })
+    return response.data
   },
 
   /**

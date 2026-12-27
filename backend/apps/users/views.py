@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.utils import translation
 from rest_framework import generics, status
 from rest_framework.filters import SearchFilter
 from rest_framework.pagination import PageNumberPagination
@@ -8,10 +9,22 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenViewBase
 
-from .serializers import LoginSerializer, MemberSerializer, RefreshSerializer, UserSerializer
+from .serializers import (
+    LoginSerializer, MemberSerializer, RefreshSerializer, RegisterSerializer, UserSerializer
+)
 
 
 # Create your views here.
+
+
+def login_response(request, user, status_code):
+    """로그인과 회원가입이 똑같이 내려주는 토큰과 회원 정보"""
+    refresh = RefreshToken.for_user(user)
+    return Response({
+        'token': str(refresh.access_token),
+        'refresh_token': str(refresh),
+        'user': UserSerializer(user, context={'request': request}).data,
+    }, status=status_code)
 
 
 class LoginView(APIView):
@@ -22,24 +35,20 @@ class LoginView(APIView):
     def post(self, request):
         serializer = LoginSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
-        user = serializer.validated_data['user']
-        refresh = RefreshToken.for_user(user)
-        return Response({
-            'token': str(refresh.access_token),
-            'refresh_token': str(refresh),
-            'user': UserSerializer(user, context={'request': request}).data,
-        }, status=status.HTTP_200_OK)
+        return login_response(request, serializer.validated_data['user'], status.HTTP_200_OK)
 
 
 class RegisterView(APIView):
+    """회원가입. 가입하면 바로 로그인됨"""
+    authentication_classes = []
     permission_classes = [AllowAny]
     
     def post(self, request):
-        # Mock registration response
-        return Response({
-            'message': 'Registration endpoint - Mock implementation',
-            'user_id': 1
-        }, status=status.HTTP_201_CREATED)
+        serializer = RegisterSerializer(data=request.data)
+        # 빈 칸, 이메일 형식 같은 기본 안내를 한국어로 보여줌
+        with translation.override('ko'):
+            serializer.is_valid(raise_exception=True)
+        return login_response(request, serializer.save(), status.HTTP_201_CREATED)
 
 
 class ProfileView(APIView):
