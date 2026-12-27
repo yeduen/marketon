@@ -18,6 +18,11 @@ export interface Product {
   stock: number
   image_url?: string
   images?: ProductImageInfo[]
+  is_active: boolean
+  /** 등록한 사람의 아이디. 로그인하지 않으면 null */
+  created_by: string | null
+  /** 지금 로그인한 사람이 수정·삭제할 수 있는지 */
+  can_edit: boolean
   created_at: string
   updated_at: string
 }
@@ -47,6 +52,8 @@ export interface ProductListParams {
   category?: string
   ordering?: string
   is_active?: boolean
+  /** 내가 등록한 상품만 */
+  mine?: boolean
 }
 
 // API Functions
@@ -64,6 +71,8 @@ export const productsApi = {
       if (params?.category) searchParams.append('category', params.category)
       if (params?.ordering) searchParams.append('ordering', params.ordering)
       if (params?.is_active !== undefined) searchParams.append('is_active', String(params.is_active))
+
+      if (params?.mine) searchParams.append('mine', 'true')
 
       const queryString = searchParams.toString()
       const url = `/products/${queryString ? `?${queryString}` : ''}`
@@ -116,6 +125,17 @@ export const productsApi = {
       console.error('Product create with images API error:', error)
       throw error
     }
+  },
+
+  /**
+   * 이미지를 포함한 상품 수정 (이미지를 보내면 기존 이미지를 모두 바꿈)
+   */
+  updateWithImages: async (id: number, data: FormData): Promise<Product> => {
+    const response = await httpClient.patch<Product>(`/products/${id}/`, data, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 60000,
+    })
+    return response.data
   },
 
   /**

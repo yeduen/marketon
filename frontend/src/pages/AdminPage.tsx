@@ -1,24 +1,21 @@
 import React, { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { IonAlert, IonButton, IonContent, IonIcon, IonModal, IonPage, IonSpinner } from '@ionic/react'
 import { add, close } from 'ionicons/icons'
 import { categoriesApi, type Category, type CategoryInput } from '@/api/categories'
+import SellerManager from '@/components/SellerManager'
 import WebNavigation from '@/components/WebNavigation'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCategories } from '@/contexts/CategoriesContext'
+import { getErrorMessage } from '@/utils/errors'
 import '@/theme/dialog.css'
 import './AdminPage.css'
 
 const emptyForm = { name: '', description: '', emoji: '', color: '#4CAF50', order: '' }
 
-// 서버가 알려준 이유({ detail } 또는 { 칸이름: [메시지] })를 그대로 보여줌
-const getErrorMessage = (error: any): string => {
-  const data = error.response?.data
-  if (!data || typeof data !== 'object') return '서버에 연결할 수 없습니다. 잠시 후 다시 시도해주세요.'
-  return [Object.values(data)[0]].flat().join(' ')
-}
-
 const AdminPage: React.FC = () => {
   const { state } = useAuth()
+  const navigate = useNavigate()
   const { categories, status, reload } = useCategories()
 
   // editing: null이면 창이 닫힘, 'new'면 추가, 그 외에는 수정할 카테고리
@@ -123,11 +120,17 @@ const AdminPage: React.FC = () => {
                     {category.emoji}
                   </span>
                   <div className="admin-page__info">
-                    <h3>{category.name}</h3>
+                    <h3><Link to={`/categories/${encodeURIComponent(category.name)}`}>{category.name}</Link></h3>
                     <p>{category.description || '설명이 없습니다.'}</p>
                     <small>상품 {category.products_count ?? 0}개 · 순서 {category.order}</small>
                   </div>
                   <div className="admin-page__buttons">
+                    <IonButton
+                      size="small"
+                      onClick={() => navigate(`/products/new?category=${encodeURIComponent(category.name)}`)}
+                    >
+                      상품 등록
+                    </IonButton>
                     <IonButton
                       size="small"
                       fill="outline"
@@ -150,6 +153,8 @@ const AdminPage: React.FC = () => {
               ))}
             </div>
           </section>
+
+          <SellerManager />
         </div>
 
         <IonModal

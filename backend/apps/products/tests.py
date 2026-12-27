@@ -147,13 +147,13 @@ class ProductOwnerTests(APITestCase):
 
         self.assertEqual(response.data['detail'], '상품을 등록한 사람과 관리자만 수정하거나 삭제할 수 있습니다.')
 
-    def test_other_user_can_still_view_and_add_products(self):
-        other = self.add_user('other')
+    def test_other_seller_can_still_view_and_add_products(self):
+        other = self.add_user('other', is_seller=True)
         self.client.force_authenticate(other)
 
         self.assertEqual(self.client.get(self.detail).status_code, 200)
         created = self.client.post(
-            PRODUCTS_URL, {'name': 'Mine', 'price': 1, 'category': 'food'}, format='json')
+            PRODUCTS_URL, {'name': 'Mine', 'price': 1, 'category': '채소류'}, format='json')
         self.assertEqual(created.status_code, 201, created.data)
         self.assertEqual(Product.objects.get(name='Mine').created_by, other)
 
@@ -204,13 +204,13 @@ class ProductWriteTests(APITestCase):
         media_settings.enable()
         self.addCleanup(media_settings.disable)
         self.client.force_authenticate(get_user_model().objects.create_user(
-            username='seller', email='seller@example.com', password='test-pass-123'))
+            username='seller', email='seller@example.com', password='test-pass-123', is_seller=True))
 
     def create_product(self):
         """Send the same multipart fields as TestProductsPage.tsx, second image as main."""
         return self.client.post(PRODUCTS_URL, {
             'name': 'Apple', 'description': 'Red', 'price': '1000',
-            'category': 'food', 'stock': '3', 'is_active': 'true',
+            'category': '과일류', 'stock': '3', 'is_active': 'true',
             'images[0]image': self.png('a.png'), 'images[0]alt_text': 'front',
             'images[0]order': '0', 'images[0]is_main': 'false',
             'images[1]image': self.png('b.png'), 'images[1]alt_text': 'back',

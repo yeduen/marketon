@@ -11,6 +11,12 @@ class User(AbstractUser):
     birth_date = models.DateField(blank=True, null=True)
     profile_image = models.ImageField(upload_to='profile_images/', blank=True, null=True)
     
+    is_seller = models.BooleanField(
+        default=False,
+        verbose_name="입점 판매자",
+        help_text="상품을 등록할 수 있는 회원. 관리자가 지정함"
+    )
+    
     # Override email field to make it unique
     email = models.EmailField(unique=True)
     

@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { IonButton, IonContent, IonPage, IonSpinner } from '@ionic/react'
 import { productsApi, type Product } from '@/api/products'
+import DeleteProductButton from '@/components/DeleteProductButton'
 import ProductImage from '@/components/ProductImage'
 import WebNavigation from '@/components/WebNavigation'
 import { formatPrice } from '@/utils/format'
 import './ProductDetailPage.css'
 
 const ProductDetail: React.FC<{ product: Product }> = ({ product }) => {
+  const navigate = useNavigate()
   const images = product.images || []
   const [selectedUrl, setSelectedUrl] = useState<string | null>(null)
 
@@ -37,6 +39,13 @@ const ProductDetail: React.FC<{ product: Product }> = ({ product }) => {
         </div>
 
         <div>
+          {product.can_edit && (
+            <div className="product-detail__manage">
+              {!product.is_active && <strong>숨긴 상품</strong>}
+              <IonButton size="small" fill="outline" onClick={() => navigate(`/products/${product.id}/edit`)}>수정</IonButton>
+              <DeleteProductButton product={product} onDeleted={() => navigate('/products/manage', { replace: true })} />
+            </div>
+          )}
           <h1>{product.name}</h1>
           <p className="product-detail__price">{formatPrice(product.price)}</p>
           <p>{product.stock > 0 ? `재고 ${product.stock}개 남음` : '품절'}</p>

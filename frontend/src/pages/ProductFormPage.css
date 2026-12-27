@@ -1,0 +1,96 @@
+.product-form {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--spacing-xl) var(--spacing-md);
+}
+
+.product-form,
+.product-manage {
+  --ion-color-primary: var(--primary-color);
+  --ion-color-primary-shade: var(--primary-dark);
+  --ion-color-primary-tint: var(--primary-light);
+}
+
+.product-form h1 {
+  margin: 0 0 var(--spacing-lg);
+  font-weight: 700;
+}
+
+.product-form > label,
+.product-form__row label {
+  display: block;
+  margin-bottom: var(--spacing-md);
+  font-weight: 600;
+}
+
+.product-form > label > input:not([type='checkbox']),
+.product-form__row input,
+.product-form select,
+.product-form textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: var(--spacing-xs);
+  padding: 0.7rem 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: var(--radius-md);
+  background: white;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 400;
+}
+
+.product-form textarea {
+  resize: vertical;
+}
+
+.product-form__row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-md);
+}
+
+.product-form > .product-form__check {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-weight: 400;
+}
+
+.product-form__check input {
+  width: 20px;
+  height: 20px;
+}
+
+.product-form__current {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.product-form__current > div {
+  flex-shrink: 0;
+  width: 120px;
+  height: 90px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+.product-form ion-card {
+  margin-inline: 0;
+}
+
+.product-form__error {
+  color: var(--ion-color-danger);
+}
+
+.product-form__buttons {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--spacing-md);
+}
+
+.product-form__status {
+  padding: 4rem 1rem;
+  text-align: center;
+}

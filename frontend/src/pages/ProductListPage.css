@@ -107,3 +107,10 @@
   padding: 2rem 0;
   text-align: center;
 }
+
+.product-list__add {
+  margin: 1rem 0;
+  text-align: center;
+  --ion-color-primary: var(--primary-color);
+  --ion-color-primary-shade: var(--primary-dark);
+}

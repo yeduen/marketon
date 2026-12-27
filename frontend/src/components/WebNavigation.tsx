@@ -5,6 +5,7 @@ import { cart, chevronDown, notifications, person } from 'ionicons/icons'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCategories } from '@/contexts/CategoriesContext'
 import { useLoginModal } from '@/contexts/LoginModalContext'
+import { canSell, isAdmin } from '@/utils/roles'
 import './WebNavigation.css'
 
 const mainMenuItems = [
@@ -125,7 +126,10 @@ const WebNavigation: React.FC = () => {
         <div className="web-nav__actions">
           {!state.isLoading && (state.isAuthenticated ? (
             <>
-              {state.user?.is_staff && (
+              {canSell(state.user) && (
+                <IonButton size="small" onClick={() => navigate('/products/manage')}>상품 관리</IonButton>
+              )}
+              {isAdmin(state.user) && (
                 <IonButton size="small" onClick={() => navigate('/admin')}>관리자</IonButton>
               )}
               <span>{state.user?.username}님</span>

@@ -8,7 +8,7 @@ from django.db import transaction, models
 from django.shortcuts import get_object_or_404
 
 from .models import Category, Product, ProductImage
-from .permissions import IsAdminOrReadOnly, IsOwnerOrAdminOrReadOnly
+from .permissions import CanCreateProduct, IsAdminOrReadOnly, IsOwnerOrAdminOrReadOnly
 from .serializers import (
     CategorySerializer,
     ProductSerializer, ProductCreateSerializer, ProductUpdateSerializer,
@@ -41,10 +41,10 @@ class ProductPagination(PageNumberPagination):
 
 class ProductViewSet(viewsets.ModelViewSet):
     """
-    상품 ViewSet (조회는 누구나, 등록은 로그인한 사용자, 수정·삭제는 등록한 사람과 관리자만)
+    상품 ViewSet (조회는 누구나, 등록은 입점 판매자와 관리자, 수정·삭제는 등록한 사람과 관리자만)
     """
     queryset = Product.objects.all()
-    permission_classes = [IsAuthenticatedOrReadOnly, IsOwnerOrAdminOrReadOnly]
+    permission_classes = [IsAuthenticatedOrReadOnly, CanCreateProduct, IsOwnerOrAdminOrReadOnly]
     ordering_choices = ('price', '-price', 'created_at', '-created_at')
     pagination_class = ProductPagination
     parser_classes = [parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser]
@@ -59,9 +59,14 @@ class ProductViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         queryset = Product.objects.all()
         
-        # 로그인하지 않은 방문자에게는 판매 중인 상품만 공개
-        if not self.request.user.is_authenticated:
-            queryset = queryset.filter(is_active=True)
+        # 숨긴 상품은 등록한 사람과 관리자에게만 보임 (로그인하지 않으면 id가 None이라 해당 없음)
+        user = self.request.user
+        if not user.is_staff:
+            queryset = queryset.filter(models.Q(is_active=True) | models.Q(created_by=user.id))
+        
+        # 내가 등록한 상품만
+        if self.request.query_params.get('mine') == 'true':
+            queryset = queryset.filter(created_by=user.id)
         
         # 검색 필터
         search = self.request.query_params.get('search', None)

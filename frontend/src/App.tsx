@@ -16,6 +16,8 @@ import LoginPage from '@/pages/LoginPage'
 import AboutPage from '@/pages/AboutPage'
 import ProductListPage from '@/pages/ProductListPage'
 import ProductDetailPage from '@/pages/ProductDetailPage'
+import ProductFormPage from '@/pages/ProductFormPage'
+import ProductManagePage from '@/pages/ProductManagePage'
 import ComingSoonPage from '@/pages/ComingSoonPage'
 import AdminPage from '@/pages/AdminPage'
 import DashboardPage from '@/pages/DashboardPage'
@@ -23,6 +25,8 @@ import TestApiPage from '@/pages/TestApiPage'
 import TestProductsPage from '@/pages/TestProductsPage'
 import TestCartsPage from '@/pages/TestCartsPage'
 import TestOrdersPage from '@/pages/TestOrdersPage'
+
+import { canSell, isAdmin } from '@/utils/roles'
 
 // Styles are imported in main.tsx
 
@@ -45,7 +49,10 @@ const App: React.FC = () => {
           
           {/* Protected Routes */}
           <Route path="/dashboard" element={<ProtectedRoute component={DashboardPage} />} />
-          <Route path="/admin" element={<ProtectedRoute component={AdminPage} adminOnly />} />
+          <Route path="/admin" element={<ProtectedRoute component={AdminPage} allow={isAdmin} />} />
+          <Route path="/products/manage" element={<ProtectedRoute component={ProductManagePage} allow={canSell} />} />
+          <Route path="/products/new" element={<ProtectedRoute component={ProductFormPage} allow={canSell} />} />
+          <Route path="/products/:id/edit" element={<ProtectedRoute component={ProductFormPage} />} />
 
           {/* 아직 옮기지 않은 화면 */}
           <Route path="/register" element={<ComingSoonPage title="회원가입" />} />

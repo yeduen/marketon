@@ -10,6 +10,7 @@ export interface User {
   last_name?: string
   profile_image?: string
   is_staff?: boolean
+  is_seller?: boolean
 }
 
 export interface AuthState {
