@@ -34,7 +34,7 @@ export const authApi = {
    */
   async login(credentials: LoginRequest): Promise<AuthResponse> {
     try {
-      const response = await httpClient.post('/auth/login/', credentials)
+      const response = await httpClient.post('/auth/login/', credentials, { skipLoginRedirect: true })
       const data = response.data
       
       // Store tokens

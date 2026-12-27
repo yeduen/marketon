@@ -1,17 +1,36 @@
 from rest_framework import viewsets, status, parsers
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from django.db import transaction, models
 from django.shortcuts import get_object_or_404
 
-from .models import Product, ProductImage
-from .permissions import IsOwnerOrAdminOrReadOnly
+from .models import Category, Product, ProductImage
+from .permissions import IsAdminOrReadOnly, IsOwnerOrAdminOrReadOnly
 from .serializers import (
+    CategorySerializer,
     ProductSerializer, ProductCreateSerializer, ProductUpdateSerializer,
     ProductImageSerializer, ProductImageUpdateSerializer, ProductImageReorderSerializer
 )
+
+
+class CategoryViewSet(viewsets.ModelViewSet):
+    """
+    카테고리 ViewSet (조회는 누구나, 추가·수정·삭제는 관리자만)
+    """
+    queryset = Category.objects.all()
+    serializer_class = CategorySerializer
+    permission_classes = [IsAdminOrReadOnly]
+    pagination_class = None
+
+    def perform_destroy(self, instance):
+        count = Product.objects.filter(category=instance.name).count()
+        if count:
+            raise ValidationError(
+                {'detail': f'상품이 {count}개 있어서 삭제할 수 없습니다. 상품의 카테고리를 먼저 바꿔주세요.'})
+        instance.delete()
 
 
 class ProductPagination(PageNumberPagination):

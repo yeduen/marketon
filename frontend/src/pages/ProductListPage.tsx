@@ -4,7 +4,7 @@ import { IonButton, IonContent, IonPage, IonSpinner } from '@ionic/react'
 import { productsApi, type Product } from '@/api/products'
 import ProductImage from '@/components/ProductImage'
 import WebNavigation from '@/components/WebNavigation'
-import { categories } from '@/constants/categories'
+import { useCategories } from '@/contexts/CategoriesContext'
 import { formatPrice } from '@/utils/format'
 import './ProductListPage.css'
 
@@ -17,6 +17,7 @@ const sortOptions = [
 // 전체상품(/products), 검색(/products?search=), 카테고리별 상품(/categories/:name)이 함께 쓰는 화면
 const ProductListPage: React.FC = () => {
   const navigate = useNavigate()
+  const { categories } = useCategories()
   const { name: category } = useParams()
   const [searchParams] = useSearchParams()
   const search = searchParams.get('search') || ''
@@ -72,7 +73,7 @@ const ProductListPage: React.FC = () => {
             {categories.map((item) => (
               <button
                 type="button"
-                key={item.name}
+                key={item.id}
                 className={item.name === category ? 'active' : undefined}
                 onClick={() => navigate(`/categories/${encodeURIComponent(item.name)}`)}
               >

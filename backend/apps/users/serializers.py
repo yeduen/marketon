@@ -6,7 +6,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = get_user_model()
-        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'profile_image']
+        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'profile_image', 'is_staff']
         read_only_fields = fields
 
 

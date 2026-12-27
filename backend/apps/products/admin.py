@@ -1,5 +1,6 @@
 from django.contrib import admin
 from .models import Product, ProductImage
+# Category는 이름을 바꿀 때 상품도 함께 바꿔야 해서 여기에 등록하지 않고 사이트의 /admin 화면에서만 수정함
 
 
 class ProductImageInline(admin.TabularInline):

@@ -6,11 +6,14 @@ import { IonContent, IonSpinner, IonText } from '@ionic/react'
 interface ProtectedRouteProps {
   component: React.ComponentType<any>
   fallbackPath?: string
+  /** 관리자(is_staff)만 볼 수 있는 화면 */
+  adminOnly?: boolean
 }
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   component: Component,
-  fallbackPath = '/login'
+  fallbackPath = '/login',
+  adminOnly = false
 }) => {
   const { state } = useAuth()
   const { isAuthenticated, isLoading } = state
@@ -39,6 +42,11 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
         replace
       />
     )
+  }
+
+  // 화면만 가리는 것이고, 실제 권한은 서버가 요청마다 다시 확인함
+  if (adminOnly && !state.user?.is_staff) {
+    return <Navigate to="/" replace />
   }
 
   // 인증된 사용자는 컴포넌트 렌더링

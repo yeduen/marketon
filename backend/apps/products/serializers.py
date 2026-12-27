@@ -1,5 +1,44 @@
+from django.db import transaction
+from django.db.models import Max
 from rest_framework import serializers
-from .models import Product, ProductImage
+from rest_framework.validators import UniqueValidator
+from .models import Category, Product, ProductImage
+
+
+class CategorySerializer(serializers.ModelSerializer):
+    """카테고리 시리얼라이저"""
+    products_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Category
+        fields = ['id', 'name', 'description', 'emoji', 'color', 'order', 'products_count']
+        extra_kwargs = {
+            'name': {'validators': [
+                UniqueValidator(Category.objects.all(), message='이미 있는 카테고리 이름입니다.')
+            ]},
+        }
+
+    def get_products_count(self, obj):
+        # 숨긴 상품까지 세므로 관리자에게만 보여줌
+        if self.context['request'].user.is_staff:
+            return Product.objects.filter(category=obj.name).count()
+        return None
+
+    def create(self, validated_data):
+        # 순서를 정하지 않으면 맨 뒤에 추가
+        if 'order' not in validated_data:
+            last = Category.objects.aggregate(last=Max('order'))['last']
+            validated_data['order'] = 0 if last is None else last + 1
+        return super().create(validated_data)
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        old_name = instance.name
+        instance = super().update(instance, validated_data)
+        # 상품은 카테고리를 이름으로 저장하므로 이름이 바뀌면 함께 바꿈
+        if instance.name != old_name:
+            Product.objects.filter(category=old_name).update(category=instance.name)
+        return instance
 
 
 class ProductImageSerializer(serializers.ModelSerializer):

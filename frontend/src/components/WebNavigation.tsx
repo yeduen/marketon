@@ -2,8 +2,9 @@ import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { IonButton, IonHeader, IonIcon, IonSearchbar } from '@ionic/react'
 import { cart, chevronDown, notifications, person } from 'ionicons/icons'
-import { categories } from '@/constants/categories'
 import { useAuth } from '@/contexts/AuthContext'
+import { useCategories } from '@/contexts/CategoriesContext'
+import { useLoginModal } from '@/contexts/LoginModalContext'
 import './WebNavigation.css'
 
 const mainMenuItems = [
@@ -18,12 +19,20 @@ const mainMenuItems = [
 const WebNavigation: React.FC = () => {
   const navigate = useNavigate()
   const { state, logout } = useAuth()
+  const openLogin = useLoginModal()
+  const { categories } = useCategories()
   const [searchQuery, setSearchQuery] = useState('')
   const [showCategories, setShowCategories] = useState(false)
 
   // 터치는 클릭으로, 마우스는 올리기만 해도 열리도록 구분
   const handleHover = (event: React.PointerEvent, open: boolean) => {
     if (event.pointerType === 'mouse') setShowCategories(open)
+  }
+
+  const handleCategoriesClick = (event: React.MouseEvent) => {
+    // 마우스는 올릴 때 이미 열렸으므로, 눌러도 닫히지 않게 함
+    const isMouse = (event.nativeEvent as PointerEvent).pointerType === 'mouse'
+    setShowCategories(prev => isMouse || !prev)
   }
 
   const handleSearch = (event: React.FormEvent) => {
@@ -60,7 +69,12 @@ const WebNavigation: React.FC = () => {
           <IonButton fill="clear" aria-label="알림">
             <IonIcon icon={notifications} slot="icon-only" />
           </IonButton>
-          <IonButton fill="clear" aria-label="내 정보" onClick={() => navigate('/dashboard')}>
+          <IonButton
+            fill="clear"
+            aria-label="내 정보"
+            disabled={state.isLoading}
+            onClick={() => state.isAuthenticated ? navigate('/dashboard') : openLogin('/dashboard')}
+          >
             <IonIcon icon={person} slot="icon-only" />
           </IonButton>
         </div>
@@ -77,7 +91,7 @@ const WebNavigation: React.FC = () => {
             type="button"
             className="web-nav__categories-button"
             aria-expanded={showCategories}
-            onClick={() => setShowCategories(prev => !prev)}
+            onClick={handleCategoriesClick}
           >
             카테고리 <IonIcon icon={chevronDown} />
           </button>
@@ -85,9 +99,9 @@ const WebNavigation: React.FC = () => {
           {showCategories && (
             <div className="web-nav__dropdown">
               {categories.map((category) => (
-                <button type="button" key={category.name} onClick={() => openCategory(category.name)}>
+                <button type="button" key={category.id} onClick={() => openCategory(category.name)}>
                   <span className="web-nav__category-icon" style={{ backgroundColor: category.color }}>
-                    <IonIcon icon={category.icon} />
+                    {category.emoji}
                   </span>
                   <span>
                     <strong>{category.name}</strong>
@@ -111,12 +125,15 @@ const WebNavigation: React.FC = () => {
         <div className="web-nav__actions">
           {!state.isLoading && (state.isAuthenticated ? (
             <>
+              {state.user?.is_staff && (
+                <IonButton size="small" onClick={() => navigate('/admin')}>관리자</IonButton>
+              )}
               <span>{state.user?.username}님</span>
               <IonButton fill="outline" size="small" onClick={logout}>로그아웃</IonButton>
             </>
           ) : (
             <>
-              <IonButton fill="outline" size="small" onClick={() => navigate('/login')}>로그인</IonButton>
+              <IonButton fill="outline" size="small" onClick={() => openLogin()}>로그인</IonButton>
               <IonButton size="small" onClick={() => navigate('/register')}>회원가입</IonButton>
             </>
           ))}

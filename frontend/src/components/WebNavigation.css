@@ -43,6 +43,7 @@
   --background: var(--background-light);
   --border-radius: 25px;
   --box-shadow: none;
+  font-size: 1.05rem;
 }
 
 .web-nav__icons,
@@ -55,10 +56,18 @@
 
 .web-nav__icons ion-button {
   --color: var(--text-secondary);
+  font-size: 1.1rem;
+}
+
+.web-nav__actions {
+  font-size: 1.05rem;
 }
 
 .web-nav__actions ion-button {
   --background: var(--primary-light);
+  min-height: 2.4rem;
+  font-size: 1.05rem;
+  font-weight: 600;
 }
 
 .web-nav__actions ion-button[fill='outline'] {
@@ -77,7 +86,8 @@
   flex-shrink: 0;
   --color: var(--text-primary);
   --color-hover: var(--primary-light);
-  font-weight: 500;
+  font-size: 1.2rem;
+  font-weight: 600;
 }
 
 .web-nav__categories {
@@ -92,6 +102,7 @@
   border: 1px solid var(--border-color);
   border-radius: 8px;
   background: var(--background-light);
+  font-size: 1.15rem !important;
   font-weight: 600 !important;
   white-space: nowrap;
 }
@@ -144,10 +155,23 @@
   width: 40px;
   height: 40px;
   border-radius: 8px;
-  color: white;
+  font-size: 1.3rem;
 }
 
-@media (max-width: 900px) {
+/* 메뉴가 한 줄에 들어가도록 간격을 줄임 */
+@media (max-width: 1280px) {
+  .web-nav__menu {
+    gap: 0;
+  }
+
+  .web-nav__menu ion-button {
+    --padding-start: 0.6rem;
+    --padding-end: 0.6rem;
+  }
+}
+
+/* 그래도 좁으면 메뉴를 아래 줄로 내림 */
+@media (max-width: 1100px) {
   .web-nav__top,
   .web-nav__bottom {
     flex-wrap: wrap;
@@ -171,6 +195,20 @@
 
   .web-nav__menu {
     scrollbar-width: none;
+  }
+
+  .web-nav__menu ion-button {
+    font-size: 1.1rem;
+  }
+
+  .web-nav__categories-button {
+    padding: 0.4rem 0.7rem;
+    font-size: 1.05rem !important;
+  }
+
+  .web-nav__actions,
+  .web-nav__actions ion-button {
+    font-size: 0.95rem;
   }
 
   .web-nav__search,

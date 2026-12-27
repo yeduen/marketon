@@ -1,7 +1,33 @@
+from django.core.validators import RegexValidator
 from django.db import models
 from django.contrib.auth import get_user_model
 
 User = get_user_model()
+
+
+class Category(models.Model):
+    """
+    상품 카테고리 (상품은 Product.category에 이름으로 연결)
+    """
+    name = models.CharField(max_length=100, unique=True, verbose_name="이름")
+    description = models.CharField(max_length=200, blank=True, verbose_name="설명")
+    emoji = models.CharField(max_length=16, blank=True, verbose_name="아이콘")
+    color = models.CharField(
+        max_length=7,
+        default='#4CAF50',
+        validators=[RegexValidator(r'^#[0-9A-Fa-f]{6}\Z', '색상은 #4CAF50 같은 형식이어야 합니다.')],
+        verbose_name="색상"
+    )
+    order = models.PositiveIntegerField(default=0, verbose_name="순서")
+
+    class Meta:
+        verbose_name = '카테고리'
+        verbose_name_plural = '카테고리들'
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return self.name
+
 
 class Product(models.Model):
     """
