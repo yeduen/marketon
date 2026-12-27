@@ -1,19 +1,19 @@
 import React from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
-import { useAuth } from '@/contexts/AuthContext'
+import { useAuth, type User } from '@/contexts/AuthContext'
 import { IonContent, IonSpinner, IonText } from '@ionic/react'
 
 interface ProtectedRouteProps {
   component: React.ComponentType<any>
   fallbackPath?: string
-  /** 관리자(is_staff)만 볼 수 있는 화면 */
-  adminOnly?: boolean
+  /** 로그인한 사람 중 이 조건에 맞는 사람만 볼 수 있음 (utils/roles) */
+  allow?: (user: User | null) => boolean
 }
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   component: Component,
   fallbackPath = '/login',
-  adminOnly = false
+  allow
 }) => {
   const { state } = useAuth()
   const { isAuthenticated, isLoading } = state
@@ -45,7 +45,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   }
 
   // 화면만 가리는 것이고, 실제 권한은 서버가 요청마다 다시 확인함
-  if (adminOnly && !state.user?.is_staff) {
+  if (allow && !allow(state.user)) {
     return <Navigate to="/" replace />
   }
 

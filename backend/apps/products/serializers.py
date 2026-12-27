@@ -79,12 +79,13 @@ class ProductSerializer(serializers.ModelSerializer):
     main_image = ProductImageSerializer(read_only=True)
     image_count = serializers.ReadOnlyField()
     created_by = serializers.SerializerMethodField()
+    can_edit = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
         fields = [
             'id', 'name', 'description', 'price', 'category', 'stock',
-            'is_active', 'created_by', 'created_at', 'updated_at',
+            'is_active', 'created_by', 'can_edit', 'created_at', 'updated_at',
             'image_url', 'images', 'main_image', 'image_count'
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
@@ -95,14 +96,25 @@ class ProductSerializer(serializers.ModelSerializer):
             return obj.created_by.username
         return None
 
+    def get_can_edit(self, obj):
+        user = self.context['request'].user
+        return user.is_staff or obj.created_by_id == user.id
 
-class ProductResponseMixin:
+
+class ProductWriteMixin:
     """생성·수정 응답을 조회 응답과 같은 형식으로 반환 (id, 이미지 URL 포함)"""
     def to_representation(self, instance):
         return ProductSerializer(instance, context=self.context).data
 
+    def validate_category(self, value):
+        # 이미 없어진 카테고리의 상품도 다른 내용은 고칠 수 있도록, 바뀌지 않았으면 통과
+        unchanged = self.instance is not None and self.instance.category == value
+        if not unchanged and not Category.objects.filter(name=value).exists():
+            raise serializers.ValidationError('없는 카테고리입니다.')
+        return value
 
-class ProductCreateSerializer(ProductResponseMixin, serializers.ModelSerializer):
+
+class ProductCreateSerializer(ProductWriteMixin, serializers.ModelSerializer):
     """상품 생성 시리얼라이저"""
     images = ProductImageCreateSerializer(many=True, required=False)
     description = serializers.CharField(required=False, allow_blank=True)
@@ -113,6 +125,7 @@ class ProductCreateSerializer(ProductResponseMixin, serializers.ModelSerializer)
             'name', 'description', 'price', 'category', 'stock', 
             'is_active', 'images'
         ]
+        extra_kwargs = {'price': {'min_value': 0}}
 
     def create(self, validated_data):
         images_data = validated_data.pop('images', [])
@@ -133,7 +146,7 @@ class ProductCreateSerializer(ProductResponseMixin, serializers.ModelSerializer)
         return product
 
 
-class ProductUpdateSerializer(ProductResponseMixin, serializers.ModelSerializer):
+class ProductUpdateSerializer(ProductWriteMixin, serializers.ModelSerializer):
     """상품 수정 시리얼라이저"""
     images = ProductImageCreateSerializer(many=True, required=False)
     description = serializers.CharField(required=False, allow_blank=True)
@@ -144,6 +157,7 @@ class ProductUpdateSerializer(ProductResponseMixin, serializers.ModelSerializer)
             'name', 'description', 'price', 'category', 'stock', 
             'is_active', 'images'
         ]
+        extra_kwargs = {'price': {'min_value': 0}}
 
     def update(self, instance, validated_data):
         images_data = validated_data.pop('images', None)
