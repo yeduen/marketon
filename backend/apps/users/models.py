@@ -11,6 +11,7 @@ class User(AbstractUser):
     postal_code = models.CharField(max_length=5, blank=True)
     address = models.CharField(max_length=200, blank=True)
     address_detail = models.CharField(max_length=100, blank=True)
+    google_id = models.CharField(max_length=255, blank=True, null=True, unique=True)
     birth_date = models.DateField(blank=True, null=True)
     profile_image = models.ImageField(upload_to='profile_images/', blank=True, null=True)
     

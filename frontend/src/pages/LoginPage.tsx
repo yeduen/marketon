@@ -16,6 +16,7 @@ import {
   IonToolbar
 } from '@ionic/react'
 import { home } from 'ionicons/icons'
+import GoogleLoginButton from '@/components/GoogleLoginButton'
 import LoginPanel from '@/components/LoginPanel'
 import RegisterPanel from '@/components/RegisterPanel'
 import { useAuth } from '@/contexts/AuthContext'
@@ -26,13 +27,14 @@ const LoginPage: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) => {
   const navigate = useNavigate()
   const location = useLocation()
 
+  const from = (location.state as any)?.from?.pathname || '/'
+
   // 로그인되면 원래 가려던 화면으로, 없으면 홈으로 이동
   useEffect(() => {
     if (state.isAuthenticated) {
-      const from = (location.state as any)?.from?.pathname || '/'
       navigate(from, { replace: true })
     }
-  }, [state.isAuthenticated, navigate, location])
+  }, [state.isAuthenticated, navigate, from])
 
   return (
     <IonPage>
@@ -62,7 +64,13 @@ const LoginPage: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) => {
             </IonCardHeader>
 
             <IonCardContent>
-              {mode === 'login' ? <LoginPanel /> : <RegisterPanel />}
+              {mode === 'login' ? <LoginPanel returnTo={from} /> : (
+                <>
+                  <GoogleLoginButton returnTo={from} />
+                  <div className="google-login__or">또는 아이디로 가입</div>
+                  <RegisterPanel />
+                </>
+              )}
               <p className="ion-text-center">
                 <IonText color="medium">{mode === 'login' ? '계정이 없으신가요? ' : '이미 회원이신가요? '}</IonText>
                 {/* 로그인한 뒤 원래 가려던 화면으로 갈 수 있도록 state를 이어서 넘김 */}

@@ -51,19 +51,38 @@ PASSWORD_MESSAGES = {
 }
 
 
-class RegisterSerializer(serializers.Serializer):
+class MemberInfoSerializer(serializers.Serializer):
+    """아이디로 가입하든 구글로 가입하든 똑같이 받는 정보"""
     member_type = serializers.ChoiceField(choices=['buyer', 'seller'])
+    phone_token = serializers.CharField()
+    postal_code = serializers.RegexField(
+        r'^[0-9]{5}\Z', error_messages={'invalid': '우편번호는 숫자 5자리입니다.'})
+    address = serializers.CharField(max_length=200)
+    address_detail = serializers.CharField(max_length=100, allow_blank=True, default='')
+
+    def validate_phone_token(self, value):
+        phone = read_phone_token(value)
+        if phone is None:
+            raise serializers.ValidationError('휴대폰 인증을 다시 해주세요.')
+        if get_user_model().objects.filter(phone_number=phone).exists():
+            raise serializers.ValidationError('이미 가입된 휴대폰번호입니다.')
+        return phone
+
+    def create_member(self, validated_data, **account):
+        # 판매자로 가입해도 관리자가 승인하기 전에는 상품을 등록할 수 없음
+        return get_user_model().objects.create_user(
+            phone_number=validated_data.pop('phone_token'),
+            seller_requested=validated_data.pop('member_type') == 'seller',
+            **validated_data, **account)
+
+
+class RegisterSerializer(MemberInfoSerializer):
     username = serializers.RegexField(
         r'^[A-Za-z0-9_]{4,20}\Z',
         error_messages={'invalid': '아이디는 영문, 숫자, 밑줄(_)로 4~20자여야 합니다.'})
     email = serializers.EmailField(max_length=254)
     password = serializers.CharField(trim_whitespace=False, max_length=128)
     password_confirm = serializers.CharField(trim_whitespace=False)
-    phone_token = serializers.CharField()
-    postal_code = serializers.RegexField(
-        r'^[0-9]{5}\Z', error_messages={'invalid': '우편번호는 숫자 5자리입니다.'})
-    address = serializers.CharField(max_length=200)
-    address_detail = serializers.CharField(max_length=100, allow_blank=True, default='')
 
     # 대소문자만 다른 아이디·이메일로 다른 사람인 척하지 못하게 함
     def validate_username(self, value):
@@ -75,14 +94,6 @@ class RegisterSerializer(serializers.Serializer):
         if get_user_model().objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError('이미 가입된 이메일입니다.')
         return value
-
-    def validate_phone_token(self, value):
-        phone = read_phone_token(value)
-        if phone is None:
-            raise serializers.ValidationError('휴대폰 인증을 다시 해주세요.')
-        if get_user_model().objects.filter(phone_number=phone).exists():
-            raise serializers.ValidationError('이미 가입된 휴대폰번호입니다.')
-        return phone
 
     def validate(self, attrs):
         if attrs['password'] != attrs.pop('password_confirm'):
@@ -98,11 +109,7 @@ class RegisterSerializer(serializers.Serializer):
         return attrs
 
     def create(self, validated_data):
-        # 판매자로 가입해도 관리자가 승인하기 전에는 상품을 등록할 수 없음
-        return get_user_model().objects.create_user(
-            phone_number=validated_data.pop('phone_token'),
-            seller_requested=validated_data.pop('member_type') == 'seller',
-            **validated_data)
+        return self.create_member(validated_data)
 
 
 class RefreshSerializer(serializers.Serializer):

@@ -1,12 +1,13 @@
 import React, { useState } from 'react'
 import { IonButton, IonIcon, IonInput, IonItem, IonLabel, IonText } from '@ionic/react'
 import { eye, eyeOff, lockClosed, person } from 'ionicons/icons'
+import GoogleLoginButton from '@/components/GoogleLoginButton'
 import { useAuth } from '@/contexts/AuthContext'
 
 type FormData = { username: string; password: string }
 
 /** 로그인 입력란. 로그인 창(LoginModal)과 로그인 화면(LoginPage)이 함께 씀 */
-const LoginPanel: React.FC = () => {
+const LoginPanel: React.FC<{ returnTo?: string }> = ({ returnTo }) => {
   const { state, login } = useAuth()
 
   const [formData, setFormData] = useState<FormData>({ username: '', password: '' })
@@ -101,6 +102,9 @@ const LoginPanel: React.FC = () => {
       >
         {state.isLoading ? '로그인 중...' : '로그인'}
       </IonButton>
+
+      <div className="google-login__or">또는</div>
+      <GoogleLoginButton returnTo={returnTo} />
     </form>
   )
 }

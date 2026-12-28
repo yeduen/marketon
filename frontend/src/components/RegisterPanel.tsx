@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react'
 import { IonButton, IonInput, IonItem, IonLabel, IonText } from '@ionic/react'
-import type { RegisterRequest } from '@/api/auth'
+import { authApi, type GoogleSignup, type RegisterRequest } from '@/api/auth'
 import PhoneVerifyField from '@/components/PhoneVerifyField'
 import { useAuth } from '@/contexts/AuthContext'
 import { getErrorMessage } from '@/utils/errors'
@@ -35,12 +35,17 @@ const accountFields = [
 ] as const
 
 // 서버에 보내기 전에 알 수 있는 것만 확인. 중복과 약한 비밀번호는 서버가 알려줌
-const validate = (form: RegisterRequest): Errors => {
+const validateAccount = (form: RegisterRequest): Errors => {
   const errors: Errors = {}
   if (!/^[A-Za-z0-9_]{4,20}$/.test(form.username)) errors.username = '아이디는 영문, 숫자, 밑줄(_)로 4~20자여야 합니다.'
   if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) errors.email = '이메일 주소를 정확히 입력해주세요.'
   if (form.password.length < 8) errors.password = '비밀번호는 8자 이상이어야 합니다.'
   if (form.password !== form.password_confirm) errors.password_confirm = '비밀번호가 서로 다릅니다.'
+  return errors
+}
+
+const validateMember = (form: RegisterRequest): Errors => {
+  const errors: Errors = {}
   if (!form.phone_token) errors.phone_token = '휴대폰번호를 인증해주세요.'
   if (!/^\d{5}$/.test(form.postal_code) || !form.address.trim()) errors.address = '주소 찾기로 주소를 입력해주세요.'
   return errors
@@ -52,9 +57,16 @@ const FieldError: React.FC<{ message?: string }> = ({ message }) => (message ? (
   </IonText>
 ) : null)
 
+interface RegisterPanelProps {
+  memberType?: 'buyer' | 'seller'
+  /** 구글로 처음 로그인한 사람. 아이디·이메일·비밀번호는 묻지 않음 */
+  google?: GoogleSignup
+  onDone?: () => void
+}
+
 /** 회원가입 입력란. 가입하면 바로 로그인됨 */
-const RegisterPanel: React.FC<{ memberType?: 'buyer' | 'seller' }> = ({ memberType = 'buyer' }) => {
-  const { state, register } = useAuth()
+const RegisterPanel: React.FC<RegisterPanelProps> = ({ memberType = 'buyer', google, onDone }) => {
+  const { state, register, signIn } = useAuth()
   const postcodeRef = useRef<HTMLDivElement>(null)
   const [form, setForm] = useState<RegisterRequest>({ ...emptyForm, member_type: memberType })
   const [errors, setErrors] = useState<Errors>({})
@@ -96,7 +108,7 @@ const RegisterPanel: React.FC<{ memberType?: 'buyer' | 'seller' }> = ({ memberTy
     event.preventDefault()
     if (state.isLoading) return
 
-    const problems = validate(form)
+    const problems = { ...(google ? {} : validateAccount(form)), ...validateMember(form) }
     setErrors(problems)
     setFormError('')
     if (Object.keys(problems).length > 0) {
@@ -105,7 +117,14 @@ const RegisterPanel: React.FC<{ memberType?: 'buyer' | 'seller' }> = ({ memberTy
     }
 
     try {
-      await register({ ...form, email: form.email.trim() })
+      if (google) {
+        const { member_type, phone_token, postal_code, address, address_detail } = form
+        await signIn(() => authApi.googleRegister({
+          signup_token: google.signup_token, member_type, phone_token, postal_code, address, address_detail }))
+      } else {
+        await register({ ...form, email: form.email.trim() })
+      }
+      onDone?.()
     } catch (error: any) {
       // 서버가 칸마다 알려준 이유는 그 칸 아래에, 나머지는 버튼 위에 보여줌
       const data = error.response?.status === 400 ? error.response.data : {}
@@ -116,7 +135,7 @@ const RegisterPanel: React.FC<{ memberType?: 'buyer' | 'seller' }> = ({ memberTy
       // 증표가 만료되었으면 휴대폰 인증부터 다시
       if (fromServer.phone_token) setForm(prev => ({ ...prev, phone_token: '' }))
       setErrors(fromServer)
-      setFormError(Object.keys(fromServer).length > 0 ? '입력한 내용을 다시 확인해주세요.' : getErrorMessage(error))
+      setFormError(Array.isArray(data.signup_token) ? data.signup_token.join(' ') : Object.keys(fromServer).length > 0 ? '입력한 내용을 다시 확인해주세요.' : getErrorMessage(error))
     }
   }
 
@@ -141,7 +160,7 @@ const RegisterPanel: React.FC<{ memberType?: 'buyer' | 'seller' }> = ({ memberTy
         <p className="register-notice">가입 후 관리자가 승인하면 상품을 등록할 수 있습니다. 승인 전에도 구매자로 이용할 수 있습니다.</p>
       )}
 
-      {accountFields.map(({ name, label, type, autocomplete, placeholder }) => (
+      {!google && accountFields.map(({ name, label, type, autocomplete, placeholder }) => (
         <React.Fragment key={name}>
           <IonItem>
             <IonLabel position="stacked">{label}</IonLabel>

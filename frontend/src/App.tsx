@@ -13,6 +13,7 @@ import { ProtectedRoute } from '@/components/ProtectedRoute'
 // Pages
 import HomePage from '@/pages/HomePage'
 import LoginPage from '@/pages/LoginPage'
+import GoogleCallbackPage from '@/pages/GoogleCallbackPage'
 import AboutPage from '@/pages/AboutPage'
 import ProductListPage from '@/pages/ProductListPage'
 import ProductDetailPage from '@/pages/ProductDetailPage'
@@ -43,6 +44,7 @@ const App: React.FC = () => {
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage key="login" mode="login" />} />
           <Route path="/register" element={<LoginPage key="register" mode="register" />} />
+          <Route path="/auth/google/callback" element={<GoogleCallbackPage />} />
           <Route path="/products" element={<ProductListPage />} />
           <Route path="/products/:id" element={<ProductDetailPage />} />
           <Route path="/categories/:name" element={<ProductListPage />} />

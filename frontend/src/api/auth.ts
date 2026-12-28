@@ -19,6 +19,16 @@ export interface RegisterRequest {
   address_detail: string
 }
 
+/** 구글로 처음 로그인한 사람. signup_token으로 30분 안에 가입을 마쳐야 함 */
+export interface GoogleSignup {
+  signup_token: string
+  email: string
+  name: string
+}
+
+export type GoogleRegisterRequest = { signup_token: string } & Pick<
+  RegisterRequest, 'member_type' | 'phone_token' | 'postal_code' | 'address' | 'address_detail'>
+
 export interface AuthResponse {
   token: string
   refresh_token?: string
@@ -26,6 +36,7 @@ export interface AuthResponse {
     id: number
     username: string
     email: string
+    first_name?: string
   }
 }
 
@@ -76,6 +87,19 @@ export const authApi = {
   async register(userData: RegisterRequest): Promise<AuthResponse> {
     const response = await httpClient.post('/auth/register/', userData, { skipLoginRedirect: true })
     return response.data
+  },
+
+  async getGoogleLoginUrl(): Promise<string> {
+    return (await httpClient.get('/auth/google/', { skipLoginRedirect: true })).data.url
+  },
+
+  /** 구글이 준 code로 로그인. 처음이면 토큰 대신 가입용 증표를 받음 */
+  async googleLogin(code: string): Promise<AuthResponse | GoogleSignup> {
+    return (await httpClient.post('/auth/google/', { code }, { skipLoginRedirect: true })).data
+  },
+
+  async googleRegister(data: GoogleRegisterRequest): Promise<AuthResponse> {
+    return (await httpClient.post('/auth/google/register/', data, { skipLoginRedirect: true })).data
   },
 
   /** 인증번호 문자 보내기. dev_code는 문자를 보내지 않는 개발용 서버만 알려줌 */
