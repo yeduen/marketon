@@ -1,5 +1,5 @@
 from django.urls import path
-from . import google, phone, views
+from . import google, kakao, phone, views
 
 app_name = 'users'
 
@@ -8,6 +8,8 @@ urlpatterns = [
     path('register/', views.RegisterView.as_view(), name='register'),
     path('google/', google.GoogleLoginView.as_view(), name='google_login'),
     path('google/register/', google.GoogleRegisterView.as_view(), name='google_register'),
+    path('kakao/', kakao.KakaoLoginView.as_view(), name='kakao_login'),
+    path('kakao/register/', kakao.KakaoRegisterView.as_view(), name='kakao_register'),
     path('phone/send/', phone.SendPhoneCodeView.as_view(), name='phone_send'),
     path('phone/verify/', phone.VerifyPhoneCodeView.as_view(), name='phone_verify'),
     path('profile/', views.ProfileView.as_view(), name='profile'),

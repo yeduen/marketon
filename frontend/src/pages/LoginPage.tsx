@@ -16,7 +16,7 @@ import {
   IonToolbar
 } from '@ionic/react'
 import { home } from 'ionicons/icons'
-import GoogleLoginButton from '@/components/GoogleLoginButton'
+import SocialLoginButtons from '@/components/SocialLoginButtons'
 import LoginPanel from '@/components/LoginPanel'
 import RegisterPanel from '@/components/RegisterPanel'
 import { useAuth } from '@/contexts/AuthContext'
@@ -66,8 +66,8 @@ const LoginPage: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) => {
             <IonCardContent>
               {mode === 'login' ? <LoginPanel returnTo={from} /> : (
                 <>
-                  <GoogleLoginButton returnTo={from} />
-                  <div className="google-login__or">또는 아이디로 가입</div>
+                  <SocialLoginButtons returnTo={from} />
+                  <div className="social-login__or">또는 아이디로 가입</div>
                   <RegisterPanel />
                 </>
               )}

@@ -8,13 +8,14 @@ from django.contrib.auth import get_user_model
 from django.test import override_settings
 from rest_framework.test import APITestCase
 
-from .google import make_signup_token
 from .phone import make_phone_token
+from .social import make_signup_token
 
 GOOGLE_URL = '/api/auth/google/'
 REGISTER_URL = '/api/auth/google/register/'
 PHONE = '01012345678'
 CLIENT_ID = 'test-client'
+PERSON = {'id': 'google-1', 'email': 'farmer@example.com', 'name': '김농부'}
 CALLBACK = 'http://localhost:5173/auth/google/callback'
 
 
@@ -31,7 +32,7 @@ def google_answer(**changes):
     GOOGLE_CLIENT_ID=CLIENT_ID, GOOGLE_CLIENT_SECRET='test-secret', GOOGLE_REDIRECT_URI=CALLBACK)
 class GoogleLoginTests(APITestCase):
     def login(self, answer=None, **kwargs):
-        with patch('apps.users.google.requests.post', return_value=answer or google_answer(), **kwargs) as post:
+        with patch('apps.users.social.requests.request', return_value=answer or google_answer(), **kwargs) as post:
             response = self.client.post(GOOGLE_URL, {'code': 'the-code'}, format='json')
         self.google_post = post
         return response
@@ -93,7 +94,7 @@ class GoogleLoginTests(APITestCase):
         response = self.login()
 
         self.assertEqual(response.status_code, 400)
-        self.assertIn('아이디와 비밀번호로 로그인', str(response.data['detail']))
+        self.assertIn('가입할 때 쓴 방법으로 로그인', str(response.data['detail']))
         user.refresh_from_db()
         self.assertIsNone(user.google_id)
 
@@ -110,7 +111,7 @@ class GoogleLoginTests(APITestCase):
         self.assertEqual(response.status_code, 400)
 
     def test_our_setup_problem_or_google_being_down_is_not_the_users_fault(self):
-        with self.assertLogs('apps.users.google', 'ERROR') as logs:
+        with self.assertLogs('apps.users.social', 'ERROR') as logs:
             wrong_key = self.login(Mock(status_code=401, json=lambda: {'error': 'invalid_client'}))
             down = self.login(side_effect=requests.ConnectionError())
             not_json = self.login(Mock(status_code=502, json=Mock(side_effect=ValueError)))
@@ -126,7 +127,7 @@ class GoogleLoginTests(APITestCase):
 class GoogleRegisterTests(APITestCase):
     def register(self, **changes):
         return self.client.post(REGISTER_URL, {
-            'signup_token': make_signup_token('google-1', 'farmer@example.com', '김농부'),
+            'signup_token': make_signup_token('google', PERSON),
             'member_type': 'buyer', 'phone_token': make_phone_token(PHONE),
             'postal_code': '58217', 'address': '전남 나주시 시청길 22', 'address_detail': '101호', **changes},
             format='json')
@@ -158,7 +159,7 @@ class GoogleRegisterTests(APITestCase):
 
     def test_signup_token_must_be_real_and_fresh(self):
         with patch('django.core.signing.time.time', return_value=time.time() - 31 * 60):
-            old = make_signup_token('google-1', 'farmer@example.com', '')
+            old = make_signup_token('google', PERSON)
         # 휴대폰 증표를 구글 증표로 쓸 수 없음
         for token in ('made-up', old, make_phone_token(PHONE)):
             response = self.register(signup_token=token)

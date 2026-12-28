@@ -19,14 +19,17 @@ export interface RegisterRequest {
   address_detail: string
 }
 
-/** 구글로 처음 로그인한 사람. signup_token으로 30분 안에 가입을 마쳐야 함 */
-export interface GoogleSignup {
+export type SocialProvider = 'google' | 'kakao'
+
+/** 구글·카카오로 처음 로그인한 사람. signup_token으로 30분 안에 가입을 마쳐야 함 */
+export interface SocialSignup {
   signup_token: string
+  /** 카카오는 이메일을 주지 않아 빈 문자열이며, 가입할 때 직접 입력받음 */
   email: string
   name: string
 }
 
-export type GoogleRegisterRequest = { signup_token: string } & Pick<
+export type SocialRegisterRequest = { signup_token: string; email?: string } & Pick<
   RegisterRequest, 'member_type' | 'phone_token' | 'postal_code' | 'address' | 'address_detail'>
 
 export interface AuthResponse {
@@ -89,17 +92,17 @@ export const authApi = {
     return response.data
   },
 
-  async getGoogleLoginUrl(): Promise<string> {
-    return (await httpClient.get('/auth/google/', { skipLoginRedirect: true })).data.url
+  async getSocialLoginUrl(provider: SocialProvider): Promise<string> {
+    return (await httpClient.get(`/auth/${provider}/`, { skipLoginRedirect: true })).data.url
   },
 
-  /** 구글이 준 code로 로그인. 처음이면 토큰 대신 가입용 증표를 받음 */
-  async googleLogin(code: string): Promise<AuthResponse | GoogleSignup> {
-    return (await httpClient.post('/auth/google/', { code }, { skipLoginRedirect: true })).data
+  /** 구글·카카오가 준 code로 로그인. 처음이면 토큰 대신 가입용 증표를 받음 */
+  async socialLogin(provider: SocialProvider, code: string): Promise<AuthResponse | SocialSignup> {
+    return (await httpClient.post(`/auth/${provider}/`, { code }, { skipLoginRedirect: true })).data
   },
 
-  async googleRegister(data: GoogleRegisterRequest): Promise<AuthResponse> {
-    return (await httpClient.post('/auth/google/register/', data, { skipLoginRedirect: true })).data
+  async socialRegister(provider: SocialProvider, data: SocialRegisterRequest): Promise<AuthResponse> {
+    return (await httpClient.post(`/auth/${provider}/register/`, data, { skipLoginRedirect: true })).data
   },
 
   /** 인증번호 문자 보내기. dev_code는 문자를 보내지 않는 개발용 서버만 알려줌 */

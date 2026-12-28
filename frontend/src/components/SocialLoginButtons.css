@@ -1,5 +1,5 @@
-/* 구글 로그인 버튼 디자인 지침(흰 바탕, 회색 테두리, 원래 색 로고)을 따름 */
-.google-login__or {
+/* 버튼 색과 로고는 구글과 카카오의 디자인 지침을 따름 */
+.social-login__or {
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
@@ -8,14 +8,14 @@
   font-size: var(--font-size-sm);
 }
 
-.google-login__or::before,
-.google-login__or::after {
+.social-login__or::before,
+.social-login__or::after {
   content: '';
   flex: 1;
   border-top: 1px solid #ddd;
 }
 
-.google-login__button {
+.social-login__button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -31,22 +31,36 @@
   cursor: pointer;
 }
 
-.google-login__button:hover {
+.social-login__button + .social-login__button {
+  margin-top: var(--spacing-sm);
+}
+
+.social-login__button:hover {
   background: #f7f8f8;
 }
 
-.google-login__button:focus-visible {
+.social-login__button--kakao {
+  border-color: #fee500;
+  background: #fee500;
+  color: rgb(0 0 0 / 85%);
+}
+
+.social-login__button--kakao:hover {
+  background: #f5dc00;
+}
+
+.social-login__button:focus-visible {
   outline: 2px solid var(--primary-color);
   outline-offset: 2px;
 }
 
-.google-login__button:disabled {
+.social-login__button:disabled {
   opacity: 0.6;
   cursor: default;
 }
 
-/* 구글에서 돌아온 화면. 로그인 창과 같은 초록색 버튼 */
-.google-login__card {
+/* 로그인하고 돌아온 화면. 로그인 창과 같은 초록색 버튼 */
+.social-login__card {
   max-width: 480px;
   margin: 5vh auto;
   --ion-color-primary: var(--primary-color);
