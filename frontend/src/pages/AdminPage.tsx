@@ -90,7 +90,7 @@ const AdminPage: React.FC = () => {
         <div className="admin-page">
           <header className="admin-page__header">
             <h1>관리자 페이지</h1>
-            <p>{state.user?.username}님, 환영합니다.</p>
+            <p>{state.user?.first_name || state.user?.username}님, 환영합니다.</p>
           </header>
 
           <section>

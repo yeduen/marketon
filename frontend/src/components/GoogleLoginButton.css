@@ -1,0 +1,55 @@
+/* 구글 로그인 버튼 디자인 지침(흰 바탕, 회색 테두리, 원래 색 로고)을 따름 */
+.google-login__or {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin: var(--spacing-md) 0;
+  color: #666;
+  font-size: var(--font-size-sm);
+}
+
+.google-login__or::before,
+.google-login__or::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid #ddd;
+}
+
+.google-login__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #747775;
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: #1f1f1f;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.google-login__button:hover {
+  background: #f7f8f8;
+}
+
+.google-login__button:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.google-login__button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* 구글에서 돌아온 화면. 로그인 창과 같은 초록색 버튼 */
+.google-login__card {
+  max-width: 480px;
+  margin: 5vh auto;
+  --ion-color-primary: var(--primary-color);
+  --ion-color-primary-shade: var(--primary-dark);
+  --ion-color-primary-tint: var(--primary-light);
+}

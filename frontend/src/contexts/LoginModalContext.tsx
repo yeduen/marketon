@@ -2,6 +2,7 @@ import React, { createContext, ReactNode, useCallback, useContext, useEffect, us
 import { useLocation, useNavigate } from 'react-router-dom'
 import { IonButton, IonIcon, IonModal, IonText } from '@ionic/react'
 import { close } from 'ionicons/icons'
+import GoogleLoginButton from '@/components/GoogleLoginButton'
 import LoginPanel from '@/components/LoginPanel'
 import RegisterPanel from '@/components/RegisterPanel'
 import { useAuth } from '@/contexts/AuthContext'
@@ -76,7 +77,13 @@ export const LoginModalProvider: React.FC<{ children: ReactNode }> = ({ children
             <IonIcon icon={close} slot="icon-only" />
           </IonButton>
           <h2><span aria-hidden="true">🌱</span> MarketOn {mode === 'login' ? '로그인' : '회원가입'}</h2>
-          {mode === 'login' ? <LoginPanel /> : <RegisterPanel key={memberType} memberType={memberType} />}
+          {mode === 'register' && (
+            <>
+              <GoogleLoginButton />
+              <div className="google-login__or">또는 아이디로 가입</div>
+            </>
+          )}
+          {mode === 'login' ? <LoginPanel returnTo={redirectTo} /> : <RegisterPanel key={memberType} memberType={memberType} />}
           <p className="dialog-modal__switch">
             <IonText color="medium">{mode === 'login' ? '계정이 없으신가요?' : '이미 회원이신가요?'}</IonText>
             <button type="button" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>

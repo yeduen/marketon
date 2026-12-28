@@ -139,6 +139,8 @@ interface AuthContextType {
   state: AuthState
   login: (username: string, password: string) => Promise<void>
   register: (data: RegisterRequest) => Promise<void>
+  /** 토큰을 주는 요청을 보내고 로그인함 (구글 로그인 등) */
+  signIn: (request: () => Promise<AuthResponse>) => Promise<void>
   logout: () => void
   refreshToken: () => Promise<void>
   clearError: () => void
@@ -290,6 +292,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     state,
     login,
     register,
+    signIn,
     logout,
     refreshToken,
     clearError

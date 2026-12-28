@@ -153,6 +153,11 @@ SIMPLE_JWT = {
 # 인증 문자를 보내는 함수. 기본값은 문자를 보내지 않는 개발용이고 DEBUG일 때만 동작함 (apps/users/sms.py)
 SMS_SENDER = config('SMS_SENDER', default='apps.users.sms.console_sender')
 
+# 구글 로그인. 키가 없으면 구글 로그인만 쓸 수 없음. 주소는 구글 콘솔의 '승인된 리디렉션 URI'와 똑같아야 함
+GOOGLE_CLIENT_ID = config('GOOGLE_CLIENT_ID', default='')
+GOOGLE_CLIENT_SECRET = config('GOOGLE_CLIENT_SECRET', default='')
+GOOGLE_REDIRECT_URI = config('GOOGLE_REDIRECT_URI', default='http://localhost:5173/auth/google/callback')
+
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
