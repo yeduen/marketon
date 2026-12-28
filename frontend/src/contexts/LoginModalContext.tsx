@@ -2,7 +2,7 @@ import React, { createContext, ReactNode, useCallback, useContext, useEffect, us
 import { useLocation, useNavigate } from 'react-router-dom'
 import { IonButton, IonIcon, IonModal, IonText } from '@ionic/react'
 import { close } from 'ionicons/icons'
-import GoogleLoginButton from '@/components/GoogleLoginButton'
+import SocialLoginButtons from '@/components/SocialLoginButtons'
 import LoginPanel from '@/components/LoginPanel'
 import RegisterPanel from '@/components/RegisterPanel'
 import { useAuth } from '@/contexts/AuthContext'
@@ -79,8 +79,8 @@ export const LoginModalProvider: React.FC<{ children: ReactNode }> = ({ children
           <h2><span aria-hidden="true">🌱</span> MarketOn {mode === 'login' ? '로그인' : '회원가입'}</h2>
           {mode === 'register' && (
             <>
-              <GoogleLoginButton />
-              <div className="google-login__or">또는 아이디로 가입</div>
+              <SocialLoginButtons />
+              <div className="social-login__or">또는 아이디로 가입</div>
             </>
           )}
           {mode === 'login' ? <LoginPanel returnTo={redirectTo} /> : <RegisterPanel key={memberType} memberType={memberType} />}

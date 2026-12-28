@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react'
 import { IonButton, IonInput, IonItem, IonLabel, IonText } from '@ionic/react'
-import { authApi, type GoogleSignup, type RegisterRequest } from '@/api/auth'
+import { authApi, type RegisterRequest, type SocialProvider, type SocialSignup } from '@/api/auth'
 import PhoneVerifyField from '@/components/PhoneVerifyField'
 import { useAuth } from '@/contexts/AuthContext'
 import { getErrorMessage } from '@/utils/errors'
@@ -59,13 +59,13 @@ const FieldError: React.FC<{ message?: string }> = ({ message }) => (message ? (
 
 interface RegisterPanelProps {
   memberType?: 'buyer' | 'seller'
-  /** 구글로 처음 로그인한 사람. 아이디·이메일·비밀번호는 묻지 않음 */
-  google?: GoogleSignup
+  /** 구글·카카오로 처음 로그인한 사람. 아이디와 비밀번호는 묻지 않고, 이메일은 모를 때만 물음 */
+  social?: SocialSignup & { provider: SocialProvider }
   onDone?: () => void
 }
 
 /** 회원가입 입력란. 가입하면 바로 로그인됨 */
-const RegisterPanel: React.FC<RegisterPanelProps> = ({ memberType = 'buyer', google, onDone }) => {
+const RegisterPanel: React.FC<RegisterPanelProps> = ({ memberType = 'buyer', social, onDone }) => {
   const { state, register, signIn } = useAuth()
   const postcodeRef = useRef<HTMLDivElement>(null)
   const [form, setForm] = useState<RegisterRequest>({ ...emptyForm, member_type: memberType })
@@ -74,6 +74,8 @@ const RegisterPanel: React.FC<RegisterPanelProps> = ({ memberType = 'buyer', goo
   const [searching, setSearching] = useState(false)
   // 주소 검색을 불러오지 못하면 직접 입력할 수 있게 함
   const [typeAddress, setTypeAddress] = useState(false)
+
+  const visibleFields = accountFields.filter(({ name }) => !social || (name === 'email' && !social.email))
 
   const change = (values: Partial<RegisterRequest>) => {
     setForm(prev => ({ ...prev, ...values }))
@@ -108,7 +110,11 @@ const RegisterPanel: React.FC<RegisterPanelProps> = ({ memberType = 'buyer', goo
     event.preventDefault()
     if (state.isLoading) return
 
-    const problems = { ...(google ? {} : validateAccount(form)), ...validateMember(form) }
+    const accountProblems = validateAccount(form)
+    const problems = validateMember(form)
+    visibleFields.forEach(({ name }) => {
+      if (accountProblems[name]) problems[name] = accountProblems[name]
+    })
     setErrors(problems)
     setFormError('')
     if (Object.keys(problems).length > 0) {
@@ -117,10 +123,10 @@ const RegisterPanel: React.FC<RegisterPanelProps> = ({ memberType = 'buyer', goo
     }
 
     try {
-      if (google) {
+      if (social) {
         const { member_type, phone_token, postal_code, address, address_detail } = form
-        await signIn(() => authApi.googleRegister({
-          signup_token: google.signup_token, member_type, phone_token, postal_code, address, address_detail }))
+        await signIn(() => authApi.socialRegister(social.provider, {
+          signup_token: social.signup_token, email: social.email || form.email.trim(), member_type, phone_token, postal_code, address, address_detail }))
       } else {
         await register({ ...form, email: form.email.trim() })
       }
@@ -160,7 +166,7 @@ const RegisterPanel: React.FC<RegisterPanelProps> = ({ memberType = 'buyer', goo
         <p className="register-notice">가입 후 관리자가 승인하면 상품을 등록할 수 있습니다. 승인 전에도 구매자로 이용할 수 있습니다.</p>
       )}
 
-      {!google && accountFields.map(({ name, label, type, autocomplete, placeholder }) => (
+      {visibleFields.map(({ name, label, type, autocomplete, placeholder }) => (
         <React.Fragment key={name}>
           <IonItem>
             <IonLabel position="stacked">{label}</IonLabel>

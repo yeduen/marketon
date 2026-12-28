@@ -76,11 +76,19 @@ class MemberInfoSerializer(serializers.Serializer):
             **validated_data, **account)
 
 
-class RegisterSerializer(MemberInfoSerializer):
+class EmailSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=254)
+
+    def validate_email(self, value):
+        if get_user_model().objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError('이미 가입된 이메일입니다.')
+        return value
+
+
+class RegisterSerializer(EmailSerializer, MemberInfoSerializer):
     username = serializers.RegexField(
         r'^[A-Za-z0-9_]{4,20}\Z',
         error_messages={'invalid': '아이디는 영문, 숫자, 밑줄(_)로 4~20자여야 합니다.'})
-    email = serializers.EmailField(max_length=254)
     password = serializers.CharField(trim_whitespace=False, max_length=128)
     password_confirm = serializers.CharField(trim_whitespace=False)
 
@@ -88,11 +96,6 @@ class RegisterSerializer(MemberInfoSerializer):
     def validate_username(self, value):
         if get_user_model().objects.filter(username__iexact=value).exists():
             raise serializers.ValidationError('이미 사용 중인 아이디입니다.')
-        return value
-
-    def validate_email(self, value):
-        if get_user_model().objects.filter(email__iexact=value).exists():
-            raise serializers.ValidationError('이미 가입된 이메일입니다.')
         return value
 
     def validate(self, attrs):

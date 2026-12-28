@@ -158,6 +158,11 @@ GOOGLE_CLIENT_ID = config('GOOGLE_CLIENT_ID', default='')
 GOOGLE_CLIENT_SECRET = config('GOOGLE_CLIENT_SECRET', default='')
 GOOGLE_REDIRECT_URI = config('GOOGLE_REDIRECT_URI', default='http://localhost:5173/auth/google/callback')
 
+# 카카오 로그인. 주소는 카카오 콘솔의 '카카오 로그인 리다이렉트 URI'와 똑같아야 함
+KAKAO_REST_API_KEY = config('KAKAO_REST_API_KEY', default='')
+KAKAO_CLIENT_SECRET = config('KAKAO_CLIENT_SECRET', default='')
+KAKAO_REDIRECT_URI = config('KAKAO_REDIRECT_URI', default='http://localhost:5173/auth/kakao/callback')
+
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 

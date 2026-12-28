@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { IonButton, IonIcon, IonInput, IonItem, IonLabel, IonText } from '@ionic/react'
 import { eye, eyeOff, lockClosed, person } from 'ionicons/icons'
-import GoogleLoginButton from '@/components/GoogleLoginButton'
+import SocialLoginButtons from '@/components/SocialLoginButtons'
 import { useAuth } from '@/contexts/AuthContext'
 
 type FormData = { username: string; password: string }
@@ -103,8 +103,8 @@ const LoginPanel: React.FC<{ returnTo?: string }> = ({ returnTo }) => {
         {state.isLoading ? '로그인 중...' : '로그인'}
       </IonButton>
 
-      <div className="google-login__or">또는</div>
-      <GoogleLoginButton returnTo={returnTo} />
+      <div className="social-login__or">또는</div>
+      <SocialLoginButtons returnTo={returnTo} />
     </form>
   )
 }

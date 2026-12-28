@@ -139,7 +139,7 @@ interface AuthContextType {
   state: AuthState
   login: (username: string, password: string) => Promise<void>
   register: (data: RegisterRequest) => Promise<void>
-  /** 토큰을 주는 요청을 보내고 로그인함 (구글 로그인 등) */
+  /** 토큰을 주는 요청을 보내고 로그인함 (구글·카카오 로그인) */
   signIn: (request: () => Promise<AuthResponse>) => Promise<void>
   logout: () => void
   refreshToken: () => Promise<void>
