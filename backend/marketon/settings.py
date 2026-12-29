@@ -151,7 +151,24 @@ SIMPLE_JWT = {
     # The frontend refreshes every 14 minutes (AuthContext.tsx)
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=15),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    # 비밀번호가 바뀌면 그 전에 한 로그인을 모두 끊음
+    'CHECK_REVOKE_TOKEN': True,
 }
+
+# 메일에 넣는 링크의 앞부분 (사이트 주소)
+FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:5173').rstrip('/')
+
+# 비밀번호 찾기 메일. EMAIL_HOST가 없으면 보내지 않고 백엔드 터미널에 출력하며, DEBUG일 때만 동작함 (apps/users/password_reset.py)
+EMAIL_HOST = config('EMAIL_HOST', default='')
+EMAIL_BACKEND = f"django.core.mail.backends.{'smtp' if EMAIL_HOST else 'console'}.EmailBackend"
+EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default=EMAIL_HOST_USER or 'webmaster@localhost')
+# 비밀번호 찾기 링크를 쓸 수 있는 시간(초)
+PASSWORD_RESET_TIMEOUT = 60 * 60
 
 # 인증 문자를 보내는 함수. 기본값은 문자를 보내지 않는 개발용이고 DEBUG일 때만 동작함 (apps/users/sms.py)
 SMS_SENDER = config('SMS_SENDER', default='apps.users.sms.console_sender')
