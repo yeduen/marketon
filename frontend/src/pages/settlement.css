@@ -1,0 +1,179 @@
+.settlement--admin {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--spacing-xl) var(--spacing-md);
+  --ion-color-primary: var(--primary-color);
+  --ion-color-primary-shade: var(--primary-dark);
+  --ion-color-primary-tint: var(--primary-light);
+}
+
+.settlement :is(h1, h2, h3) {
+  font-weight: 700;
+}
+
+.settlement h2 {
+  margin: var(--spacing-xl) 0 var(--spacing-md);
+  font-size: var(--font-size-xl);
+}
+
+.settlement small {
+  color: var(--text-secondary);
+  font-size: var(--font-size-base);
+  font-weight: 400;
+}
+
+.settlement a {
+  color: var(--primary-dark);
+}
+
+.settlement__hint {
+  color: var(--text-secondary);
+}
+
+.settlement__error {
+  color: #c62828;
+}
+
+.settlement header,
+.settlement__account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+.settlement__ready {
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-md);
+  background: #e8f5e9;
+}
+
+.settlement__ready h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.settlement__ready > strong {
+  display: block;
+  margin: var(--spacing-sm) 0;
+  color: var(--primary-dark);
+  font-size: 2.25rem;
+}
+
+.settlement__lines {
+  margin: var(--spacing-sm) 0;
+}
+
+.settlement__lines div {
+  display: flex;
+  justify-content: space-between;
+  max-width: 320px;
+  padding: 0.2rem 0;
+}
+
+.settlement__lines dd {
+  margin: 0;
+}
+
+.settlement__waiting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md) 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.settlement__waiting > div:last-child {
+  text-align: right;
+}
+
+.settlement__waiting strong {
+  font-size: var(--font-size-xl);
+}
+
+.settlement__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: var(--spacing-md);
+}
+
+.settlement__form > :is(p, div) {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.settlement__form :is(select, input) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  margin-top: var(--spacing-xs);
+  padding: 0 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: var(--radius-md);
+  background: white;
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.settlement__buttons {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.settlement__paid,
+.settlement__seller ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settlement__paid li {
+  border-top: 1px solid var(--border-color);
+}
+
+.settlement__paid summary {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--spacing-md) 0;
+  cursor: pointer;
+}
+
+.settlement__seller {
+  margin-bottom: var(--spacing-lg);
+  padding: var(--spacing-lg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.settlement__seller h3 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.settlement__seller .settlement__account strong {
+  color: var(--primary-dark);
+  font-size: var(--font-size-2xl);
+}
+
+.settlement__seller ul {
+  margin: var(--spacing-md) 0;
+}
+
+.settlement__seller li {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  border-top: 1px solid var(--border-color);
+}
+
+.settlement__seller li > span:first-child {
+  flex: 1;
+}
+
+.settlement__seller li small {
+  display: block;
+}

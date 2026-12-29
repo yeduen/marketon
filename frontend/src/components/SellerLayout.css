@@ -150,3 +150,16 @@
     font-size: var(--font-size-base);
   }
 }
+
+/* 휴대폰에서는 메뉴 여섯 개가 한 줄에 들어가지 않으므로 세 개씩 두 줄로 놓음 */
+@media (max-width: 480px) {
+  .seller__menu {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .seller__menu a {
+    border-radius: var(--radius-md);
+    text-align: center;
+  }
+}

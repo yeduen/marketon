@@ -10,6 +10,7 @@ const menu = [
   { name: '상품 관리', path: '/seller/products' },
   { name: '상품 등록', path: '/seller/products/new' },
   { name: '배송비', path: '/seller/shipping' },
+  { name: '정산', path: '/seller/settlement' },
 ]
 
 /** 판매자 센터의 모든 화면이 함께 쓰는 틀. 왼쪽(휴대폰은 위쪽)에 판매자 메뉴를 보여줌 */

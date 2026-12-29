@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     'apps.products',
     'apps.orders',
     'apps.payments',
+    'apps.settlements',
     'apps.carts',
     'apps.addresses',
     'apps.upload',

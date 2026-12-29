@@ -5,6 +5,7 @@ from rest_framework.exceptions import ValidationError
 
 from apps.carts.models import CartItem, split_by_seller
 from apps.products.models import Product
+from apps.settlements.rules import commission_for
 
 from .models import Order, OrderItem
 
@@ -45,7 +46,8 @@ def place_orders(payment):
     for group in split_by_seller(items):
         order = Order.objects.create(
             buyer=user, seller=group.seller, payment=payment,
-            shipping_fee=group.shipping_fee, total_price=group.total_price, **payment.shipping)
+            shipping_fee=group.shipping_fee, total_price=group.total_price,
+            commission=commission_for(group.items_price), **payment.shipping)
         OrderItem.objects.bulk_create([
             OrderItem(order=order, product=item.product, name=item.product.name,
                       price=item.product.price, quantity=item.quantity)
