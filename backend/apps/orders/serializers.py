@@ -21,14 +21,24 @@ class OrderSerializer(serializers.ModelSerializer):
     seller = serializers.CharField(source='seller.username', default=None, read_only=True)
     can_cancel = serializers.SerializerMethodField()
     next_status = serializers.SerializerMethodField()
+    payment_method = serializers.CharField(source='payment.method', default='', read_only=True)
+    receipt_url = serializers.SerializerMethodField()
+    refund_status = serializers.CharField(read_only=True)
 
     class Meta:
         model = Order
         fields = ['id', 'order_number', 'status', 'status_label', 'seller', 'items', 'shipping_fee', 'total_price',
                   'recipient', 'phone', 'postal_code', 'address', 'address_detail', 'memo',
                   'courier', 'courier_label', 'tracking_number',
+                  'payment_method', 'receipt_url', 'refund_status',
                   'created_at', 'can_cancel', 'next_status']
         read_only_fields = fields
+
+    def get_receipt_url(self, obj):
+        """영수증에는 함께 결제한 다른 판매자의 금액도 있으므로 산 사람에게만 보여줌"""
+        if obj.payment is None or obj.buyer_id != self.context['request'].user.id:
+            return ''
+        return obj.payment.receipt_url
 
     def get_can_cancel(self, obj):
         return obj.can_be_cancelled_by(self.context['request'].user)

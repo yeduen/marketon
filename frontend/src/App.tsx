@@ -22,6 +22,7 @@ import ProductFormPage from '@/pages/ProductFormPage'
 import ProductManagePage from '@/pages/ProductManagePage'
 import CartPage from '@/pages/CartPage'
 import CheckoutPage from '@/pages/CheckoutPage'
+import { PaymentFailPage, PaymentSuccessPage } from '@/pages/PaymentResultPage'
 import OrdersPage from '@/pages/OrdersPage'
 import SellerHomePage from '@/pages/SellerHomePage'
 import SellerOrdersPage from '@/pages/SellerOrdersPage'
@@ -64,6 +65,8 @@ const App: React.FC = () => {
           <Route path="/dashboard" element={<ProtectedRoute component={DashboardPage} />} />
           <Route path="/cart" element={<ProtectedRoute component={CartPage} />} />
           <Route path="/checkout" element={<ProtectedRoute component={CheckoutPage} />} />
+          <Route path="/checkout/success" element={<ProtectedRoute component={PaymentSuccessPage} />} />
+          <Route path="/checkout/fail" element={<ProtectedRoute component={PaymentFailPage} />} />
           <Route path="/orders" element={<ProtectedRoute component={OrdersPage} />} />
           <Route path="/admin" element={<ProtectedRoute component={AdminPage} allow={isAdmin} />} />
           <Route path="/products/:id/edit" element={<ProtectedRoute component={ProductFormPage} />} />

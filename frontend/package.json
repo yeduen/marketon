@@ -20,6 +20,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@fontsource/jua": "^6.0.0",
     "@ionic/react": "^8.7.3",
+    "@tosspayments/tosspayments-sdk": "^2.11.0",
     "@types/node": "^24.3.0",
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",

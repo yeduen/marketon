@@ -59,6 +59,19 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, received, onChange }) => {
         <small>{order.seller && `판매자 ${order.seller}`}</small>
         <strong>{formatPrice(order.total_price)}</strong>
       </div>
+      {order.payment_method && (
+        <div className="shop__line">
+          <small>{order.payment_method} 결제</small>
+          {order.receipt_url && <small><a href={order.receipt_url} target="_blank" rel="noopener noreferrer">영수증</a></small>}
+        </div>
+      )}
+      {order.refund_status && (
+        <p className="shop__parcel" role="status">
+          {order.refund_status === 'done'
+            ? `${formatPrice(order.total_price)}을 환불했습니다. 카드사에 따라 며칠 뒤에 반영됩니다.`
+            : '환불을 처리하고 있습니다. 잠시 후 이 화면을 다시 열면 확인됩니다.'}
+        </p>
+      )}
 
       <address>
         {order.recipient} {order.phone}<br />
@@ -103,7 +116,7 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, received, onChange }) => {
       <IonAlert
         isOpen={asking === 'cancel'}
         header="주문 취소"
-        message={`${title} 주문을 취소할까요? 되돌릴 수 없습니다.`}
+        message={`${title} 주문을 취소할까요? ${order.payment_method && '결제한 금액은 환불됩니다. '}되돌릴 수 없습니다.`}
         buttons={[{ text: '아니요', role: 'cancel' }, { text: '주문 취소', role: 'destructive' }]}
         onDidDismiss={({ detail }) => {
           setAsking(null)

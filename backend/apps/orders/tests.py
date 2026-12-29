@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase
 
 from apps.carts.models import CartItem
+from apps.payments.tests import PaymentTestCase
 from apps.products.models import Product
 
 from .models import Order
@@ -14,41 +15,14 @@ SUMMARY_URL = '/api/orders/summary/'
 PARCEL = {'courier': 'cj', 'tracking_number': '1234-5678 9012'}
 
 
-class OrderTests(APITestCase):
-    def setUp(self):
-        users = get_user_model().objects
-        self.seller = users.create_user('seller', 'seller@example.com', is_seller=True)
-        self.seller2 = users.create_user('seller2', 'seller2@example.com', is_seller=True)
-        self.buyer = users.create_user('buyer', 'buyer@example.com')
-        self.other = users.create_user('other', 'other@example.com')
-        self.admin = users.create_user('boss', 'boss@example.com', is_staff=True)
-        self.potato = self.make_product('감자', 4000, 5, self.seller)
-        self.grape = self.make_product('포도', 12000, 3, self.seller2)
-        self.client.force_authenticate(self.buyer)
-
-    def make_product(self, name, price, stock, seller):
-        return Product.objects.create(
-            name=name, description='-', price=price, category='채소', stock=stock, created_by=seller)
-
+class OrderTests(PaymentTestCase):
     def set_shipping(self, seller, fee, free_over):
         get_user_model().objects.filter(pk=seller.pk).update(shipping_fee=fee, free_shipping_over=free_over)
-
-    def put(self, product, quantity):
-        CartItem.objects.create(user=self.buyer, product=product, quantity=quantity)
-
-    def order(self, total, **changes):
-        return self.client.post(ORDERS_URL, {
-            'recipient': '김구매', 'phone': '010-1234-5678', 'postal_code': '58217',
-            'address': '전남 나주시 시청길 22', 'address_detail': '101호', 'memo': '문 앞에',
-            'expected_total': total, **changes}, format='json')
 
     def make_order(self, quantity=2):
         self.client.force_authenticate(self.buyer)
         self.put(self.potato, quantity)
         return self.order(4000 * quantity).data[0]
-
-    def stock(self, product):
-        return Product.objects.get(pk=product.pk).stock
 
     def act(self, user, order, name, **data):
         self.client.force_authenticate(user)
@@ -66,7 +40,7 @@ class OrderTests(APITestCase):
 
         response = self.order(20000)
 
-        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(
             [(o['seller'], o['total_price'], o['items'][0]['name'], o['items'][0]['quantity']) for o in response.data],
             [('seller', '8000.00', '감자', 2), ('seller2', '12000.00', '포도', 1)])

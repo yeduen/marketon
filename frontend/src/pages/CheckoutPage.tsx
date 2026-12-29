@@ -1,17 +1,18 @@
 import React, { useEffect, useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { IonButton, IonContent, IonInput, IonItem, IonLabel, IonPage, IonSpinner } from '@ionic/react'
 import { authApi } from '@/api/auth'
-import { ordersApi, type OrderRequest } from '@/api/orders'
+import { paymentsApi, type PaymentRequest } from '@/api/payments'
 import AddressFields from '@/components/AddressFields'
 import FieldError from '@/components/FieldError'
 import WebNavigation from '@/components/WebNavigation'
 import { useCart } from '@/contexts/CartContext'
 import { getErrorMessage } from '@/utils/errors'
 import { formatPrice } from '@/utils/format'
+import { describePaymentError, openPaymentWindow } from '@/utils/tossPayments'
 import './shop.css'
 
-type Shipping = Omit<OrderRequest, 'expected_total'>
+type Shipping = Omit<PaymentRequest, 'expected_total'>
 type Errors = Partial<Record<keyof Shipping, string>>
 
 const emptyShipping: Shipping = { recipient: '', phone: '', postal_code: '', address: '', address_detail: '', memo: '' }
@@ -25,14 +26,11 @@ const validate = (form: Shipping): Errors => {
 }
 
 const CheckoutPage: React.FC = () => {
-  const navigate = useNavigate()
   const { cart, failed, reload } = useCart()
   const [form, setForm] = useState<Shipping | null>(null)
   const [errors, setErrors] = useState<Errors>({})
-  const [formError, setFormError] = useState('')
+  const [formError, setFormError] = useState<string>(useLocation().state?.paymentError || '')
   const [busy, setBusy] = useState(false)
-  // 주문한 뒤 장바구니가 비어도 장바구니 화면으로 돌려보내지 않게 함
-  const [placed, setPlaced] = useState(false)
 
   // 가입할 때 적은 주소로 미리 채움. 불러오지 못하면 직접 입력하면 됨
   useEffect(() => {
@@ -77,10 +75,14 @@ const CheckoutPage: React.FC = () => {
 
     setBusy(true)
     try {
-      const orders = await ordersApi.create({ ...form, expected_total: cart.total_price })
-      setPlaced(true)
-      reload()
-      navigate('/orders', { replace: true, state: { placed: orders.length } })
+      const payment = await paymentsApi.prepare({ ...form, expected_total: cart.total_price })
+      try {
+        // 인증을 마치면 다른 화면으로 넘어가므로, 여기로 돌아오는 것은 창을 닫았거나 실패했을 때뿐임
+        await openPaymentWindow(payment)
+      } catch (error: any) {
+        setFormError(describePaymentError(error.code, error.code && error.message))
+        setBusy(false)
+      }
     } catch (error: any) {
       const data = error.response?.status === 400 ? error.response.data : {}
       const fromServer: Errors = {}
@@ -95,7 +97,7 @@ const CheckoutPage: React.FC = () => {
     }
   }
 
-  if (cart?.items.length === 0 && !placed && !busy) return <Navigate to="/cart" replace />
+  if (cart?.items.length === 0 && !busy) return <Navigate to="/cart" replace />
 
   return (
     <IonPage>
@@ -175,10 +177,10 @@ const CheckoutPage: React.FC = () => {
               <FieldError message={errors.memo} />
 
               <p className="shop__total"><span>합계</span><span>{formatPrice(cart.total_price)}</span></p>
-              <p className="shop__notice">아직 결제 기능이 없어 주문만 접수되고, 돈은 나가지 않습니다.</p>
+              <p className="shop__notice">결제하기를 누르면 토스페이먼츠 결제창이 열립니다. 카드와 간편결제를 쓸 수 있습니다.</p>
               {formError && <p className="shop__problem" role="alert">{formError}</p>}
               <IonButton expand="block" type="submit" disabled={busy || cart.items.some(item => item.problem)}>
-                {busy ? '주문하는 중...' : `${formatPrice(cart.total_price)} 주문하기`}
+                {busy ? '결제하는 중...' : `${formatPrice(cart.total_price)} 결제하기`}
               </IonButton>
             </form>
           )}
