@@ -11,7 +11,7 @@ import { useLoginModal } from '@/contexts/LoginModalContext'
 import { formatPrice } from '@/utils/format'
 import './HomePage.css'
 
-const STALL_SIZE = 5
+const NEW_SIZE = 5
 const BOARD_SIZE = 8
 
 const hasPhoto = (product: Product) => !!(product.images?.length || product.image_url)
@@ -39,9 +39,9 @@ const HomePage: React.FC = () => {
     return () => { cancelled = true }
   }, [reloadCount])
 
-  // 좌판에는 사진이 있고 살 수 있는 새 상품을, 가격표에는 나머지를 보여줌
-  const stall = products.filter(product => hasPhoto(product) && product.stock > 0).slice(0, STALL_SIZE)
-  const board = products.filter(product => !stall.includes(product)).slice(0, BOARD_SIZE)
+  // 위에는 사진이 있고 살 수 있는 새 상품을, 가격표에는 나머지를 보여줌
+  const fresh = products.filter(product => hasPhoto(product) && product.stock > 0).slice(0, NEW_SIZE)
+  const board = products.filter(product => !fresh.includes(product)).slice(0, BOARD_SIZE)
 
   return (
     <IonPage>
@@ -65,23 +65,22 @@ const HomePage: React.FC = () => {
             <div className="home-message"><p>아직 올라온 상품이 없습니다. 곧 첫 상품을 만나보실 수 있습니다.</p></div>
           )}
 
-          {(status === 'loading' || stall.length > 0) && (
-            <section
-              className={`home-stall ${stall.length === STALL_SIZE || status === 'loading' ? 'home-stall--full' : ''}`}
-              aria-label="새로 올라온 상품"
-              aria-busy={status === 'loading'}
-            >
-              {status === 'loading' && stall.length === 0
-                ? Array.from({ length: STALL_SIZE }, (_, index) => <div key={index} className="home-stall__empty" />)
-                : stall.map((product) => (
-                  <Link key={product.id} to={`/products/${product.id}`}>
-                    <ProductImage product={product} />
-                    <span className="home-sign">
-                      <span>{product.name}</span>
-                      <strong>{formatPrice(product.price)}</strong>
-                    </span>
-                  </Link>
-                ))}
+          {(status === 'loading' || fresh.length > 0) && (
+            <section className="home-new" aria-busy={status === 'loading'}>
+              <h2>새로 올라온 상품</h2>
+              <ul>
+                {status === 'loading' && fresh.length === 0
+                  ? Array.from({ length: NEW_SIZE }, (_, index) => <li key={index} className="home-new__empty" />)
+                  : fresh.map((product) => (
+                    <li key={product.id}>
+                      <Link to={`/products/${product.id}`}>
+                        <ProductImage product={product} />
+                        <span>{product.name}</span>
+                        <strong>{formatPrice(product.price)}</strong>
+                      </Link>
+                    </li>
+                  ))}
+              </ul>
             </section>
           )}
 
@@ -123,7 +122,7 @@ const HomePage: React.FC = () => {
               <div className="home-story__seller">
                 <h2>직접 키운 농수산물을 팔아보세요</h2>
                 <p>가격은 생산자가 정하고, 중개 수수료는 10% 하나입니다. 가입 후 관리자가 승인하면 상품을 올릴 수 있습니다.</p>
-                <button type="button" className="home-button home-button--sign" onClick={() => openRegister('seller')}>
+                <button type="button" className="home-button home-button--light" onClick={() => openRegister('seller')}>
                   판매자로 가입하기
                 </button>
               </div>
