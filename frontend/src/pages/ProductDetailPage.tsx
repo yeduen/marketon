@@ -44,7 +44,7 @@ const ProductDetail: React.FC<{ product: Product }> = ({ product }) => {
             <div className="product-detail__manage">
               {!product.is_active && <strong>숨긴 상품</strong>}
               <IonButton size="small" fill="outline" onClick={() => navigate(`/products/${product.id}/edit`)}>수정</IonButton>
-              <DeleteProductButton product={product} onDeleted={() => navigate('/products/manage', { replace: true })} />
+              <DeleteProductButton product={product} onDeleted={() => navigate('/seller/products', { replace: true })} />
             </div>
           )}
           <h1>{product.name}</h1>

@@ -1,3 +1,5 @@
+import re
+
 from rest_framework import serializers
 
 from apps.users.phone import PhoneSerializer
@@ -15,6 +17,7 @@ class OrderItemSerializer(serializers.ModelSerializer):
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)
     status_label = serializers.CharField(source='get_status_display', read_only=True)
+    courier_label = serializers.CharField(source='get_courier_display', read_only=True)
     seller = serializers.CharField(source='seller.username', default=None, read_only=True)
     can_cancel = serializers.SerializerMethodField()
     next_status = serializers.SerializerMethodField()
@@ -23,6 +26,7 @@ class OrderSerializer(serializers.ModelSerializer):
         model = Order
         fields = ['id', 'order_number', 'status', 'status_label', 'seller', 'items', 'shipping_fee', 'total_price',
                   'recipient', 'phone', 'postal_code', 'address', 'address_detail', 'memo',
+                  'courier', 'courier_label', 'tracking_number',
                   'created_at', 'can_cancel', 'next_status']
         read_only_fields = fields
 
@@ -46,6 +50,23 @@ class OrderCreateSerializer(PhoneSerializer):
     memo = serializers.CharField(max_length=100, allow_blank=True, default='')
     # 화면에서 본 금액. 그 사이 가격, 배송비, 장바구니가 바뀌었으면 주문하지 않음
     expected_total = serializers.DecimalField(max_digits=14, decimal_places=2)
+
+
+class TrackingSerializer(serializers.Serializer):
+    """보낼 때 적는 택배사와 송장번호. 직접 배송이면 송장번호가 없음"""
+    courier = serializers.ChoiceField(
+        choices=Order.Courier.choices,
+        error_messages={'required': '택배사를 골라주세요.', 'invalid_choice': '택배사를 골라주세요.'})
+    tracking_number = serializers.CharField(max_length=30, allow_blank=True, default='')
+
+    def validate(self, attrs):
+        if attrs['courier'] == Order.Courier.DIRECT:
+            attrs['tracking_number'] = ''
+            return attrs
+        attrs['tracking_number'] = re.sub(r'[\s-]', '', attrs['tracking_number'])
+        if not re.fullmatch(r'[0-9]{9,14}', attrs['tracking_number']):
+            raise serializers.ValidationError({'tracking_number': '송장번호를 숫자 9~14자리로 입력해주세요.'})
+        return attrs
 
 
 class OrderStatusSerializer(serializers.Serializer):

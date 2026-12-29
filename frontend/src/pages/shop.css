@@ -168,6 +168,38 @@
   gap: var(--spacing-xs);
 }
 
+.shop__parcel {
+  margin: var(--spacing-sm) 0 0;
+}
+
+.shop__tracking {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: var(--spacing-sm) var(--spacing-md);
+  margin-top: var(--spacing-md);
+  padding-top: var(--spacing-md);
+  border-top: 1px solid var(--border-color);
+}
+
+.shop__tracking > :is(p, div) {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.shop__tracking :is(select, input) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  margin-top: var(--spacing-xs);
+  padding: 0 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: var(--radius-md);
+  background: white;
+  color: var(--text-primary);
+  font: inherit;
+}
+
 @media (max-width: 600px) {
   .shop__item {
     grid-template-columns: auto 1fr;
