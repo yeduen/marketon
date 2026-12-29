@@ -8,6 +8,7 @@ const todos: { key: keyof OrderSummary; title: string; hint: string; path: strin
   { key: 'received', title: '새로 들어온 주문', hint: '확인하고 상품 준비를 시작해주세요.', path: '/seller/orders?status=received' },
   { key: 'preparing', title: '보낼 주문', hint: '보낸 뒤 송장번호를 등록해주세요.', path: '/seller/orders?status=preparing' },
   { key: 'shipped', title: '배송 중인 주문', hint: '도착하면 배송 완료로 바꿔주세요.', path: '/seller/orders?status=shipped' },
+  { key: 'refund', title: '환불 신청', hint: '사진을 확인하고 환불하거나 의견을 남겨주세요.', path: '/seller/orders?status=refund' },
   { key: 'sold_out', title: '품절된 상품', hint: '재고를 채우면 다시 팔 수 있습니다.', path: '/seller/products' },
 ]
 

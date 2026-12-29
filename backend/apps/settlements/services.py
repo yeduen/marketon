@@ -17,7 +17,7 @@ def payable_date(order):
 def stage_of(order):
     if order.status != Order.Status.DELIVERED:
         return 'progress'
-    if order.payout_held:
+    if order.payout_held or order.refund_open:
         return 'held'
     return 'ready' if payable_date(order) <= rules.today() else 'confirming'
 
@@ -29,8 +29,9 @@ def unsettled_orders():
 
 
 def add_up(orders):
-    shipping = sum(order.shipping_fee for order in orders)
-    items = sum(int(order.total_price) for order in orders) - shipping
+    """환불한 금액은 상품값에서 빼고, 모자라면 배송비에서 뺌"""
+    shipping = sum(min(order.shipping_fee, int(order.total_price) - order.refund_amount) for order in orders)
+    items = sum(int(order.total_price) - order.refund_amount for order in orders) - shipping
     commission = sum(order.commission for order in orders)
     return {
         'count': len(orders), 'items_total': items, 'shipping_total': shipping,
@@ -65,7 +66,8 @@ def pay_out(seller, expected_amount, admin):
         bank=account.bank, holder=account.holder, number_last4=account.number[-4:])
     # 동시에 두 번 누르거나 그 사이 보류했으면 모두 되돌림
     updated = Order.objects.filter(
-        pk__in=[order.pk for order in orders], settlement=None, payout_held=False).update(settlement=settlement)
+        pk__in=[order.pk for order in orders], settlement=None, payout_held=False,
+        refund_open=False).update(settlement=settlement)
     if updated != len(orders):
         raise ValidationError({'detail': '그 사이 정산할 주문이 바뀌었습니다. 새로고침해서 다시 확인해주세요.'})
     return settlement

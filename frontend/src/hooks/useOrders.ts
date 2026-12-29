@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { ordersApi, type Order, type OrderStatus } from '@/api/orders'
+import { ordersApi, type Order, type OrderFilter } from '@/api/orders'
 
 /** 주문 목록을 20개씩 불러옴. received이면 나에게 들어온 주문(관리자는 전체) */
-export const useOrders = (received: boolean, filter?: OrderStatus) => {
+export const useOrders = (received: boolean, filter?: OrderFilter) => {
   const [orders, setOrders] = useState<Order[]>([])
   const [total, setTotal] = useState(0)
   const [request, setRequest] = useState({ page: 1, filter })

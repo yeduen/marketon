@@ -2,6 +2,9 @@ import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { IonAlert, IonButton } from '@ionic/react'
 import { ordersApi, type Order } from '@/api/orders'
+import { refundsApi } from '@/api/refunds'
+import RefundForm from '@/components/RefundForm'
+import RefundPanel from '@/components/RefundPanel'
 import TrackingForm from '@/components/TrackingForm'
 import { getErrorMessage } from '@/utils/errors'
 import { formatPrice } from '@/utils/format'
@@ -14,7 +17,7 @@ interface OrderCardProps {
 }
 
 const OrderCard: React.FC<OrderCardProps> = ({ order, received, onChange }) => {
-  const [asking, setAsking] = useState<'cancel' | 'next' | 'tracking' | null>(null)
+  const [asking, setAsking] = useState<'cancel' | 'next' | 'tracking' | 'refund' | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const title = `'${order.items[0]?.name}'${order.items.length > 1 ? ` 외 ${order.items.length - 1}개` : ''}`
@@ -68,7 +71,7 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, received, onChange }) => {
       {order.refund_status && (
         <p className="shop__parcel" role="status">
           {order.refund_status === 'done'
-            ? `${formatPrice(order.total_price)}을 환불했습니다. 카드사에 따라 며칠 뒤에 반영됩니다.`
+            ? `${formatPrice(order.refund_amount)}을 환불했습니다. 카드사에 따라 며칠 뒤에 반영됩니다.`
             : '환불을 처리하고 있습니다. 잠시 후 이 화면을 다시 열면 확인됩니다.'}
         </p>
       )}
@@ -85,8 +88,16 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, received, onChange }) => {
         </p>
       )}
 
+      {order.refund_request && <RefundPanel order={order} request={order.refund_request} busy={busy} run={run} />}
+
       {error && <p className="shop__problem" role="alert">{error}</p>}
-      {asking === 'tracking' ? (
+      {asking === 'refund' ? (
+        <RefundForm
+          busy={busy}
+          onCancel={() => { setAsking(null); setError('') }}
+          onSubmit={(reason, detail, photos) => run(() => refundsApi.request(order.id, reason, detail, photos))}
+        />
+      ) : asking === 'tracking' ? (
         <TrackingForm
           order={order}
           busy={busy}
@@ -100,6 +111,9 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, received, onChange }) => {
         <div className="shop__buttons">
           {order.can_cancel && (
             <IonButton size="small" fill="clear" color="danger" disabled={busy} onClick={() => setAsking('cancel')}>주문 취소</IonButton>
+          )}
+          {!received && order.can_request_refund && (
+            <IonButton size="small" fill="outline" disabled={busy} onClick={() => setAsking('refund')}>환불 신청</IonButton>
           )}
           {received && order.status === 'shipped' && (
             <IonButton size="small" fill="outline" disabled={busy} onClick={() => setAsking('tracking')}>송장 고치기</IonButton>

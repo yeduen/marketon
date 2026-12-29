@@ -24,6 +24,7 @@ urlpatterns = [
     path('api/auth/', include('apps.users.urls')),
     path('api/products/', include('apps.products.urls')),
     path('api/categories/', include('apps.products.category_urls')),
+    path('api/orders/<int:order_id>/refund/', include('apps.refunds.urls')),
     path('api/orders/', include('apps.orders.urls')),
     path('api/payments/', include('apps.payments.urls')),
     path('api/settlements/', include('apps.settlements.urls')),

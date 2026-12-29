@@ -182,7 +182,7 @@ class OrderTests(PaymentTestCase):
             with self.subTest(user=user.username):
                 self.client.force_authenticate(user)
                 self.assertEqual(self.client.get(SUMMARY_URL).data, {
-                    'received': received, 'preparing': preparing, 'shipped': 0, 'delivered': 0, 'cancelled': 0,
+                    'received': received, 'preparing': preparing, 'shipped': 0, 'delivered': 0, 'cancelled': 0, 'refund': 0,
                     'sold_out': sold_out})
 
     def test_cancelling_puts_the_stock_back_once(self):

@@ -1,4 +1,5 @@
 import { httpClient } from './http'
+import type { RefundRequest } from './refunds'
 
 export type OrderStatus = 'received' | 'preparing' | 'shipped' | 'delivered' | 'cancelled'
 
@@ -8,8 +9,11 @@ export const orderStatusLabels: Record<OrderStatus, string> = {
   preparing: '상품 준비 중',
   shipped: '배송 중',
   delivered: '배송 완료',
-  cancelled: '취소됨',
+  cancelled: '취소·환불',
 }
+
+/** 단계로 고르거나, 환불 신청을 확인해야 하는 주문만 고름 */
+export type OrderFilter = OrderStatus | 'refund'
 
 /** 서버의 Order.Courier와 맞춤 */
 export const couriers = [
@@ -27,8 +31,8 @@ export interface Tracking {
   tracking_number: string
 }
 
-/** 단계별 주문 수와 품절된 상품 수 */
-export type OrderSummary = Record<OrderStatus | 'sold_out', number>
+/** 단계별 주문 수, 확인할 환불 신청 수, 품절된 상품 수 */
+export type OrderSummary = Record<OrderFilter | 'sold_out', number>
 
 export interface OrderItem {
   id: number
@@ -62,6 +66,11 @@ export interface Order extends Tracking {
   receipt_url: string
   /** 돌려줄 돈이 없으면 null */
   refund_status: 'pending' | 'done' | null
+  /** 일부만 환불했으면 total_price보다 적음 */
+  refund_amount: number
+  /** 배송이 시작된 뒤에 신청한 환불 */
+  refund_request: RefundRequest | null
+  can_request_refund: boolean
   created_at: string
   can_cancel: boolean
   /** 판매자와 관리자가 넘길 수 있는 다음 단계 */
@@ -75,7 +84,7 @@ export interface OrderListResponse {
 
 export const ordersApi = {
   /** received이면 나에게 들어온 주문(관리자는 전체), 아니면 내가 산 주문 */
-  async list(page: number, received: boolean, status?: OrderStatus): Promise<OrderListResponse> {
+  async list(page: number, received: boolean, status?: OrderFilter): Promise<OrderListResponse> {
     return (await httpClient.get(received ? '/orders/received/' : '/orders/', { params: { page, status } })).data
   },
 
