@@ -126,6 +126,10 @@ const CheckoutPage: React.FC = () => {
                   {problem && <strong className="shop__problem">{problem}</strong>}
                 </div>
               ))}
+              <div className="shop__line">
+                <span>배송비{cart.sellers.length > 1 && ` (판매자 ${cart.sellers.length}명)`}</span>
+                <span>{cart.shipping_fee ? formatPrice(cart.shipping_fee) : '무료'}</span>
+              </div>
 
               <h2>받는 곳</h2>
               <IonItem>
@@ -171,7 +175,7 @@ const CheckoutPage: React.FC = () => {
               <FieldError message={errors.memo} />
 
               <p className="shop__total"><span>합계</span><span>{formatPrice(cart.total_price)}</span></p>
-              <p className="shop__notice">아직 결제 기능이 없어 주문만 접수되고, 돈은 나가지 않습니다. 배송비는 포함되지 않은 금액입니다.</p>
+              <p className="shop__notice">아직 결제 기능이 없어 주문만 접수되고, 돈은 나가지 않습니다.</p>
               {formError && <p className="shop__problem" role="alert">{formError}</p>}
               <IonButton expand="block" type="submit" disabled={busy || cart.items.some(item => item.problem)}>
                 {busy ? '주문하는 중...' : `${formatPrice(cart.total_price)} 주문하기`}

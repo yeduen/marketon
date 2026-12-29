@@ -47,6 +47,10 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, received, onChange }) => {
             <span>{formatPrice(Number(item.price) * item.quantity)}</span>
           </li>
         ))}
+        <li className="shop__line">
+          <span>배송비</span>
+          <span>{order.shipping_fee ? formatPrice(order.shipping_fee) : '무료'}</span>
+        </li>
       </ul>
       <div className="shop__line">
         <small>{order.seller && `판매자 ${order.seller}`}</small>

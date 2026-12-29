@@ -37,6 +37,8 @@ class Order(models.Model):
     seller = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='received_orders')
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.RECEIVED)
+    # 주문할 때의 배송비. total_price에 이미 들어 있음
+    shipping_fee = models.PositiveIntegerField(default=0)
     total_price = models.DecimalField(max_digits=14, decimal_places=2)
     recipient = models.CharField(max_length=50)
     phone = models.CharField(max_length=15)

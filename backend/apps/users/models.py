@@ -1,4 +1,5 @@
 from django.contrib.auth.models import AbstractUser
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 
@@ -27,10 +28,21 @@ class User(AbstractUser):
         help_text="판매자로 가입하고 관리자 승인을 기다리는 회원"
     )
     
+    # 판매자가 정하는 배송비. 주문이 판매자별로 나뉘므로 배송비도 판매자마다 한 번씩 받음
+    shipping_fee = models.PositiveIntegerField(
+        default=0, validators=[MaxValueValidator(100_000)], verbose_name="배송비", help_text="0이면 무료배송")
+    free_shipping_over = models.PositiveIntegerField(
+        blank=True, null=True, validators=[MinValueValidator(1), MaxValueValidator(100_000_000)],
+        verbose_name="무료배송 기준 금액", help_text="상품 금액이 이 이상이면 무료배송. 비우면 항상 배송비를 받음")
+    
     # Override email field to make it unique
     email = models.EmailField(unique=True)
     
-    # Custom manager or methods can be added here
+    def shipping_fee_for(self, items_price):
+        """이 판매자의 상품을 items_price만큼 살 때 내는 배송비"""
+        if self.free_shipping_over is not None and items_price >= self.free_shipping_over:
+            return 0
+        return self.shipping_fee
     
     class Meta:
         db_table = 'users_user'

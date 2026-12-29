@@ -21,7 +21,7 @@ class OrderSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Order
-        fields = ['id', 'order_number', 'status', 'status_label', 'seller', 'items', 'total_price',
+        fields = ['id', 'order_number', 'status', 'status_label', 'seller', 'items', 'shipping_fee', 'total_price',
                   'recipient', 'phone', 'postal_code', 'address', 'address_detail', 'memo',
                   'created_at', 'can_cancel', 'next_status']
         read_only_fields = fields
@@ -44,7 +44,7 @@ class OrderCreateSerializer(PhoneSerializer):
     address = serializers.CharField(max_length=200)
     address_detail = serializers.CharField(max_length=100, allow_blank=True, default='')
     memo = serializers.CharField(max_length=100, allow_blank=True, default='')
-    # 화면에서 본 금액. 그 사이 가격이나 장바구니가 바뀌었으면 주문하지 않음
+    # 화면에서 본 금액. 그 사이 가격, 배송비, 장바구니가 바뀌었으면 주문하지 않음
     expected_total = serializers.DecimalField(max_digits=14, decimal_places=2)
 
 

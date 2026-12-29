@@ -8,12 +8,13 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from apps.carts.models import split_by_seller
 from apps.products.models import Product
 
 from .models import Order, OrderItem
 from .serializers import OrderCreateSerializer, OrderSerializer, OrderStatusSerializer
 
-CART_CHANGED = '장바구니나 가격이 바뀌었습니다. 내용을 다시 확인해주세요.'
+CART_CHANGED = '장바구니나 가격, 배송비가 바뀌었습니다. 내용을 다시 확인해주세요.'
 
 
 class OrderPagination(PageNumberPagination):
@@ -23,13 +24,14 @@ class OrderPagination(PageNumberPagination):
 @transaction.atomic
 def place_orders(user, expected_total, shipping):
     """장바구니를 판매자별 주문으로 바꾸고 재고를 줄임. 하나라도 안 되면 모두 되돌림"""
-    items = list(user.cart_items.select_related('product'))
+    items = list(user.cart_items.select_related('product__created_by'))
     if not items:
         raise ValidationError({'detail': '장바구니가 비어 있습니다.'})
     for item in items:
         if item.problem:
             raise ValidationError({'detail': f'{item.product.name}: {item.problem}'})
-    if sum(item.total_price for item in items) != expected_total:
+    sellers = split_by_seller(items)
+    if sum(group.total_price for group in sellers) != expected_total:
         raise ValidationError({'detail': CART_CHANGED})
 
     # 주문 버튼이 두 번 눌려도 장바구니를 먼저 비운 쪽만 주문됨
@@ -37,24 +39,22 @@ def place_orders(user, expected_total, shipping):
     if deleted != len(items):
         raise ValidationError({'detail': CART_CHANGED})
 
-    by_seller = {}
     for item in items:
         # 다른 사람이 먼저 사 갔을 수 있으므로, 재고가 남아 있을 때만 줄임
         if not Product.objects.filter(
                 pk=item.product_id, is_active=True, stock__gte=item.quantity,
         ).update(stock=F('stock') - item.quantity):
             raise ValidationError({'detail': f'{item.product.name}: 방금 재고가 부족해졌습니다.'})
-        by_seller.setdefault(item.product.created_by_id, []).append(item)
 
     orders = []
-    for seller_id, seller_items in by_seller.items():
+    for group in sellers:
         order = Order.objects.create(
-            buyer=user, seller_id=seller_id,
-            total_price=sum(item.total_price for item in seller_items), **shipping)
+            buyer=user, seller=group.seller,
+            shipping_fee=group.shipping_fee, total_price=group.total_price, **shipping)
         OrderItem.objects.bulk_create([
             OrderItem(order=order, product=item.product, name=item.product.name,
                       price=item.product.price, quantity=item.quantity)
-            for item in seller_items])
+            for item in group.items])
         orders.append(order)
     return orders
 

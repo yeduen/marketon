@@ -28,6 +28,9 @@ class OrderTests(APITestCase):
         return Product.objects.create(
             name=name, description='-', price=price, category='채소', stock=stock, created_by=seller)
 
+    def set_shipping(self, seller, fee, free_over):
+        get_user_model().objects.filter(pk=seller.pk).update(shipping_fee=fee, free_shipping_over=free_over)
+
     def put(self, product, quantity):
         CartItem.objects.create(user=self.buyer, product=product, quantity=quantity)
 
@@ -91,6 +94,28 @@ class OrderTests(APITestCase):
         self.put(self.potato, 1)
         self.put(self.grape, 1)
         Product.objects.filter(pk=self.grape.pk).update(price=15000)
+        self.assert_nothing_happened(self.order(16000))
+
+    def test_each_order_includes_its_sellers_shipping_fee(self):
+        self.set_shipping(self.seller, 3000, 30000)
+        self.set_shipping(self.seller2, 2500, 12000)
+        self.put(self.potato, 2)
+        self.put(self.grape, 1)
+        # 배송비를 뺀 금액으로는 주문되지 않음
+        self.assert_nothing_happened(self.order(20000))
+
+        orders = self.order(23000).data
+
+        self.assertEqual([(o['shipping_fee'], o['total_price']) for o in orders], [(3000, '11000.00'), (0, '12000.00')])
+        # 나중에 배송비를 바꿔도 이미 받은 주문은 그대로
+        self.set_shipping(self.seller, 9000, None)
+        order = self.client.get(f"{ORDERS_URL}{orders[0]['id']}/").data
+        self.assertEqual((order['shipping_fee'], order['total_price']), (3000, '11000.00'))
+
+    def test_rejects_when_the_shipping_fee_changed(self):
+        self.put(self.potato, 1)
+        self.put(self.grape, 1)
+        self.set_shipping(self.seller, 3000, None)
         self.assert_nothing_happened(self.order(16000))
 
     def test_empty_cart_and_bad_shipping_are_rejected(self):

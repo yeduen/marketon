@@ -80,13 +80,15 @@ class ProductSerializer(serializers.ModelSerializer):
     image_count = serializers.ReadOnlyField()
     created_by = serializers.SerializerMethodField()
     can_edit = serializers.SerializerMethodField()
+    shipping_fee = serializers.ReadOnlyField(source='created_by.shipping_fee')
+    free_shipping_over = serializers.ReadOnlyField(source='created_by.free_shipping_over')
 
     class Meta:
         model = Product
         fields = [
             'id', 'name', 'description', 'price', 'category', 'stock',
             'is_active', 'created_by', 'can_edit', 'created_at', 'updated_at',
-            'image_url', 'images', 'main_image', 'image_count'
+            'image_url', 'images', 'main_image', 'image_count', 'shipping_fee', 'free_shipping_over'
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
 

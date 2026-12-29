@@ -10,8 +10,20 @@ export interface CartItem {
   problem: string
 }
 
+/** 한 판매자의 상품들. 주문이 따로 나뉘므로 배송비도 판매자마다 붙음 */
+export interface CartSeller {
+  seller: string
+  item_ids: number[]
+  items_price: string
+  shipping_fee: number
+  free_shipping_over: number | null
+}
+
 export interface Cart {
   items: CartItem[]
+  sellers: CartSeller[]
+  shipping_fee: number
+  /** 배송비를 더한 금액 */
   total_price: string
 }
 

@@ -37,6 +37,15 @@
   list-style: none;
 }
 
+.shop .shop__seller h2 {
+  margin-bottom: 0;
+  font-size: var(--font-size-base);
+}
+
+.shop__seller ul {
+  margin-top: 0;
+}
+
 .shop__item {
   display: grid;
   grid-template-columns: 88px 1fr auto auto;

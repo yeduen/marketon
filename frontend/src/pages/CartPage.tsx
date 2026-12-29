@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { IonButton, IonContent, IonPage, IonSpinner } from '@ionic/react'
+import type { CartSeller } from '@/api/carts'
 import ProductImage from '@/components/ProductImage'
 import QuantityStepper from '@/components/QuantityStepper'
 import WebNavigation from '@/components/WebNavigation'
@@ -8,6 +9,12 @@ import { useCart } from '@/contexts/CartContext'
 import { getErrorMessage } from '@/utils/errors'
 import { formatPrice } from '@/utils/format'
 import './shop.css'
+
+/** 조금만 더 담으면 배송비가 없어질 때 얼마나 남았는지 알려줌 */
+const shippingHint = ({ shipping_fee, free_shipping_over, items_price }: CartSeller) => (
+  shipping_fee > 0 && free_shipping_over !== null
+    ? ` · ${formatPrice(free_shipping_over - Number(items_price))} 더 담으면 무료`
+    : '')
 
 const CartPage: React.FC = () => {
   const navigate = useNavigate()
@@ -63,29 +70,38 @@ const CartPage: React.FC = () => {
 
           {!failed && cart && cart.items.length > 0 && (
             <>
-              <ul>
-                {cart.items.map(({ id, product, quantity, total_price, problem }) => (
-                  <li key={id} className="shop__item">
-                    <Link to={`/products/${product.id}`} className="shop__photo"><ProductImage product={product} /></Link>
-                    <div>
-                      <Link to={`/products/${product.id}`} className="shop__name">{product.name}</Link>
-                      <small>{formatPrice(product.price)}</small>
-                      {problem && <strong className="shop__problem" role="alert">{problem}</strong>}
-                    </div>
-                    <QuantityStepper
-                      label={product.name}
-                      value={quantity}
-                      max={product.is_active ? product.stock : 0}
-                      disabled={busy || !product.is_active || product.stock === 0}
-                      onChange={value => run(() => update(id, value))}
-                    />
-                    <div className="shop__amount">
-                      {formatPrice(total_price)}
-                      <IonButton size="small" fill="clear" color="medium" disabled={busy} onClick={() => run(() => remove(id))}>삭제</IonButton>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              {cart.sellers.map(group => (
+                <section key={group.seller} className="shop__seller">
+                  <h2>판매자 {group.seller}</h2>
+                  <ul>
+                    {cart.items.filter(({ id }) => group.item_ids.includes(id)).map(({ id, product, quantity, total_price, problem }) => (
+                      <li key={id} className="shop__item">
+                        <Link to={`/products/${product.id}`} className="shop__photo"><ProductImage product={product} /></Link>
+                        <div>
+                          <Link to={`/products/${product.id}`} className="shop__name">{product.name}</Link>
+                          <small>{formatPrice(product.price)}</small>
+                          {problem && <strong className="shop__problem" role="alert">{problem}</strong>}
+                        </div>
+                        <QuantityStepper
+                          label={product.name}
+                          value={quantity}
+                          max={product.is_active ? product.stock : 0}
+                          disabled={busy || !product.is_active || product.stock === 0}
+                          onChange={value => run(() => update(id, value))}
+                        />
+                        <div className="shop__amount">
+                          {formatPrice(total_price)}
+                          <IonButton size="small" fill="clear" color="medium" disabled={busy} onClick={() => run(() => remove(id))}>삭제</IonButton>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="shop__line">
+                    <span>배송비{shippingHint(group)}</span>
+                    <span>{group.shipping_fee ? formatPrice(group.shipping_fee) : '무료'}</span>
+                  </p>
+                </section>
+              ))}
 
               {error && <p className="shop__problem" role="alert">{error}</p>}
               <p className="shop__total"><span>합계</span><span>{formatPrice(cart.total_price)}</span></p>

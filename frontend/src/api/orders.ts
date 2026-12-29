@@ -18,6 +18,8 @@ export interface Order {
   status_label: string
   seller: string | null
   items: OrderItem[]
+  shipping_fee: number
+  /** 배송비를 더한 금액 */
   total_price: string
   recipient: string
   phone: string

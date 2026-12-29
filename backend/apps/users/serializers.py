@@ -22,6 +22,13 @@ class ProfileSerializer(UserSerializer):
         read_only_fields = fields
 
 
+class ShippingSerializer(serializers.ModelSerializer):
+    """판매자가 정하는 자기 배송비"""
+    class Meta:
+        model = get_user_model()
+        fields = ['shipping_fee', 'free_shipping_over']
+
+
 class MemberSerializer(serializers.ModelSerializer):
     """관리자가 보는 회원 정보. 판매자 여부와 신청 상태만 바꿀 수 있음"""
     class Meta:
