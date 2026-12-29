@@ -1,3 +1,6 @@
+from importlib import import_module
+
+from django.apps import apps
 from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase
 
@@ -30,6 +33,28 @@ class CategoryTests(APITestCase):
         self.assertEqual(
             [c['name'] for c in response.data],
             ['채소류', '과일류', '곡물류', '수산물', '육류', '가공식품'])
+
+    def test_default_colors_are_dark_enough_for_white_text(self):
+        def light(channel):
+            channel /= 255
+            return channel / 12.92 if channel <= 0.03928 else ((channel + 0.055) / 1.055) ** 2.4
+
+        for category in Category.objects.all():
+            red, green, blue = (light(int(category.color[i:i + 2], 16)) for i in (1, 3, 5))
+            contrast = 1.05 / (0.2126 * red + 0.7152 * green + 0.0722 * blue + 0.05)
+            with self.subTest(name=category.name, color=category.color):
+                self.assertGreaterEqual(contrast, 4.5)
+
+    def test_new_colors_leave_a_color_chosen_by_the_admin_alone(self):
+        fruit = Category.objects.get(name='과일류')
+        Category.objects.filter(pk=self.vegetables.pk).update(color='#4CAF50')
+        Category.objects.filter(pk=fruit.pk).update(color='#123abc')
+
+        import_module('apps.products.migrations.0005_season_colors').use_season_colors(apps, None)
+
+        self.vegetables.refresh_from_db()
+        fruit.refresh_from_db()
+        self.assertEqual((self.vegetables.color, fruit.color), ('#27804A', '#123abc'))
 
     def test_only_admin_can_change_categories(self):
         for user, expected in ((None, 401), (self.member, 403)):

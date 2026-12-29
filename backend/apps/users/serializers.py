@@ -17,9 +17,23 @@ class UserSerializer(serializers.ModelSerializer):
 
 class ProfileSerializer(UserSerializer):
     """본인에게만 보이는 정보. 주문할 때 배송지를 미리 채우는 데 씀"""
+    # 구글·카카오로 가입한 사람은 비밀번호가 없음
+    has_password = serializers.BooleanField(source='has_usable_password', read_only=True)
+
     class Meta(UserSerializer.Meta):
-        fields = UserSerializer.Meta.fields + ['phone_number', 'postal_code', 'address', 'address_detail']
+        fields = UserSerializer.Meta.fields + [
+            'phone_number', 'postal_code', 'address', 'address_detail', 'has_password']
         read_only_fields = fields
+
+
+class ProfileUpdateSerializer(serializers.ModelSerializer):
+    postal_code = serializers.RegexField(
+        r'^[0-9]{5}\Z', error_messages={'invalid': '우편번호는 숫자 5자리입니다.'})
+    address = serializers.CharField(max_length=200)
+
+    class Meta:
+        model = get_user_model()
+        fields = ['first_name', 'postal_code', 'address', 'address_detail']
 
 
 class ShippingSerializer(serializers.ModelSerializer):
@@ -63,6 +77,31 @@ PASSWORD_MESSAGES = {
     'password_too_common': '너무 흔한 비밀번호입니다. 다른 비밀번호를 써주세요.',
     'password_entirely_numeric': '숫자로만 된 비밀번호는 쓸 수 없습니다.',
 }
+
+
+def check_new_password(password, user):
+    """아이디·이메일과 비슷한 비밀번호도 걸러냄"""
+    try:
+        validate_password(password, user)
+    except DjangoValidationError as error:
+        raise serializers.ValidationError({'password': [
+            PASSWORD_MESSAGES.get(item.code, item.messages[0]) for item in error.error_list]})
+
+
+class PasswordChangeSerializer(serializers.Serializer):
+    current_password = serializers.CharField(trim_whitespace=False)
+    password = serializers.CharField(trim_whitespace=False, max_length=128)
+    password_confirm = serializers.CharField(trim_whitespace=False)
+
+    def validate(self, attrs):
+        user = self.context['request'].user
+        # 비밀번호가 없는 구글·카카오 회원도 여기서 걸러짐
+        if not user.check_password(attrs['current_password']):
+            raise serializers.ValidationError({'current_password': '지금 비밀번호가 맞지 않습니다.'})
+        if attrs['password'] != attrs['password_confirm']:
+            raise serializers.ValidationError({'password_confirm': '비밀번호가 서로 다릅니다.'})
+        check_new_password(attrs['password'], user)
+        return attrs
 
 
 class MemberInfoSerializer(serializers.Serializer):
@@ -115,14 +154,7 @@ class RegisterSerializer(EmailSerializer, MemberInfoSerializer):
     def validate(self, attrs):
         if attrs['password'] != attrs.pop('password_confirm'):
             raise serializers.ValidationError({'password_confirm': '비밀번호가 서로 다릅니다.'})
-        try:
-            # 아이디·이메일과 비슷한 비밀번호도 걸러냄
-            validate_password(
-                attrs['password'],
-                get_user_model()(username=attrs['username'], email=attrs['email']))
-        except DjangoValidationError as error:
-            raise serializers.ValidationError({'password': [
-                PASSWORD_MESSAGES.get(item.code, item.messages[0]) for item in error.error_list]})
+        check_new_password(attrs['password'], get_user_model()(username=attrs['username'], email=attrs['email']))
         return attrs
 
     def create(self, validated_data):

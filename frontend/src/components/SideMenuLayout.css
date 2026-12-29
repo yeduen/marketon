@@ -1,13 +1,10 @@
 .seller {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
+  grid-template-columns: 13.5rem minmax(0, 1fr);
   gap: var(--spacing-2xl);
-  max-width: 1200px;
+  max-width: var(--page-width);
   margin: 0 auto;
   padding: var(--spacing-xl) var(--spacing-md);
-  --ion-color-primary: var(--primary-color);
-  --ion-color-primary-shade: var(--primary-dark);
-  --ion-color-primary-tint: var(--primary-light);
 }
 
 .seller__menu {
@@ -17,27 +14,33 @@
   gap: var(--spacing-xs);
 }
 
+.seller__menu {
+  padding: 1rem;
+  border-radius: 14px;
+  background: var(--background-light);
+}
+
 .seller__menu strong {
   padding: 0 var(--spacing-md) var(--spacing-sm);
-  font-size: var(--font-size-xl);
+  font-size: 1.7rem;
 }
 
 .seller__menu a {
   padding: 0.7rem var(--spacing-md);
-  border-radius: var(--radius-md);
+  border-radius: 10px;
   color: var(--text-primary);
-  font-size: var(--font-size-lg);
+  font-size: 1.15rem;
   text-decoration: none;
   white-space: nowrap;
 }
 
 .seller__menu a:hover {
-  background: var(--background-light);
+  background: white;
 }
 
 .seller__menu a.active {
-  background: #e8f5e9;
-  color: var(--primary-dark);
+  background: var(--season-green);
+  color: white;
   font-weight: 700;
 }
 
@@ -80,7 +83,7 @@
 }
 
 .seller__todo span {
-  font-size: var(--font-size-lg);
+  font-size: 1.2rem;
   font-weight: 700;
 }
 
@@ -91,13 +94,23 @@
 }
 
 .seller__todo strong {
+  box-sizing: border-box;
+  min-width: 5.5rem;
+  padding: 0.35rem 1rem;
+  border-radius: 10px;
+  background: var(--background-light);
   color: var(--text-secondary);
-  font-size: var(--font-size-2xl);
+  font-family: var(--title-font);
+  font-size: 1.75rem;
+  font-weight: 400;
+  text-align: center;
   white-space: nowrap;
 }
 
+/* 처리할 것이 있으면 그 단계의 색으로 칠함 */
 .seller__todo .seller__waiting strong {
-  color: var(--primary-color);
+  background: var(--status, var(--season-green));
+  color: white;
 }
 
 .seller__filters {
@@ -109,17 +122,17 @@
 
 .seller__filters button {
   padding: 0.5rem var(--spacing-md);
-  border: 1px solid var(--border-color);
-  border-radius: 20px;
+  border: 2px solid var(--status, var(--text-primary));
+  border-radius: 2rem;
   background: white;
-  color: var(--text-primary);
+  color: var(--status, var(--text-primary));
   font: inherit;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .seller__filters button[aria-pressed='true'] {
-  border-color: var(--primary-color);
-  background: var(--primary-color);
+  background: var(--status, var(--text-primary));
   color: white;
 }
 
@@ -135,9 +148,9 @@
     align-self: auto;
     align-items: center;
     gap: 0;
+    padding: 0.4rem;
     overflow-x: auto;
     scrollbar-width: none;
-    border-bottom: 1px solid var(--border-color);
   }
 
   .seller__menu strong {
@@ -146,12 +159,11 @@
 
   .seller__menu a {
     padding: 0.6rem clamp(0.25rem, 1.6vw, 1rem);
-    border-radius: var(--radius-md) var(--radius-md) 0 0;
     font-size: var(--font-size-base);
   }
 }
 
-/* 휴대폰에서는 메뉴 여섯 개가 한 줄에 들어가지 않으므로 세 개씩 두 줄로 놓음 */
+/* 휴대폰에서는 세 개씩 놓음. 판매자 메뉴 여섯 개는 한 줄에 들어가지 않음 */
 @media (max-width: 480px) {
   .seller__menu {
     display: grid;
@@ -159,7 +171,6 @@
   }
 
   .seller__menu a {
-    border-radius: var(--radius-md);
     text-align: center;
   }
 }

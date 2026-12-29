@@ -23,7 +23,6 @@ import ProductManagePage from '@/pages/ProductManagePage'
 import CartPage from '@/pages/CartPage'
 import CheckoutPage from '@/pages/CheckoutPage'
 import { PaymentFailPage, PaymentSuccessPage } from '@/pages/PaymentResultPage'
-import OrdersPage from '@/pages/OrdersPage'
 import SellerHomePage from '@/pages/SellerHomePage'
 import SellerOrdersPage from '@/pages/SellerOrdersPage'
 import SellerShippingPage from '@/pages/SellerShippingPage'
@@ -31,7 +30,9 @@ import SellerSettlementPage from '@/pages/SellerSettlementPage'
 import ComingSoonPage from '@/pages/ComingSoonPage'
 import AdminPage from '@/pages/AdminPage'
 import AdminSettlementPage from '@/pages/AdminSettlementPage'
-import DashboardPage from '@/pages/DashboardPage'
+import MyHomePage from '@/pages/MyHomePage'
+import MyOrdersPage from '@/pages/MyOrdersPage'
+import MyProfilePage from '@/pages/MyProfilePage'
 import TestApiPage from '@/pages/TestApiPage'
 import TestProductsPage from '@/pages/TestProductsPage'
 
@@ -41,7 +42,7 @@ import { canSell, isAdmin } from '@/utils/roles'
 
 setupIonicReact()
 
-/** 판매자 센터로 옮기기 전의 주소. 즐겨찾기가 끊기지 않게 함 */
+/** 판매자 센터와 마이페이지로 옮기기 전의 주소. 즐겨찾기가 끊기지 않게 함 */
 const MovedTo: React.FC<{ path: string }> = ({ path }) => <Navigate to={path + useLocation().search} replace />
 
 const App: React.FC = () => {
@@ -64,15 +65,21 @@ const App: React.FC = () => {
           <Route path="/about" element={<AboutPage />} />
           
           {/* Protected Routes */}
-          <Route path="/dashboard" element={<ProtectedRoute component={DashboardPage} />} />
           <Route path="/cart" element={<ProtectedRoute component={CartPage} />} />
           <Route path="/checkout" element={<ProtectedRoute component={CheckoutPage} />} />
           <Route path="/checkout/success" element={<ProtectedRoute component={PaymentSuccessPage} />} />
           <Route path="/checkout/fail" element={<ProtectedRoute component={PaymentFailPage} />} />
-          <Route path="/orders" element={<ProtectedRoute component={OrdersPage} />} />
           <Route path="/admin" element={<ProtectedRoute component={AdminPage} allow={isAdmin} />} />
           <Route path="/admin/settlements" element={<ProtectedRoute component={AdminSettlementPage} allow={isAdmin} />} />
           <Route path="/products/:id/edit" element={<ProtectedRoute component={ProductFormPage} />} />
+
+          {/* 마이페이지 */}
+          <Route path="/my" element={<ProtectedRoute component={MyHomePage} />} />
+          <Route path="/my/orders" element={<ProtectedRoute component={MyOrdersPage} />} />
+          <Route path="/my/profile" element={<ProtectedRoute component={MyProfilePage} />} />
+          <Route path="/dashboard" element={<MovedTo path="/my" />} />
+          <Route path="/orders" element={<MovedTo path="/my/orders" />} />
+          <Route path="/profile" element={<MovedTo path="/my/profile" />} />
 
           {/* 판매자 센터 (판매자와 관리자만) */}
           <Route path="/seller" element={<ProtectedRoute component={SellerHomePage} allow={canSell} />} />
@@ -87,7 +94,6 @@ const App: React.FC = () => {
 
           {/* 아직 옮기지 않은 화면 */}
           <Route path="/wishlist" element={<ComingSoonPage title="찜한 상품" />} />
-          <Route path="/profile" element={<ComingSoonPage title="내 정보" />} />
           <Route path="/farmers" element={<ComingSoonPage title="농부스토리" />} />
           <Route path="/events" element={<ComingSoonPage title="이벤트" />} />
           <Route path="/support" element={<ComingSoonPage title="고객지원" />} />

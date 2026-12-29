@@ -31,6 +31,12 @@ export const CategoriesProvider: React.FC<{ children: ReactNode }> = ({ children
   return <CategoriesContext.Provider value={value}>{children}</CategoriesContext.Provider>
 }
 
+/** 상품은 카테고리를 이름으로만 알고 있으므로, 이름으로 색과 그림을 찾음. 없어진 카테고리는 초록 새싹 */
+export const useCategoryLook = (name?: string) => {
+  const category = useCategories().categories.find(item => item.name === name)
+  return { color: category?.color || '#27804A', emoji: category?.emoji || '🌱' }
+}
+
 export const useCategories = (): CategoriesContextType => {
   const context = useContext(CategoriesContext)
   if (!context) {

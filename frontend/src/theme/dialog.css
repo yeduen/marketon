@@ -6,11 +6,6 @@ ion-modal.dialog-modal {
   --border-radius: var(--radius-xl);
   --box-shadow: var(--shadow-heavy);
   --backdrop-opacity: 0.45;
-
-  /* 메뉴와 같은 초록색 버튼 */
-  --ion-color-primary: var(--primary-color);
-  --ion-color-primary-shade: var(--primary-dark);
-  --ion-color-primary-tint: var(--primary-light);
 }
 
 .dialog-modal__switch {
@@ -38,8 +33,7 @@ ion-modal.dialog-modal {
 .dialog-modal__body h2 {
   margin: var(--spacing-sm) 0 var(--spacing-lg);
   text-align: center;
-  font-size: var(--font-size-xl);
-  font-weight: 700;
+  font-size: 1.7rem;
 }
 
 .dialog-modal__close {

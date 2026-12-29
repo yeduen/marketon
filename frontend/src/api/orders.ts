@@ -31,8 +31,11 @@ export interface Tracking {
   tracking_number: string
 }
 
-/** 단계별 주문 수, 확인할 환불 신청 수, 품절된 상품 수 */
-export type OrderSummary = Record<OrderFilter | 'sold_out', number>
+/** 단계별 주문 수와 확인 중인 환불 신청 수 */
+export type OrderCounts = Record<OrderFilter, number>
+
+/** 판매자에게는 품절된 상품 수도 있음 */
+export type OrderSummary = OrderCounts & { sold_out: number }
 
 export interface OrderItem {
   id: number
@@ -99,6 +102,11 @@ export const ordersApi = {
 
   async setTracking(id: number, tracking: Tracking): Promise<Order> {
     return (await httpClient.post(`/orders/${id}/tracking/`, tracking)).data
+  },
+
+  /** 내가 산 주문의 단계별 수 */
+  async mine(): Promise<OrderCounts> {
+    return (await httpClient.get('/orders/mine/')).data
   },
 
   async summary(): Promise<OrderSummary> {

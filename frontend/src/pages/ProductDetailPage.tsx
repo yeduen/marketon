@@ -6,20 +6,23 @@ import AddToCart from '@/components/AddToCart'
 import DeleteProductButton from '@/components/DeleteProductButton'
 import ProductImage from '@/components/ProductImage'
 import WebNavigation from '@/components/WebNavigation'
+import { useCategoryLook } from '@/contexts/CategoriesContext'
+import { categoryStyle } from '@/utils/color'
 import { describeShipping, formatPrice } from '@/utils/format'
 import './ProductDetailPage.css'
 
 const ProductDetail: React.FC<{ product: Product }> = ({ product }) => {
   const navigate = useNavigate()
   const images = product.images || []
+  const { color } = useCategoryLook(product.category)
   const [selectedUrl, setSelectedUrl] = useState<string | null>(null)
 
   return (
-    <div className="product-detail">
-      <Link to={`/categories/${encodeURIComponent(product.category)}`}>← {product.category}</Link>
+    <div className="product-detail" style={categoryStyle(color)}>
+      <Link to={`/categories/${encodeURIComponent(product.category)}`} className="product-detail__category">{product.category}</Link>
 
       <div className="product-detail__main">
-        <div>
+        <div className="product-detail__panel">
           <div className="product-detail__photo">
             <ProductImage product={product} src={selectedUrl} />
           </div>
@@ -39,7 +42,7 @@ const ProductDetail: React.FC<{ product: Product }> = ({ product }) => {
           )}
         </div>
 
-        <div>
+        <div className="product-detail__info">
           {product.can_edit && (
             <div className="product-detail__manage">
               {!product.is_active && <strong>숨긴 상품</strong>}
@@ -48,7 +51,7 @@ const ProductDetail: React.FC<{ product: Product }> = ({ product }) => {
             </div>
           )}
           <h1>{product.name}</h1>
-          <p className="product-detail__price">{formatPrice(product.price)}</p>
+          <p className="product-detail__price title-font">{formatPrice(product.price)}</p>
           <p>배송비 {describeShipping(product)}</p>
           <p>{product.stock > 0 ? `재고 ${product.stock}개 남음` : '품절'}</p>
           <AddToCart product={product} />

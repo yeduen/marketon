@@ -1,10 +1,7 @@
 .settlement--admin {
-  max-width: 900px;
+  max-width: 56.25rem;
   margin: 0 auto;
   padding: var(--spacing-xl) var(--spacing-md);
-  --ion-color-primary: var(--primary-color);
-  --ion-color-primary-shade: var(--primary-dark);
-  --ion-color-primary-tint: var(--primary-light);
 }
 
 .settlement :is(h1, h2, h3) {
@@ -13,7 +10,7 @@
 
 .settlement h2 {
   margin: var(--spacing-xl) 0 var(--spacing-md);
-  font-size: var(--font-size-xl);
+  font-size: 1.6rem;
 }
 
 .settlement small {
@@ -46,20 +43,27 @@
 .settlement__ready {
   margin-top: var(--spacing-lg);
   padding: var(--spacing-lg);
-  border-radius: var(--radius-md);
-  background: #e8f5e9;
+  border-radius: 14px;
+  background: var(--season-green);
+  color: white;
 }
 
 .settlement__ready h2 {
   margin: 0;
-  font-size: var(--font-size-lg);
+  font-size: 1.4rem;
+}
+
+.settlement__ready :is(small, .settlement__hint) {
+  color: inherit;
 }
 
 .settlement__ready > strong {
   display: block;
   margin: var(--spacing-sm) 0;
-  color: var(--primary-dark);
-  font-size: 2.25rem;
+  font-family: var(--title-font);
+  font-size: 3.25rem;
+  font-weight: 400;
+  line-height: 1.2;
 }
 
 .settlement__lines {
@@ -156,7 +160,9 @@
 
 .settlement__seller .settlement__account strong {
   color: var(--primary-dark);
-  font-size: var(--font-size-2xl);
+  font-family: var(--title-font);
+  font-size: 2rem;
+  font-weight: 400;
 }
 
 .settlement__seller ul {

@@ -1,0 +1,126 @@
+/* '제철 색' 디자인의 공통 모양. 카테고리와 주문 단계마다 색이 있고, 그 위에 흰 글씨를 올림 */
+
+/* 아주 넓은 모니터에서는 모든 글씨와 여백을 함께 키움 */
+@media (min-width: 1920px) {
+  html {
+    font-size: 18px;
+  }
+}
+
+@media (min-width: 2560px) {
+  html {
+    font-size: 20px;
+  }
+}
+
+@media (min-width: 3200px) {
+  html {
+    font-size: 24px;
+  }
+}
+
+body {
+  color: var(--text-primary);
+  word-break: keep-all;
+}
+
+/* 제목 글꼴은 굵기가 하나뿐이라, 브라우저가 억지로 굵게 만들지 않게 함 */
+:is(h1, h2, h3),
+ion-title,
+ion-card-title,
+.title-font {
+  font-family: var(--title-font);
+  font-weight: 400;
+  font-synthesis: none;
+}
+
+h1 {
+  font-size: 2.4rem;
+}
+
+small {
+  font-size: 0.95rem;
+}
+
+ion-button {
+  --border-radius: 10px;
+  --box-shadow: none;
+  min-height: 2.75rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+ion-button.button-small {
+  min-height: 2.4rem;
+  font-size: 1rem;
+}
+
+/* 화면 맨 위의 색 띠. --category가 없으면 초록 */
+.page-banner {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2rem max(1.25rem, calc((100% - var(--page-width)) / 2));
+  border-top: 4px solid white;
+  background: var(--category, var(--season-green));
+  color: white;
+}
+
+.page-banner :is(h1, p) {
+  margin: 0;
+}
+
+.page-banner h1 {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.page-banner p {
+  margin-top: 0.35rem;
+  font-size: 1.125rem;
+}
+
+/* 흰 동그라미 안의 그림 */
+.season-circle {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 6rem;
+  height: 6rem;
+  border-radius: 50%;
+  background: white;
+  font-size: 3.2rem;
+  line-height: 1;
+}
+
+@media (max-width: 480px) {
+  .page-banner {
+    gap: 1rem;
+    padding-block: 1.25rem;
+  }
+
+  .season-circle {
+    width: 4.25rem;
+    height: 4.25rem;
+    font-size: 2.3rem;
+  }
+}
+
+/* 주문 단계의 색. 마이페이지, 판매자 센터, 주문 내역에서 같은 색을 씀 */
+.status--received { --status: var(--season-green); }
+.status--preparing { --status: var(--season-brown); }
+.status--shipped { --status: var(--season-orange); }
+.status--delivered { --status: var(--season-blue); }
+.status--refund { --status: var(--season-pink); }
+.status--sold_out { --status: var(--season-purple); }
+.status--cancelled { --status: var(--text-secondary); }
+
+/* 카테고리와 상관없는 칸들을 차례로 다른 색으로 칠함 */
+.season-cycle > :nth-child(6n + 1) { --season: var(--season-green); }
+.season-cycle > :nth-child(6n + 2) { --season: var(--season-orange); }
+.season-cycle > :nth-child(6n + 3) { --season: var(--season-blue); }
+.season-cycle > :nth-child(6n + 4) { --season: var(--season-brown); }
+.season-cycle > :nth-child(6n + 5) { --season: var(--season-pink); }
+.season-cycle > :nth-child(6n) { --season: var(--season-purple); }

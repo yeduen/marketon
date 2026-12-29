@@ -24,7 +24,7 @@ export const PaymentSuccessPage: React.FC = () => {
       const orders = await paymentsApi.confirm(
         params.get('paymentKey') || '', params.get('orderId') || '', Number(params.get('amount')))
       reload()
-      navigate('/orders', { replace: true, state: { placed: orders.length } })
+      navigate('/my/orders', { replace: true, state: { placed: orders.length } })
     } catch (error: any) {
       const status = error.response?.status
       // 400과 404만 결제되지 않은 것이 확실함. 나머지는 이미 결제됐을 수도 있음
@@ -59,7 +59,7 @@ export const PaymentSuccessPage: React.FC = () => {
               <h1>결제 결과를 아직 모릅니다</h1>
               <p>{result.message}</p>
               <IonButton onClick={confirm}>다시 확인</IonButton>
-              <p><Link to="/orders">주문 내역 보기</Link></p>
+              <p><Link to="/my/orders">주문 내역 보기</Link></p>
             </div>
           ) : (
             <div className="shop__empty" role="alert">

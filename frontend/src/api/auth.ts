@@ -43,6 +43,26 @@ export interface AuthResponse {
   }
 }
 
+/** 본인에게만 보이는 정보 */
+export interface Profile {
+  id: number
+  username: string
+  email: string
+  first_name: string
+  phone_number: string | null
+  postal_code: string
+  address: string
+  address_detail: string
+  /** 구글·카카오로 가입했으면 false */
+  has_password: boolean
+}
+
+export interface PasswordChange {
+  current_password: string
+  password: string
+  password_confirm: string
+}
+
 export interface RefreshRequest {
   refresh_token: string
 }
@@ -154,6 +174,14 @@ export const authApi = {
       console.error('👤 Profile fetch failed:', error.response?.data || error.message)
       throw error
     }
+  },
+
+  async updateProfile(data: Pick<Profile, 'first_name' | 'postal_code' | 'address' | 'address_detail'>): Promise<Profile> {
+    return (await httpClient.patch('/auth/profile/', data)).data
+  },
+
+  async changePassword(data: PasswordChange): Promise<void> {
+    await httpClient.post('/auth/password/', data)
   },
 
   /**

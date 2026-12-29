@@ -33,14 +33,14 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
         user = self.request.user
         orders = (Order.objects.visible_to(user).select_related('seller', 'payment', 'refund_request')
                   .prefetch_related('items', 'refund_request__photos'))
-        if self.action == 'list':
-            return orders.filter(buyer=user)
-        if self.action in ('received', 'summary'):
+        if self.action in ('list', 'mine', 'received', 'summary'):
             wanted = self.request.query_params.get('status')
             if wanted in Order.Status.values:
                 orders = orders.filter(status=wanted)
             elif wanted == 'refund':
                 orders = orders.filter(refund_open=True)
+            if self.action in ('list', 'mine'):
+                return orders.filter(buyer=user)
             return orders if user.is_staff else orders.filter(seller=user)
         return orders
 
@@ -52,13 +52,21 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
     def received(self, request):
         return self.list(request)
 
+    def count_by_status(self):
+        settle_pending(self.request.user)
+        counts = dict.fromkeys(Order.Status.values, 0)
+        counts.update(self.get_queryset().order_by().values_list('status').annotate(Count('id')))
+        return {**counts, 'refund': self.get_queryset().filter(refund_open=True).count()}
+
+    @action(detail=False)
+    def mine(self, request):
+        """마이페이지 첫 화면에 보여줄, 내가 산 주문의 단계별 수"""
+        return Response(self.count_by_status())
+
     @action(detail=False)
     def summary(self, request):
         """판매자 센터 첫 화면에 보여줄 할 일. 관리자는 전체"""
-        settle_pending(request.user)
-        counts = dict.fromkeys(Order.Status.values, 0)
-        counts.update(self.get_queryset().order_by().values_list('status').annotate(Count('id')))
-        counts['refund'] = self.get_queryset().filter(refund_open=True).count()
+        counts = self.count_by_status()
         products = Product.objects.filter(is_active=True, stock=0)
         if not request.user.is_staff:
             products = products.filter(created_by=request.user)

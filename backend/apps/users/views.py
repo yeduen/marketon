@@ -10,8 +10,8 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenViewBase
 
 from .serializers import (
-    LoginSerializer, MemberSerializer, ProfileSerializer, RefreshSerializer, RegisterSerializer, ShippingSerializer,
-    UserSerializer
+    LoginSerializer, MemberSerializer, PasswordChangeSerializer, ProfileSerializer, ProfileUpdateSerializer,
+    RefreshSerializer, RegisterSerializer, ShippingSerializer, UserSerializer
 )
 
 
@@ -57,6 +57,27 @@ class ProfileView(APIView):
     
     def get(self, request):
         return Response(ProfileSerializer(request.user, context={'request': request}).data)
+
+    def patch(self, request):
+        """이름과 배송지만 바꿀 수 있음. 휴대폰번호는 인증이 필요해서 여기서 바꾸지 않음"""
+        serializer = ProfileUpdateSerializer(request.user, data=request.data, partial=True)
+        with translation.override('ko'):
+            serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return self.get(request)
+
+
+class PasswordView(APIView):
+    """비밀번호 바꾸기"""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = PasswordChangeSerializer(data=request.data, context={'request': request})
+        with translation.override('ko'):
+            serializer.is_valid(raise_exception=True)
+        request.user.set_password(serializer.validated_data['password'])
+        request.user.save(update_fields=['password'])
+        return Response({'detail': '비밀번호를 바꿨습니다.'})
 
 
 class IsSellerOrAdmin(BasePermission):

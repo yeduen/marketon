@@ -185,6 +185,23 @@ class OrderTests(PaymentTestCase):
                     'received': received, 'preparing': preparing, 'shipped': 0, 'delivered': 0, 'cancelled': 0, 'refund': 0,
                     'sold_out': sold_out})
 
+    def test_buyer_sees_their_own_orders_by_status(self):
+        order = self.make_order(1)
+        self.make_order(1)
+        self.act(self.seller, order, 'status', status='preparing')
+        Order.objects.filter(pk=order['id']).update(refund_open=True)
+
+        for user, received, preparing in ((self.buyer, 1, 1), (self.seller, 0, 0), (self.admin, 0, 0)):
+            with self.subTest(user=user.username):
+                self.client.force_authenticate(user)
+                self.assertEqual(self.client.get('/api/orders/mine/').data, {
+                    'received': received, 'preparing': preparing, 'shipped': 0, 'delivered': 0, 'cancelled': 0,
+                    'refund': preparing})
+        self.client.force_authenticate(self.buyer)
+        for wanted in ('preparing', 'refund'):
+            self.assertEqual([o['id'] for o in self.client.get(ORDERS_URL, {'status': wanted}).data['results']],
+                             [order['id']])
+
     def test_cancelling_puts_the_stock_back_once(self):
         order = self.make_order()
         self.assertTrue(order['can_cancel'])

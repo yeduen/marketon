@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { IonButton, IonContent, IonPage, IonSpinner } from '@ionic/react'
 import { productsApi, type Product } from '@/api/products'
-import ProductImage from '@/components/ProductImage'
+import ProductCard from '@/components/ProductCard'
 import WebNavigation from '@/components/WebNavigation'
 import { useCategories } from '@/contexts/CategoriesContext'
-import { formatPrice } from '@/utils/format'
+import { categoryStyle } from '@/utils/color'
 import './ProductListPage.css'
 
 const sortOptions = [
@@ -55,6 +55,7 @@ const ProductListPage: React.FC = () => {
     return () => { cancelled = true }
   }, [page, category, search, ordering, reloadCount])
 
+  const look = categories.find(({ name }) => name === category)
   const title = category || (search ? `"${search}" 검색 결과` : '신선한 농수산물')
 
   return (
@@ -62,10 +63,15 @@ const ProductListPage: React.FC = () => {
       <WebNavigation />
 
       <IonContent>
-        <div className="product-list">
-          <h1>{title}</h1>
-          <p className="product-list__intro">직접 재배하는 농부님들이 전하는 맛있고 건강한 식재료</p>
+        <header className="page-banner" style={look && categoryStyle(look.color)}>
+          {look && <span className="season-circle" aria-hidden="true">{look.emoji || '🌱'}</span>}
+          <div>
+            <h1>{title}</h1>
+            <p>{look?.description || '직접 재배하는 농부님들이 전하는 맛있고 건강한 식재료'}</p>
+          </div>
+        </header>
 
+        <div className="product-list">
           <div className="product-list__filters">
             <button type="button" className={category ? undefined : 'active'} onClick={() => navigate('/products')}>
               전체
@@ -75,6 +81,7 @@ const ProductListPage: React.FC = () => {
                 type="button"
                 key={item.id}
                 className={item.name === category ? 'active' : undefined}
+                style={categoryStyle(item.color)}
                 onClick={() => navigate(`/categories/${encodeURIComponent(item.name)}`)}
               >
                 {item.emoji} {item.name}
@@ -91,19 +98,9 @@ const ProductListPage: React.FC = () => {
             </select>
           </div>
 
-          <div className="product-list__grid">
-            {products.map((product) => (
-              <Link key={product.id} to={`/products/${product.id}`} className="product-list__card">
-                <ProductImage product={product} />
-                <div>
-                  <small>{product.category}</small>
-                  <h2>{product.name}</h2>
-                  <strong>{formatPrice(product.price)}</strong>
-                  {product.stock === 0 && <span className="product-list__soldout">품절</span>}
-                </div>
-              </Link>
-            ))}
-          </div>
+          <ul className="product-grid-list">
+            {products.map(product => <li key={product.id}><ProductCard product={product} /></li>)}
+          </ul>
 
           <div className="product-list__status">
             {status === 'loading' && <IonSpinner name="crescent" />}

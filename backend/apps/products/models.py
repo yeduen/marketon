@@ -14,8 +14,8 @@ class Category(models.Model):
     emoji = models.CharField(max_length=16, blank=True, verbose_name="아이콘")
     color = models.CharField(
         max_length=7,
-        default='#4CAF50',
-        validators=[RegexValidator(r'^#[0-9A-Fa-f]{6}\Z', '색상은 #4CAF50 같은 형식이어야 합니다.')],
+        default='#27804A',
+        validators=[RegexValidator(r'^#[0-9A-Fa-f]{6}\Z', '색상은 #27804A 같은 형식이어야 합니다.')],
         verbose_name="색상"
     )
     order = models.PositiveIntegerField(default=0, verbose_name="순서")

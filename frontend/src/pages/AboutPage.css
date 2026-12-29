@@ -1,14 +1,13 @@
 .about-header {
   padding: 4rem 1.5rem;
-  background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary-color) 100%);
+  background: var(--season-green);
   color: white;
   text-align: center;
 }
 
 .about-header h1 {
   margin: 0 0 1rem;
-  font-size: clamp(1.8rem, 6vw, 3rem);
-  font-weight: 700;
+  font-size: clamp(2.2rem, 6vw, 3.75rem);
 }
 
 .about-header p,
@@ -24,7 +23,7 @@
 }
 
 .about-section {
-  max-width: 1200px;
+  max-width: var(--page-width);
   margin: 0 auto;
   padding: 3rem 1.5rem 0;
   text-align: center;
@@ -37,15 +36,14 @@
 .about-section--shaded {
   margin-top: 3rem;
   padding-bottom: 3rem;
-  border-radius: 20px;
+  border-radius: 14px;
   background: var(--background-light);
 }
 
 .about-section h2 {
   margin: 0 0 1rem;
   color: var(--text-primary);
-  font-size: clamp(1.5rem, 5vw, 2rem);
-  font-weight: 700;
+  font-size: clamp(1.8rem, 5vw, 2.4rem);
 }
 
 .about-section > p {
@@ -63,26 +61,23 @@
 
 .about-card {
   padding: 2rem;
-  border-radius: 16px;
-  background: white;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  border-radius: 14px;
+  background: var(--season);
+  color: white;
 }
 
 .about-card__icon {
-  margin-bottom: 1rem;
-  font-size: 3rem;
+  margin: 0 auto 1rem;
 }
 
 .about-card h3 {
   margin: 0 0 0.5rem;
-  color: var(--text-primary);
-  font-size: 1.2rem;
-  font-weight: 600;
+  color: inherit;
+  font-size: 1.6rem;
 }
 
 .about-card p {
   margin: 0;
-  color: var(--text-secondary);
   line-height: 1.6;
 }
 
@@ -101,7 +96,7 @@
   bottom: 0;
   left: 50%;
   width: 2px;
-  background: var(--primary-light);
+  background: var(--border-color);
 }
 
 .about-timeline li {
@@ -123,7 +118,7 @@
   width: 1rem;
   height: 1rem;
   border-radius: 50%;
-  background: var(--primary-light);
+  background: var(--season);
 }
 
 .about-timeline li:nth-child(even)::before {
@@ -131,7 +126,6 @@
   left: calc(-0.5rem + 2px);
 }
 
-.about-timeline strong,
 .about-facts strong {
   color: var(--primary-light);
 }
@@ -144,7 +138,9 @@
 
 .about-facts strong {
   display: block;
-  font-size: 2rem;
+  font-family: var(--title-font);
+  font-size: 3rem;
+  font-weight: 400;
 }
 
 .about-facts span {
@@ -152,7 +148,7 @@
 }
 
 .about-story {
-  max-width: 800px;
+  max-width: 50rem;
 }
 
 .about-story blockquote {

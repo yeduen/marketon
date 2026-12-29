@@ -1,0 +1,96 @@
+/* 주문이 진행되는 순서대로 이어진 색 칸 */
+.my-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: var(--spacing-lg) 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  list-style: none;
+}
+
+.my-steps a {
+  display: flex;
+  flex-direction: column;
+  padding: 1.4rem;
+  background: var(--status);
+  color: white;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.my-steps a:hover span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.my-steps a:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -6px;
+}
+
+.my-steps strong {
+  font-family: var(--title-font);
+  font-size: 3.5rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.my-steps span {
+  font-size: 1.15rem;
+}
+
+@media (max-width: 480px) {
+  .my-steps a {
+    align-items: center;
+    padding: 1rem 0.25rem;
+  }
+
+  .my-steps strong {
+    font-size: 2.5rem;
+  }
+
+  .my-steps span {
+    font-size: 1rem;
+  }
+}
+
+.my-profile {
+  max-width: 40rem;
+}
+
+.my-profile h2 {
+  margin: var(--spacing-2xl) 0 var(--spacing-xs);
+  font-size: 1.6rem;
+}
+
+.my-profile p {
+  color: var(--text-secondary);
+}
+
+.my-profile dl div {
+  display: flex;
+  gap: var(--spacing-md);
+  padding: var(--spacing-xs) 0;
+}
+
+.my-profile dt {
+  width: 5rem;
+  color: var(--text-secondary);
+}
+
+.my-profile dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.my-profile .my-done {
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+
+.my-profile__buttons {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--spacing-md);
+}

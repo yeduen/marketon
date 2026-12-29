@@ -1,11 +1,12 @@
 import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { IonButton, IonHeader, IonIcon, IonSearchbar } from '@ionic/react'
 import { cart, chevronDown, notifications, person } from 'ionicons/icons'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCart } from '@/contexts/CartContext'
 import { useCategories } from '@/contexts/CategoriesContext'
 import { useLoginModal } from '@/contexts/LoginModalContext'
+import { categoryStyle } from '@/utils/color'
 import { canSell, isAdmin } from '@/utils/roles'
 import './WebNavigation.css'
 
@@ -20,6 +21,7 @@ const mainMenuItems = [
 
 const WebNavigation: React.FC = () => {
   const navigate = useNavigate()
+  const isHome = useLocation().pathname === '/'
   const { state, logout } = useAuth()
   const { openLogin, openRegister } = useLoginModal()
   const { categories } = useCategories()
@@ -75,9 +77,9 @@ const WebNavigation: React.FC = () => {
           </IonButton>
           <IonButton
             fill="clear"
-            aria-label="내 정보"
+            aria-label="마이페이지"
             disabled={state.isLoading}
-            onClick={() => state.isAuthenticated ? navigate('/dashboard') : openLogin('/dashboard')}
+            onClick={() => state.isAuthenticated ? navigate('/my') : openLogin('/my')}
           >
             <IonIcon icon={person} slot="icon-only" />
           </IonButton>
@@ -104,7 +106,7 @@ const WebNavigation: React.FC = () => {
             <div className="web-nav__dropdown">
               {categories.map((category) => (
                 <button type="button" key={category.id} onClick={() => openCategory(category.name)}>
-                  <span className="web-nav__category-icon" style={{ backgroundColor: category.color }}>
+                  <span className="web-nav__category-icon" style={categoryStyle(category.color)}>
                     {category.emoji}
                   </span>
                   <span>
@@ -135,6 +137,7 @@ const WebNavigation: React.FC = () => {
               {isAdmin(state.user) && (
                 <IonButton size="small" onClick={() => navigate('/admin')}>관리자</IonButton>
               )}
+              <IonButton size="small" onClick={() => navigate('/my')}>마이페이지</IonButton>
               <span>{state.user?.first_name || state.user?.username}님{state.user?.seller_requested && ' (판매자 승인 대기)'}</span>
               <IonButton fill="outline" size="small" onClick={logout}>로그아웃</IonButton>
             </>
@@ -146,6 +149,13 @@ const WebNavigation: React.FC = () => {
           ))}
         </div>
       </div>
+
+      {/* 홈은 바로 아래에 같은 색의 카테고리 칸이 있으므로 띠를 넣지 않음 */}
+      {!isHome && (
+        <div className="web-nav__colors" aria-hidden="true">
+          {categories.map(({ id, color }) => <span key={id} style={categoryStyle(color)} />)}
+        </div>
+      )}
     </IonHeader>
   )
 }
