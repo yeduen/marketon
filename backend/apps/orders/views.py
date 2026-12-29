@@ -8,6 +8,7 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from apps.notifications import events
 from apps.payments.services import refund, settle_pending
 from apps.products.models import Product
 
@@ -39,6 +40,9 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
                 orders = orders.filter(status=wanted)
             elif wanted == 'refund':
                 orders = orders.filter(refund_open=True)
+            number = self.request.query_params.get('order')
+            if number:
+                orders = orders.filter(order_number=number)
             if self.action in ('list', 'mine'):
                 return orders.filter(buyer=user)
             return orders if user.is_staff else orders.filter(seller=user)
@@ -97,6 +101,7 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
             restore_stock(order)
         if order.payment:
             refund(order)
+        events.order_cancelled(order, request.user)
         return Response(self.get_serializer(order).data)
 
     @action(detail=True, methods=['post'], url_path='status')
@@ -116,6 +121,7 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
         elif new_status == Order.Status.DELIVERED:
             fields = {'delivered_at': timezone.now()}
         self.change_status(order, new_status, **fields)
+        events.order_moved(order, request.user)
         return Response(self.get_serializer(order).data)
 
     @action(detail=True, methods=['post'])

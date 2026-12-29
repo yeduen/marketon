@@ -7,6 +7,7 @@ import { AuthProvider } from '@/contexts/AuthContext'
 import { CartProvider } from '@/contexts/CartContext'
 import { CategoriesProvider } from '@/contexts/CategoriesContext'
 import { LoginModalProvider } from '@/contexts/LoginModalContext'
+import { NotificationsProvider } from '@/contexts/NotificationsContext'
 
 // Components
 import { ProtectedRoute } from '@/components/ProtectedRoute'
@@ -34,6 +35,7 @@ import AdminPage from '@/pages/AdminPage'
 import AdminSettlementPage from '@/pages/AdminSettlementPage'
 import MyHomePage from '@/pages/MyHomePage'
 import MyOrdersPage from '@/pages/MyOrdersPage'
+import MyNotificationsPage from '@/pages/MyNotificationsPage'
 import MyProfilePage from '@/pages/MyProfilePage'
 import TestApiPage from '@/pages/TestApiPage'
 import TestProductsPage from '@/pages/TestProductsPage'
@@ -53,6 +55,7 @@ const App: React.FC = () => {
       <AuthProvider>
         <CategoriesProvider>
         <CartProvider>
+        <NotificationsProvider>
         <LoginModalProvider>
         <Routes>
           {/* Public Routes */}
@@ -80,6 +83,7 @@ const App: React.FC = () => {
           {/* 마이페이지 */}
           <Route path="/my" element={<ProtectedRoute component={MyHomePage} />} />
           <Route path="/my/orders" element={<ProtectedRoute component={MyOrdersPage} />} />
+          <Route path="/my/notifications" element={<ProtectedRoute component={MyNotificationsPage} />} />
           <Route path="/my/profile" element={<ProtectedRoute component={MyProfilePage} />} />
           <Route path="/dashboard" element={<MovedTo path="/my" />} />
           <Route path="/orders" element={<MovedTo path="/my/orders" />} />
@@ -110,6 +114,7 @@ const App: React.FC = () => {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </LoginModalProvider>
+        </NotificationsProvider>
         </CartProvider>
         </CategoriesProvider>
       </AuthProvider>

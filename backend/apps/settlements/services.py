@@ -2,6 +2,7 @@
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
+from apps.notifications import events
 from apps.orders.models import Order
 
 from . import rules
@@ -70,4 +71,5 @@ def pay_out(seller, expected_amount, admin):
         refund_open=False).update(settlement=settlement)
     if updated != len(orders):
         raise ValidationError({'detail': '그 사이 정산할 주문이 바뀌었습니다. 새로고침해서 다시 확인해주세요.'})
+    events.paid_out(settlement, admin)
     return settlement

@@ -87,8 +87,8 @@ export interface OrderListResponse {
 
 export const ordersApi = {
   /** received이면 나에게 들어온 주문(관리자는 전체), 아니면 내가 산 주문 */
-  async list(page: number, received: boolean, status?: OrderFilter): Promise<OrderListResponse> {
-    return (await httpClient.get(received ? '/orders/received/' : '/orders/', { params: { page, status } })).data
+  async list(page: number, received: boolean, status?: OrderFilter, order?: string): Promise<OrderListResponse> {
+    return (await httpClient.get(received ? '/orders/received/' : '/orders/', { params: { page, status, order } })).data
   },
 
   async cancel(id: number): Promise<Order> {

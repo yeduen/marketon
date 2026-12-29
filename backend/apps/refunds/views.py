@@ -69,7 +69,7 @@ class ObjectView(RefundView):
         order = self.get_order(order_id)
         if not order.is_handled_by(request.user):
             raise PermissionDenied('판매자와 관리자만 의견을 남길 수 있습니다.')
-        services.object_to(order, self.read(ObjectSerializer)['opinion'])
+        services.object_to(order, request.user, self.read(ObjectSerializer)['opinion'])
         return self.respond(order_id)
 
 

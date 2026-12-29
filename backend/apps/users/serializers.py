@@ -5,6 +5,8 @@ from rest_framework import serializers
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from apps.notifications import events
+
 from .phone import read_phone_token
 
 
@@ -56,7 +58,11 @@ class MemberSerializer(serializers.ModelSerializer):
         # 판매자로 지정하면 신청도 처리된 것으로 봄
         if validated_data.get('is_seller'):
             validated_data['seller_requested'] = False
-        return super().update(instance, validated_data)
+        approved = validated_data.get('is_seller') and not instance.is_seller
+        member = super().update(instance, validated_data)
+        if approved:
+            events.seller_approved(member, self.context['request'].user)
+        return member
 
 
 class LoginSerializer(serializers.Serializer):
@@ -131,10 +137,13 @@ class MemberInfoSerializer(serializers.Serializer):
 
     def create_member(self, validated_data, **account):
         # 판매자로 가입해도 관리자가 승인하기 전에는 상품을 등록할 수 없음
-        return get_user_model().objects.create_user(
+        member = get_user_model().objects.create_user(
             phone_number=validated_data.pop('phone_token'),
             seller_requested=validated_data.pop('member_type') == 'seller',
             **validated_data, **account)
+        if member.seller_requested:
+            events.seller_applied(member)
+        return member
 
 
 class EmailSerializer(serializers.Serializer):
