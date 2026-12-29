@@ -1,10 +1,9 @@
-from django.urls import path
-from . import views
+from rest_framework.routers import SimpleRouter
+
+from .views import OrderViewSet
 
 app_name = 'orders'
 
-urlpatterns = [
-    path('', views.OrderListView.as_view(), name='order_list'),
-    path('<int:pk>/', views.OrderDetailView.as_view(), name='order_detail'),
-    path('create/', views.OrderCreateView.as_view(), name='order_create'),
-]
+router = SimpleRouter()
+router.register('', OrderViewSet, basename='order')
+urlpatterns = router.urls

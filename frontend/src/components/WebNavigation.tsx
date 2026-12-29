@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { IonButton, IonHeader, IonIcon, IonSearchbar } from '@ionic/react'
 import { cart, chevronDown, notifications, person } from 'ionicons/icons'
 import { useAuth } from '@/contexts/AuthContext'
+import { useCart } from '@/contexts/CartContext'
 import { useCategories } from '@/contexts/CategoriesContext'
 import { useLoginModal } from '@/contexts/LoginModalContext'
 import { canSell, isAdmin } from '@/utils/roles'
@@ -22,6 +23,7 @@ const WebNavigation: React.FC = () => {
   const { state, logout } = useAuth()
   const { openLogin, openRegister } = useLoginModal()
   const { categories } = useCategories()
+  const cartCount = useCart().cart?.items.length ?? 0
   const [searchQuery, setSearchQuery] = useState('')
   const [showCategories, setShowCategories] = useState(false)
 
@@ -64,8 +66,9 @@ const WebNavigation: React.FC = () => {
         </form>
 
         <div className="web-nav__icons">
-          <IonButton fill="clear" aria-label="장바구니" onClick={() => navigate('/cart')}>
+          <IonButton fill="clear" aria-label={cartCount ? `장바구니, 상품 ${cartCount}개` : '장바구니'} onClick={() => navigate('/cart')}>
             <IonIcon icon={cart} slot="icon-only" />
+            {cartCount > 0 && <span className="web-nav__badge">{cartCount}</span>}
           </IonButton>
           <IonButton fill="clear" aria-label="알림">
             <IonIcon icon={notifications} slot="icon-only" />

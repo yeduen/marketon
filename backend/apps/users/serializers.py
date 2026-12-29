@@ -15,6 +15,13 @@ class UserSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class ProfileSerializer(UserSerializer):
+    """본인에게만 보이는 정보. 주문할 때 배송지를 미리 채우는 데 씀"""
+    class Meta(UserSerializer.Meta):
+        fields = UserSerializer.Meta.fields + ['phone_number', 'postal_code', 'address', 'address_detail']
+        read_only_fields = fields
+
+
 class MemberSerializer(serializers.ModelSerializer):
     """관리자가 보는 회원 정보. 판매자 여부와 신청 상태만 바꿀 수 있음"""
     class Meta:

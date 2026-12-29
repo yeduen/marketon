@@ -1,0 +1,101 @@
+import React, { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { IonAlert, IonButton } from '@ionic/react'
+import { ordersApi, type Order } from '@/api/orders'
+import { getErrorMessage } from '@/utils/errors'
+import { formatPrice } from '@/utils/format'
+
+interface OrderCardProps {
+  order: Order
+  /** 판매자 화면에서만 다음 단계로 넘기는 버튼을 보여줌 */
+  received: boolean
+  onChange: (order: Order) => void
+}
+
+const OrderCard: React.FC<OrderCardProps> = ({ order, received, onChange }) => {
+  const [asking, setAsking] = useState<'cancel' | 'next' | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const title = `'${order.items[0]?.name}'${order.items.length > 1 ? ` 외 ${order.items.length - 1}개` : ''}`
+  const next = received ? order.next_status : null
+
+  const run = async (action: () => Promise<Order>) => {
+    setBusy(true)
+    setError('')
+    try {
+      onChange(await action())
+    } catch (err) {
+      setError(getErrorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <article className="shop__order">
+      <header>
+        <strong className={`shop__status shop__status--${order.status}`}>{order.status_label}</strong>
+        <small>
+          {new Date(order.created_at).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })} 주문 {order.order_number}
+        </small>
+      </header>
+
+      <ul>
+        {order.items.map((item) => (
+          <li key={item.id} className="shop__line">
+            <span>{item.product ? <Link to={`/products/${item.product}`}>{item.name}</Link> : item.name} {item.quantity}개</span>
+            <span>{formatPrice(Number(item.price) * item.quantity)}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="shop__line">
+        <small>{order.seller && `판매자 ${order.seller}`}</small>
+        <strong>{formatPrice(order.total_price)}</strong>
+      </div>
+
+      <address>
+        {order.recipient} {order.phone}<br />
+        ({order.postal_code}) {order.address} {order.address_detail}
+        {order.memo && <><br />메모: {order.memo}</>}
+      </address>
+
+      {error && <p className="shop__problem" role="alert">{error}</p>}
+      <div className="shop__buttons">
+        {order.can_cancel && (
+          <IonButton size="small" fill="clear" color="danger" disabled={busy} onClick={() => setAsking('cancel')}>주문 취소</IonButton>
+        )}
+        {next && (
+          <IonButton size="small" disabled={busy} onClick={() => setAsking('next')}>'{next.label}'(으)로 바꾸기</IonButton>
+        )}
+      </div>
+
+      {/* 창이 완전히 닫힌 뒤에 요청을 보냄. 닫히는 중에 주문이 바뀌면 창이 다시 뜰 수 있음 */}
+      <IonAlert
+        isOpen={asking === 'cancel'}
+        header="주문 취소"
+        message={`${title} 주문을 취소할까요? 되돌릴 수 없습니다.`}
+        buttons={[{ text: '아니요', role: 'cancel' }, { text: '주문 취소', role: 'destructive' }]}
+        onDidDismiss={({ detail }) => {
+          setAsking(null)
+          if (detail.role === 'destructive') run(() => ordersApi.cancel(order.id))
+        }}
+      />
+      {/* IonAlert는 한 번 띄운 뒤에는 바뀐 문구를 반영하지 않으므로, 단계마다 새로 만듦 */}
+      {next && (
+        <IonAlert
+          key={next.value}
+          isOpen={asking === 'next'}
+          header="주문 상태 바꾸기"
+          message={`${title} 주문을 '${next.label}'(으)로 바꿀까요? 이전 단계로 되돌릴 수 없습니다.`}
+          buttons={[{ text: '아니요', role: 'cancel' }, { text: '바꾸기', role: 'confirm' }]}
+          onDidDismiss={({ detail }) => {
+            setAsking(null)
+            if (detail.role === 'confirm') run(() => ordersApi.setStatus(order.id, next.value))
+          }}
+        />
+      )}
+    </article>
+  )
+}
+
+export default OrderCard

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { IonButton, IonContent, IonPage, IonSpinner } from '@ionic/react'
 import { productsApi, type Product } from '@/api/products'
+import AddToCart from '@/components/AddToCart'
 import DeleteProductButton from '@/components/DeleteProductButton'
 import ProductImage from '@/components/ProductImage'
 import WebNavigation from '@/components/WebNavigation'
@@ -49,7 +50,7 @@ const ProductDetail: React.FC<{ product: Product }> = ({ product }) => {
           <h1>{product.name}</h1>
           <p className="product-detail__price">{formatPrice(product.price)}</p>
           <p>{product.stock > 0 ? `재고 ${product.stock}개 남음` : '품절'}</p>
-          <IonButton expand="block" disabled>장바구니 (준비 중)</IonButton>
+          <AddToCart product={product} />
 
           <h2>상품 설명</h2>
           <p className="product-detail__description">{product.description || '등록된 설명이 없습니다.'}</p>

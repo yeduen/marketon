@@ -16,7 +16,7 @@ import {
   IonIcon,
   IonNote,
 } from '@ionic/react'
-import { cube, cart, receipt, storefront, settings } from 'ionicons/icons'
+import { cube, storefront, settings } from 'ionicons/icons'
 import { useNavigate } from 'react-router-dom'
 
 const TestApiPage: React.FC = () => {
@@ -33,30 +33,6 @@ const TestApiPage: React.FC = () => {
         '상품 상세 조회',
         '상품 생성/수정/삭제',
         '상품 검색 및 필터링'
-      ]
-    },
-    {
-      title: 'Carts API',
-      description: '장바구니 관리 API 테스트',
-      icon: cart,
-      path: '/test/carts',
-      features: [
-        '장바구니 조회',
-        '상품 추가/삭제',
-        '수량 변경',
-        '일괄 작업'
-      ]
-    },
-    {
-      title: 'Orders API',
-      description: '주문 관리 API 테스트',
-      icon: receipt,
-      path: '/test/orders',
-      features: [
-        '주문 생성',
-        '주문 내역 조회',
-        '주문 상태 변경',
-        '주문 취소'
       ]
     }
   ]

@@ -10,7 +10,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenViewBase
 
 from .serializers import (
-    LoginSerializer, MemberSerializer, RefreshSerializer, RegisterSerializer, UserSerializer
+    LoginSerializer, MemberSerializer, ProfileSerializer, RefreshSerializer, RegisterSerializer, UserSerializer
 )
 
 
@@ -55,7 +55,7 @@ class ProfileView(APIView):
     permission_classes = [IsAuthenticated]
     
     def get(self, request):
-        return Response(UserSerializer(request.user, context={'request': request}).data)
+        return Response(ProfileSerializer(request.user, context={'request': request}).data)
 
 
 class MemberPagination(PageNumberPagination):

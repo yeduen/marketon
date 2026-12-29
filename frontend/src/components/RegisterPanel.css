@@ -38,12 +38,6 @@
   color: #666;
 }
 
-.register-postcode {
-  height: 420px;
-  margin-top: var(--spacing-sm);
-  border: 1px solid #ccc;
-}
-
 .register-notice {
   margin: 0 0 var(--spacing-sm);
   font-size: var(--font-size-sm);

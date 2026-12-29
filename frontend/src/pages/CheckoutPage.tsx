@@ -1,0 +1,187 @@
+import React, { useEffect, useState } from 'react'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { IonButton, IonContent, IonInput, IonItem, IonLabel, IonPage, IonSpinner } from '@ionic/react'
+import { authApi } from '@/api/auth'
+import { ordersApi, type OrderRequest } from '@/api/orders'
+import AddressFields from '@/components/AddressFields'
+import FieldError from '@/components/FieldError'
+import WebNavigation from '@/components/WebNavigation'
+import { useCart } from '@/contexts/CartContext'
+import { getErrorMessage } from '@/utils/errors'
+import { formatPrice } from '@/utils/format'
+import './shop.css'
+
+type Shipping = Omit<OrderRequest, 'expected_total'>
+type Errors = Partial<Record<keyof Shipping, string>>
+
+const emptyShipping: Shipping = { recipient: '', phone: '', postal_code: '', address: '', address_detail: '', memo: '' }
+
+const validate = (form: Shipping): Errors => {
+  const errors: Errors = {}
+  if (!form.recipient.trim()) errors.recipient = '받는 분 이름을 입력해주세요.'
+  if (!/^01[016789]\d{7,8}$/.test(form.phone.replace(/[\s-]/g, ''))) errors.phone = '휴대폰번호를 정확히 입력해주세요.'
+  if (!/^\d{5}$/.test(form.postal_code) || !form.address.trim()) errors.address = '주소 찾기로 주소를 입력해주세요.'
+  return errors
+}
+
+const CheckoutPage: React.FC = () => {
+  const navigate = useNavigate()
+  const { cart, failed, reload } = useCart()
+  const [form, setForm] = useState<Shipping | null>(null)
+  const [errors, setErrors] = useState<Errors>({})
+  const [formError, setFormError] = useState('')
+  const [busy, setBusy] = useState(false)
+  // 주문한 뒤 장바구니가 비어도 장바구니 화면으로 돌려보내지 않게 함
+  const [placed, setPlaced] = useState(false)
+
+  // 가입할 때 적은 주소로 미리 채움. 불러오지 못하면 직접 입력하면 됨
+  useEffect(() => {
+    let cancelled = false
+    authApi.getProfile()
+      .then((profile) => {
+        if (cancelled) return
+        setForm({
+          ...emptyShipping,
+          recipient: profile.first_name || '',
+          phone: profile.phone_number || '',
+          postal_code: profile.postal_code,
+          address: profile.address,
+          address_detail: profile.address_detail,
+        })
+      })
+      .catch(() => { if (!cancelled) setForm(emptyShipping) })
+    return () => { cancelled = true }
+  }, [])
+
+  const change = (values: Partial<Shipping>) => {
+    setForm(prev => ({ ...(prev || emptyShipping), ...values }))
+    setErrors(prev => {
+      const next = { ...prev }
+      Object.keys(values).forEach(name => delete next[name as keyof Shipping])
+      return next
+    })
+    setFormError('')
+  }
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (busy || !form || !cart) return
+
+    const problems = validate(form)
+    setErrors(problems)
+    setFormError('')
+    if (Object.keys(problems).length > 0) {
+      setFormError('입력하지 않았거나 잘못된 칸이 있습니다.')
+      return
+    }
+
+    setBusy(true)
+    try {
+      const orders = await ordersApi.create({ ...form, expected_total: cart.total_price })
+      setPlaced(true)
+      reload()
+      navigate('/orders', { replace: true, state: { placed: orders.length } })
+    } catch (error: any) {
+      const data = error.response?.status === 400 ? error.response.data : {}
+      const fromServer: Errors = {}
+      ;(Object.keys(emptyShipping) as (keyof Shipping)[]).forEach((name) => {
+        if (Array.isArray(data[name])) fromServer[name] = data[name].join(' ')
+      })
+      setErrors(fromServer)
+      setFormError(Object.keys(fromServer).length > 0 ? '입력한 내용을 다시 확인해주세요.' : getErrorMessage(error))
+      // 바뀐 가격이나 재고를 다시 보여줌
+      await reload()
+      setBusy(false)
+    }
+  }
+
+  if (cart?.items.length === 0 && !placed && !busy) return <Navigate to="/cart" replace />
+
+  return (
+    <IonPage>
+      <WebNavigation />
+      <IonContent>
+        <div className="shop">
+          <div className="shop__title">
+            <h1>주문하기</h1>
+            <Link to="/cart">장바구니로</Link>
+          </div>
+
+          {failed && !cart ? (
+            <div className="shop__empty">
+              <p>장바구니를 불러오지 못했습니다.</p>
+              <IonButton onClick={reload}>다시 시도</IonButton>
+            </div>
+          ) : !cart || !form ? (
+            <div className="shop__empty"><IonSpinner name="crescent" /></div>
+          ) : (
+            <form onSubmit={handleSubmit} noValidate>
+              <h2>주문할 상품</h2>
+              {cart.items.map(({ id, product, quantity, total_price, problem }) => (
+                <div key={id}>
+                  <div className="shop__line">
+                    <span>{product.name} {quantity}개</span>
+                    <span>{formatPrice(total_price)}</span>
+                  </div>
+                  {problem && <strong className="shop__problem">{problem}</strong>}
+                </div>
+              ))}
+
+              <h2>받는 곳</h2>
+              <IonItem>
+                <IonLabel position="stacked">받는 분</IonLabel>
+                <IonInput
+                  type="text"
+                  aria-label="받는 분"
+                  autocomplete="name"
+                  maxlength={50}
+                  value={form.recipient}
+                  onIonInput={e => change({ recipient: e.detail.value || '' })}
+                  disabled={busy}
+                />
+              </IonItem>
+              <FieldError message={errors.recipient} />
+              <IonItem>
+                <IonLabel position="stacked">휴대폰번호</IonLabel>
+                <IonInput
+                  type="tel"
+                  aria-label="휴대폰번호"
+                  autocomplete="tel-national"
+                  maxlength={20}
+                  value={form.phone}
+                  onIonInput={e => change({ phone: e.detail.value || '' })}
+                  placeholder="예: 010-1234-5678"
+                  disabled={busy}
+                />
+              </IonItem>
+              <FieldError message={errors.phone} />
+              <AddressFields value={form} onChange={change} errors={errors} disabled={busy} />
+              <IonItem>
+                <IonLabel position="stacked">배송 메모</IonLabel>
+                <IonInput
+                  type="text"
+                  aria-label="배송 메모"
+                  maxlength={100}
+                  value={form.memo}
+                  onIonInput={e => change({ memo: e.detail.value || '' })}
+                  placeholder="예: 문 앞에 놓아주세요 (없으면 비워두세요)"
+                  disabled={busy}
+                />
+              </IonItem>
+              <FieldError message={errors.memo} />
+
+              <p className="shop__total"><span>합계</span><span>{formatPrice(cart.total_price)}</span></p>
+              <p className="shop__notice">아직 결제 기능이 없어 주문만 접수되고, 돈은 나가지 않습니다. 배송비는 포함되지 않은 금액입니다.</p>
+              {formError && <p className="shop__problem" role="alert">{formError}</p>}
+              <IonButton expand="block" type="submit" disabled={busy || cart.items.some(item => item.problem)}>
+                {busy ? '주문하는 중...' : `${formatPrice(cart.total_price)} 주문하기`}
+              </IonButton>
+            </form>
+          )}
+        </div>
+      </IonContent>
+    </IonPage>
+  )
+}
+
+export default CheckoutPage

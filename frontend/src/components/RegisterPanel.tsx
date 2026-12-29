@@ -1,10 +1,11 @@
-import React, { useRef, useState } from 'react'
+import React, { useState } from 'react'
 import { IonButton, IonInput, IonItem, IonLabel, IonText } from '@ionic/react'
 import { authApi, type RegisterRequest, type SocialProvider, type SocialSignup } from '@/api/auth'
+import AddressFields from '@/components/AddressFields'
+import FieldError from '@/components/FieldError'
 import PhoneVerifyField from '@/components/PhoneVerifyField'
 import { useAuth } from '@/contexts/AuthContext'
 import { getErrorMessage } from '@/utils/errors'
-import { showPostcodeSearch } from '@/utils/postcode'
 import './RegisterPanel.css'
 
 type FieldName = keyof RegisterRequest
@@ -51,12 +52,6 @@ const validateMember = (form: RegisterRequest): Errors => {
   return errors
 }
 
-const FieldError: React.FC<{ message?: string }> = ({ message }) => (message ? (
-  <IonText color="danger" className="ion-padding-start">
-    <small role="alert">{message}</small>
-  </IonText>
-) : null)
-
 interface RegisterPanelProps {
   memberType?: 'buyer' | 'seller'
   /** 구글·카카오로 처음 로그인한 사람. 아이디와 비밀번호는 묻지 않고, 이메일은 모를 때만 물음 */
@@ -67,13 +62,9 @@ interface RegisterPanelProps {
 /** 회원가입 입력란. 가입하면 바로 로그인됨 */
 const RegisterPanel: React.FC<RegisterPanelProps> = ({ memberType = 'buyer', social, onDone }) => {
   const { state, register, signIn } = useAuth()
-  const postcodeRef = useRef<HTMLDivElement>(null)
   const [form, setForm] = useState<RegisterRequest>({ ...emptyForm, member_type: memberType })
   const [errors, setErrors] = useState<Errors>({})
   const [formError, setFormError] = useState('')
-  const [searching, setSearching] = useState(false)
-  // 주소 검색을 불러오지 못하면 직접 입력할 수 있게 함
-  const [typeAddress, setTypeAddress] = useState(false)
 
   const visibleFields = accountFields.filter(({ name }) => !social || (name === 'email' && !social.email))
 
@@ -85,25 +76,6 @@ const RegisterPanel: React.FC<RegisterPanelProps> = ({ memberType = 'buyer', soc
       return next
     })
     setFormError('')
-  }
-
-  const findAddress = async () => {
-    if (searching) {
-      setSearching(false)
-      return
-    }
-    setSearching(true)
-    try {
-      await showPostcodeSearch(postcodeRef.current!, ({ postalCode, address }) => {
-        change({ postal_code: postalCode, address })
-        setSearching(false)
-      })
-      postcodeRef.current?.scrollIntoView({ block: 'nearest' })
-    } catch {
-      setSearching(false)
-      setTypeAddress(true)
-      setErrors(prev => ({ ...prev, address: '주소 검색을 불러오지 못했습니다. 직접 입력해주세요.' }))
-    }
   }
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -192,54 +164,7 @@ const RegisterPanel: React.FC<RegisterPanelProps> = ({ memberType = 'buyer', soc
         disabled={state.isLoading}
       />
 
-      <IonItem>
-        <IonLabel position="stacked">우편번호</IonLabel>
-        <IonInput
-          type="text"
-          inputmode="numeric"
-          aria-label="우편번호"
-          autocomplete="postal-code"
-          maxlength={5}
-          readonly={!typeAddress}
-          value={form.postal_code}
-          onIonInput={e => change({ postal_code: e.detail.value || '' })}
-          placeholder={typeAddress ? '숫자 5자리' : '주소 찾기를 눌러주세요'}
-          disabled={state.isLoading}
-        />
-        <IonButton slot="end" fill="outline" disabled={state.isLoading} onClick={findAddress}>
-          {searching ? '검색 닫기' : '주소 찾기'}
-        </IonButton>
-      </IonItem>
-      <FieldError message={errors.postal_code} />
-      <div ref={postcodeRef} className="register-postcode" hidden={!searching} />
-      <IonItem>
-        <IonLabel position="stacked">주소</IonLabel>
-        <IonInput
-          type="text"
-          aria-label="주소"
-          autocomplete="address-line1"
-          maxlength={200}
-          readonly={!typeAddress}
-          value={form.address}
-          onIonInput={e => change({ address: e.detail.value || '' })}
-          disabled={state.isLoading}
-        />
-      </IonItem>
-      <FieldError message={errors.address} />
-      <IonItem>
-        <IonLabel position="stacked">상세주소</IonLabel>
-        <IonInput
-          type="text"
-          aria-label="상세주소"
-          autocomplete="address-line2"
-          maxlength={100}
-          value={form.address_detail}
-          onIonInput={e => change({ address_detail: e.detail.value || '' })}
-          placeholder="동, 호수 등 (없으면 비워두세요)"
-          disabled={state.isLoading}
-        />
-      </IonItem>
-      <FieldError message={errors.address_detail} />
+      <AddressFields value={form} onChange={change} errors={errors} disabled={state.isLoading} />
 
       {formError && (
         <IonText color="danger">

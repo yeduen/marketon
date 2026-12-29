@@ -4,6 +4,7 @@ import { Route, Routes, Navigate } from 'react-router-dom'
 
 // Context
 import { AuthProvider } from '@/contexts/AuthContext'
+import { CartProvider } from '@/contexts/CartContext'
 import { CategoriesProvider } from '@/contexts/CategoriesContext'
 import { LoginModalProvider } from '@/contexts/LoginModalContext'
 
@@ -19,13 +20,14 @@ import ProductListPage from '@/pages/ProductListPage'
 import ProductDetailPage from '@/pages/ProductDetailPage'
 import ProductFormPage from '@/pages/ProductFormPage'
 import ProductManagePage from '@/pages/ProductManagePage'
+import CartPage from '@/pages/CartPage'
+import CheckoutPage from '@/pages/CheckoutPage'
+import OrdersPage from '@/pages/OrdersPage'
 import ComingSoonPage from '@/pages/ComingSoonPage'
 import AdminPage from '@/pages/AdminPage'
 import DashboardPage from '@/pages/DashboardPage'
 import TestApiPage from '@/pages/TestApiPage'
 import TestProductsPage from '@/pages/TestProductsPage'
-import TestCartsPage from '@/pages/TestCartsPage'
-import TestOrdersPage from '@/pages/TestOrdersPage'
 
 import { canSell, isAdmin } from '@/utils/roles'
 
@@ -33,11 +35,14 @@ import { canSell, isAdmin } from '@/utils/roles'
 
 setupIonicReact()
 
+const ReceivedOrdersPage: React.FC = () => <OrdersPage received />
+
 const App: React.FC = () => {
   return (
     <IonApp>
       <AuthProvider>
         <CategoriesProvider>
+        <CartProvider>
         <LoginModalProvider>
         <Routes>
           {/* Public Routes */}
@@ -53,13 +58,16 @@ const App: React.FC = () => {
           
           {/* Protected Routes */}
           <Route path="/dashboard" element={<ProtectedRoute component={DashboardPage} />} />
+          <Route path="/cart" element={<ProtectedRoute component={CartPage} />} />
+          <Route path="/checkout" element={<ProtectedRoute component={CheckoutPage} />} />
+          <Route path="/orders" element={<ProtectedRoute key="mine" component={OrdersPage} />} />
+          <Route path="/orders/received" element={<ProtectedRoute key="received" component={ReceivedOrdersPage} allow={canSell} />} />
           <Route path="/admin" element={<ProtectedRoute component={AdminPage} allow={isAdmin} />} />
           <Route path="/products/manage" element={<ProtectedRoute component={ProductManagePage} allow={canSell} />} />
           <Route path="/products/new" element={<ProtectedRoute component={ProductFormPage} allow={canSell} />} />
           <Route path="/products/:id/edit" element={<ProtectedRoute component={ProductFormPage} />} />
 
           {/* 아직 옮기지 않은 화면 */}
-          <Route path="/cart" element={<ComingSoonPage title="장바구니" />} />
           <Route path="/wishlist" element={<ComingSoonPage title="찜한 상품" />} />
           <Route path="/profile" element={<ComingSoonPage title="내 정보" />} />
           <Route path="/farmers" element={<ComingSoonPage title="농부스토리" />} />
@@ -69,13 +77,12 @@ const App: React.FC = () => {
           {/* API Test Routes */}
           <Route path="/test" element={<TestApiPage />} />
           <Route path="/test/products" element={<TestProductsPage />} />
-          <Route path="/test/carts" element={<TestCartsPage />} />
-          <Route path="/test/orders" element={<TestOrdersPage />} />
           
           {/* Catch all - redirect to home */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </LoginModalProvider>
+        </CartProvider>
         </CategoriesProvider>
       </AuthProvider>
     </IonApp>

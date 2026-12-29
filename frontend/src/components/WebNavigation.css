@@ -59,6 +59,20 @@
   font-size: 1.1rem;
 }
 
+.web-nav__badge {
+  position: absolute;
+  top: 0;
+  right: -0.35rem;
+  min-width: 1.2rem;
+  padding: 0 0.3rem;
+  border-radius: 1rem;
+  background: #c62828;
+  color: white;
+  font-size: 0.75rem;
+  line-height: 1.2rem;
+  letter-spacing: 0;
+}
+
 .web-nav__actions {
   font-size: 1.05rem;
 }

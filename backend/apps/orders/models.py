@@ -1,3 +1,74 @@
+import secrets
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from django.conf import settings
 from django.db import models
 
-# Create your models here.
+
+def make_order_number():
+    """날짜와 임의 문자. 헷갈리는 글자(0/O, 1/I)는 뺌"""
+    today = datetime.now(ZoneInfo('Asia/Seoul'))
+    return f'{today:%Y%m%d}-' + ''.join(secrets.choice('23456789ABCDEFGHJKLMNPQRSTUVWXYZ') for _ in range(6))
+
+
+class Order(models.Model):
+    """
+    주문. 보내는 사람이 다르면 따로 배송되므로 판매자마다 하나씩 만듦.
+    회원이나 상품이 없어져도 기록은 남도록, 받는 사람과 상품 이름·가격을 주문할 때 그대로 적어 둠
+    """
+    class Status(models.TextChoices):
+        RECEIVED = 'received', '주문 접수'
+        PREPARING = 'preparing', '상품 준비 중'
+        SHIPPED = 'shipped', '배송 중'
+        DELIVERED = 'delivered', '배송 완료'
+        CANCELLED = 'cancelled', '취소됨'
+
+    # 판매자가 누를 때마다 다음 단계로 넘어감
+    NEXT_STATUS = {
+        Status.RECEIVED: Status.PREPARING,
+        Status.PREPARING: Status.SHIPPED,
+        Status.SHIPPED: Status.DELIVERED,
+    }
+
+    order_number = models.CharField(max_length=20, unique=True, default=make_order_number, editable=False)
+    buyer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='orders')
+    seller = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='received_orders')
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.RECEIVED)
+    total_price = models.DecimalField(max_digits=14, decimal_places=2)
+    recipient = models.CharField(max_length=50)
+    phone = models.CharField(max_length=15)
+    postal_code = models.CharField(max_length=5)
+    address = models.CharField(max_length=200)
+    address_detail = models.CharField(max_length=100, blank=True)
+    memo = models.CharField(max_length=100, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-id']
+
+    def __str__(self):
+        return self.order_number
+
+    def is_handled_by(self, user):
+        return user.is_staff or self.seller_id == user.id
+
+    def can_be_cancelled_by(self, user):
+        """구매자는 판매자가 준비를 시작하기 전까지, 판매자와 관리자는 보내기 전까지"""
+        if self.status == self.Status.RECEIVED:
+            return self.buyer_id == user.id or self.is_handled_by(user)
+        return self.status == self.Status.PREPARING and self.is_handled_by(user)
+
+
+class OrderItem(models.Model):
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items')
+    product = models.ForeignKey('products.Product', on_delete=models.SET_NULL, null=True, related_name='+')
+    name = models.CharField(max_length=200)
+    price = models.DecimalField(max_digits=10, decimal_places=2)
+    quantity = models.PositiveIntegerField()
+
+    class Meta:
+        ordering = ['id']
