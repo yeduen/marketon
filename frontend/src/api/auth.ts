@@ -180,8 +180,21 @@ export const authApi = {
     return (await httpClient.patch('/auth/profile/', data)).data
   },
 
+  /** 바꾸면 전에 받은 토큰을 모두 못 쓰게 되므로, 새로 받은 토큰으로 이 기기의 로그인을 이어감 */
   async changePassword(data: PasswordChange): Promise<void> {
-    await httpClient.post('/auth/password/', data)
+    const { token, refresh_token } = (await httpClient.post<AuthResponse>('/auth/password/', data)).data
+    localStorage.setItem('access_token', token)
+    if (refresh_token) localStorage.setItem('refresh_token', refresh_token)
+  },
+
+  /** 비밀번호를 새로 정하는 링크를 메일로 받음. test_mode는 메일을 보내지 않는 개발용 서버만 알려줌 */
+  async requestPasswordReset(email: string): Promise<{ detail: string; test_mode?: boolean }> {
+    // 메일 서버의 답을 기다리느라 다른 요청보다 오래 걸릴 수 있음
+    return (await httpClient.post('/auth/password/reset/', { email }, { skipLoginRedirect: true, timeout: 30000 })).data
+  },
+
+  async resetPassword(data: { uid: string; token: string; password: string; password_confirm: string }): Promise<void> {
+    await httpClient.post('/auth/password/reset/confirm/', data, { skipLoginRedirect: true })
   },
 
   /**

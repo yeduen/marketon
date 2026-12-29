@@ -15,6 +15,8 @@ import { ProtectedRoute } from '@/components/ProtectedRoute'
 import HomePage from '@/pages/HomePage'
 import LoginPage from '@/pages/LoginPage'
 import SocialCallbackPage from '@/pages/SocialCallbackPage'
+import ForgotPasswordPage from '@/pages/ForgotPasswordPage'
+import ResetPasswordPage from '@/pages/ResetPasswordPage'
 import AboutPage from '@/pages/AboutPage'
 import ProductListPage from '@/pages/ProductListPage'
 import ProductDetailPage from '@/pages/ProductDetailPage'
@@ -57,6 +59,8 @@ const App: React.FC = () => {
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage key="login" mode="login" />} />
           <Route path="/register" element={<LoginPage key="register" mode="register" />} />
+          <Route path="/password/forgot" element={<ForgotPasswordPage />} />
+          <Route path="/password/reset" element={<ResetPasswordPage />} />
           <Route path="/auth/google/callback" element={<SocialCallbackPage key="google" provider="google" />} />
           <Route path="/auth/kakao/callback" element={<SocialCallbackPage key="kakao" provider="kakao" />} />
           <Route path="/products" element={<ProductListPage />} />

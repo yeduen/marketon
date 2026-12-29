@@ -68,7 +68,7 @@ class ProfileView(APIView):
 
 
 class PasswordView(APIView):
-    """비밀번호 바꾸기"""
+    """비밀번호 바꾸기. 다른 기기의 로그인은 끊기고, 이 기기는 새로 받은 토큰으로 이어짐"""
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
@@ -77,7 +77,7 @@ class PasswordView(APIView):
             serializer.is_valid(raise_exception=True)
         request.user.set_password(serializer.validated_data['password'])
         request.user.save(update_fields=['password'])
-        return Response({'detail': '비밀번호를 바꿨습니다.'})
+        return login_response(request, request.user, status.HTTP_200_OK)
 
 
 class IsSellerOrAdmin(BasePermission):

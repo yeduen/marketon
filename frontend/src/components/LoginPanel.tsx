@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { IonButton, IonIcon, IonInput, IonItem, IonLabel, IonText } from '@ionic/react'
 import { eye, eyeOff, lockClosed, person } from 'ionicons/icons'
 import SocialLoginButtons from '@/components/SocialLoginButtons'
@@ -102,6 +103,8 @@ const LoginPanel: React.FC<{ returnTo?: string }> = ({ returnTo }) => {
       >
         {state.isLoading ? '로그인 중...' : '로그인'}
       </IonButton>
+
+      <p className="social-login__forgot"><Link to="/password/forgot">비밀번호를 잊으셨나요?</Link></p>
 
       <div className="social-login__or">또는</div>
       <SocialLoginButtons returnTo={returnTo} />

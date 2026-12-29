@@ -2,6 +2,7 @@ from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
+from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from .phone import read_phone_token
@@ -88,18 +89,25 @@ def check_new_password(password, user):
             PASSWORD_MESSAGES.get(item.code, item.messages[0]) for item in error.error_list]})
 
 
-class PasswordChangeSerializer(serializers.Serializer):
-    current_password = serializers.CharField(trim_whitespace=False)
+class NewPasswordSerializer(serializers.Serializer):
     password = serializers.CharField(trim_whitespace=False, max_length=128)
     password_confirm = serializers.CharField(trim_whitespace=False)
+
+    def validate(self, attrs):
+        if attrs['password'] != attrs['password_confirm']:
+            raise serializers.ValidationError({'password_confirm': '비밀번호가 서로 다릅니다.'})
+        return attrs
+
+
+class PasswordChangeSerializer(NewPasswordSerializer):
+    current_password = serializers.CharField(trim_whitespace=False)
 
     def validate(self, attrs):
         user = self.context['request'].user
         # 비밀번호가 없는 구글·카카오 회원도 여기서 걸러짐
         if not user.check_password(attrs['current_password']):
             raise serializers.ValidationError({'current_password': '지금 비밀번호가 맞지 않습니다.'})
-        if attrs['password'] != attrs['password_confirm']:
-            raise serializers.ValidationError({'password_confirm': '비밀번호가 서로 다릅니다.'})
+        attrs = super().validate(attrs)
         check_new_password(attrs['password'], user)
         return attrs
 
@@ -167,4 +175,6 @@ class RefreshSerializer(serializers.Serializer):
     def validate(self, attrs):
         # An invalid or expired token raises TokenError, which the view turns into a 401
         refresh = RefreshToken(attrs['refresh_token'])
+        # 이용이 막혔거나 비밀번호가 바뀐 뒤의 옛 로그인이면 401
+        JWTAuthentication().get_user(refresh)
         return {'token': str(refresh.access_token)}
