@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { ordersApi, type OrderSummary } from '@/api/orders'
+import OneOrderNotice, { useOrderNumber } from '@/components/OneOrderNotice'
 import OrderFilters, { useOrderFilter } from '@/components/OrderFilters'
 import OrderList from '@/components/OrderList'
 import SellerLayout from '@/components/SellerLayout'
@@ -12,7 +13,8 @@ import './shop.css'
 const SellerOrdersPage: React.FC = () => {
   const { state } = useAuth()
   const filter = useOrderFilter()
-  const list = useOrders(true, filter?.value)
+  const number = useOrderNumber()
+  const list = useOrders(true, filter?.value, number)
   const [summary, setSummary] = useState<OrderSummary | null>(null)
 
   const loadSummary = useCallback(() => {
@@ -24,11 +26,11 @@ const SellerOrdersPage: React.FC = () => {
     <SellerLayout>
       <div className="shop">
         <h1>{isAdmin(state.user) ? '전체 주문·배송' : '주문·배송'}</h1>
-        <OrderFilters counts={summary} />
+        {number ? <OneOrderNotice number={number} /> : <OrderFilters counts={summary} />}
         <OrderList
           list={list}
           received
-          emptyText={filter?.value === 'refund' ? '확인할 환불 신청이 없습니다.' : filter ? `'${filter.label}' 단계의 주문이 없습니다.` : '아직 들어온 주문이 없습니다.'}
+          emptyText={number ? '주문을 찾을 수 없습니다.' : filter?.value === 'refund' ? '확인할 환불 신청이 없습니다.' : filter ? `'${filter.label}' 단계의 주문이 없습니다.` : '아직 들어온 주문이 없습니다.'}
           onChange={loadSummary}
         />
       </div>

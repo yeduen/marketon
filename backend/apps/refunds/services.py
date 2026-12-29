@@ -3,6 +3,7 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from apps.notifications import events
 from apps.orders.models import Order
 from apps.payments.services import refund
 
@@ -21,6 +22,7 @@ def request_refund(order, reason, detail, photos):
     created = RefundRequest.objects.create(order=order, reason=reason, detail=detail)
     for image in photos:
         RefundPhoto.objects.create(request=created, image=image)
+    events.refund_requested(created.order, order.buyer)
 
 
 def decide(order, user, status, **fields):
@@ -42,15 +44,18 @@ def approve(order, user, amount):
         Order.objects.filter(pk=order.pk).update(**fields, updated_at=timezone.now())
     order.refresh_from_db()
     refund(order)
+    events.refund_approved(order, user)
 
 
 @transaction.atomic
 def reject(order, user, reason):
     decide(order, user, RefundRequest.Status.REJECTED, decision_reason=reason)
     Order.objects.filter(pk=order.pk).update(refund_open=False, updated_at=timezone.now())
+    events.refund_rejected(order, user, reason)
 
 
-def object_to(order, opinion):
+def object_to(order, user, opinion):
     if not RefundRequest.objects.filter(
             order=order, status=RefundRequest.Status.REQUESTED).update(opinion=opinion):
         raise ValidationError({'detail': ALREADY_DECIDED})
+    events.refund_opposed(order, user)

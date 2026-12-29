@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useCart } from '@/contexts/CartContext'
 import { useCategories } from '@/contexts/CategoriesContext'
 import { useLoginModal } from '@/contexts/LoginModalContext'
+import { useNotifications } from '@/contexts/NotificationsContext'
 import { categoryStyle } from '@/utils/color'
 import { canSell, isAdmin } from '@/utils/roles'
 import './WebNavigation.css'
@@ -25,6 +26,7 @@ const WebNavigation: React.FC = () => {
   const { state, logout } = useAuth()
   const { openLogin, openRegister } = useLoginModal()
   const { categories } = useCategories()
+  const { unread } = useNotifications()
   const cartCount = useCart().cart?.items.length ?? 0
   const [searchQuery, setSearchQuery] = useState('')
   const [showCategories, setShowCategories] = useState(false)
@@ -72,8 +74,14 @@ const WebNavigation: React.FC = () => {
             <IonIcon icon={cart} slot="icon-only" />
             {cartCount > 0 && <span className="web-nav__badge">{cartCount}</span>}
           </IonButton>
-          <IonButton fill="clear" aria-label="알림">
+          <IonButton
+            fill="clear"
+            aria-label={unread ? `알림, 새 알림 ${unread}개` : '알림'}
+            disabled={state.isLoading}
+            onClick={() => state.isAuthenticated ? navigate('/my/notifications') : openLogin('/my/notifications')}
+          >
             <IonIcon icon={notifications} slot="icon-only" />
+            {unread > 0 && <span className="web-nav__badge">{unread > 99 ? '99+' : unread}</span>}
           </IonButton>
           <IonButton
             fill="clear"

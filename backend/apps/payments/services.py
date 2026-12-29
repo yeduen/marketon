@@ -7,6 +7,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.exceptions import APIException, ValidationError
 
+from apps.notifications import events
 from apps.orders.models import Order
 from apps.orders.services import place_orders, undo_orders
 
@@ -55,9 +56,11 @@ def settle(payment, first_try=False):
         reason = refused.message if refused.code.startswith('REJECT') else ''
         raise ValidationError({'detail': reason or '결제가 승인되지 않았습니다. 다시 결제해주세요.'})
     receipt_url = (data.get('receipt') or {}).get('url') or ''
-    confirming.update(
+    # 동시에 두 번 확인해도 한 번만 알림
+    if confirming.update(
         status=Payment.Status.DONE, shipping={}, updated_at=timezone.now(), method=(data.get('method') or '')[:20],
-        receipt_url=receipt_url if receipt_url.startswith('https://') and len(receipt_url) <= 500 else '')
+        receipt_url=receipt_url if receipt_url.startswith('https://') and len(receipt_url) <= 500 else ''):
+        events.orders_placed(payment)
 
 
 def refund(order):
