@@ -1,5 +1,5 @@
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count
 from django.utils import timezone, translation
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
@@ -31,17 +31,18 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
 
     def get_queryset(self):
         user = self.request.user
-        orders = Order.objects.placed().select_related('seller', 'payment').prefetch_related('items')
+        orders = (Order.objects.visible_to(user).select_related('seller', 'payment', 'refund_request')
+                  .prefetch_related('items', 'refund_request__photos'))
         if self.action == 'list':
             return orders.filter(buyer=user)
         if self.action in ('received', 'summary'):
             wanted = self.request.query_params.get('status')
             if wanted in Order.Status.values:
                 orders = orders.filter(status=wanted)
+            elif wanted == 'refund':
+                orders = orders.filter(refund_open=True)
             return orders if user.is_staff else orders.filter(seller=user)
-        if user.is_staff:
-            return orders
-        return orders.filter(Q(buyer=user) | Q(seller=user))
+        return orders
 
     def list(self, request, *args, **kwargs):
         settle_pending(request.user)
@@ -57,6 +58,7 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
         settle_pending(request.user)
         counts = dict.fromkeys(Order.Status.values, 0)
         counts.update(self.get_queryset().order_by().values_list('status').annotate(Count('id')))
+        counts['refund'] = self.get_queryset().filter(refund_open=True).count()
         products = Product.objects.filter(is_active=True, stock=0)
         if not request.user.is_staff:
             products = products.filter(created_by=request.user)
@@ -82,7 +84,8 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
         if not order.can_be_cancelled_by(request.user):
             raise ValidationError({'detail': f'지금은 취소할 수 없습니다. ({order.get_status_display()})'})
         with transaction.atomic():
-            self.change_status(order, Order.Status.CANCELLED)
+            self.change_status(
+                order, Order.Status.CANCELLED, refund_amount=int(order.total_price) if order.payment else 0)
             restore_stock(order)
         if order.payment:
             refund(order)

@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     'apps.orders',
     'apps.payments',
     'apps.settlements',
+    'apps.refunds',
     'apps.carts',
     'apps.addresses',
     'apps.upload',
@@ -181,6 +182,8 @@ STATICFILES_DIRS = [
 # Media files (User uploads)
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+# 주소로 바로 열 수 없고, 볼 수 있는 사람인지 확인한 뒤에만 보여주는 파일 (환불 신청 사진)
+PRIVATE_MEDIA_ROOT = BASE_DIR / 'private_media'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

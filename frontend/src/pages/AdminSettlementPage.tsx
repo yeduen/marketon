@@ -10,6 +10,7 @@ import { formatPrice } from '@/utils/format'
 import './settlement.css'
 
 const describeState = (order: DueSeller['orders'][number]): string => {
+  if (order.refund_open) return '환불 신청 확인 중'
   if (order.state === 'held') return '보류 중'
   if (order.state === 'ready') return '정산할 수 있음'
   return `${Number(order.payable_on.slice(5, 7))}월 ${Number(order.payable_on.slice(8))}일부터 정산`
@@ -85,9 +86,9 @@ const AdminSettlementPage: React.FC = () => {
                   <ul>
                     {seller.orders.map((order) => (
                       <li key={order.id}>
-                        <span>{order.order_number}<small>{describeState(order)}</small></span>
+                        <span>{order.order_number}<small>{describeState(order)}{order.refund_amount > 0 && `, ${formatPrice(order.refund_amount)} 환불함`}</small></span>
                         <span>{formatPrice(order.amount)}</span>
-                        <IonButton
+                        {order.refund_open ? <Link to="/seller/orders?status=refund">신청 보기</Link> : <IonButton
                           size="small"
                           fill="clear"
                           color={order.state === 'held' ? 'primary' : 'danger'}
@@ -95,7 +96,7 @@ const AdminSettlementPage: React.FC = () => {
                           onClick={() => run(() => settlementsApi.hold(order.id, order.state !== 'held'))}
                         >
                           {order.state === 'held' ? '보류 풀기' : '보류'}
-                        </IonButton>
+                        </IonButton>}
                       </li>
                     ))}
                   </ul>

@@ -22,7 +22,7 @@ const SellerSettlementPage: React.FC = () => {
   const waiting: { stage: Stage; title: string; hint: string }[] = [
     { stage: 'progress', title: '배송이 끝나지 않은 주문', hint: '배송 완료로 바꾸면 다음으로 넘어갑니다.' },
     { stage: 'confirming', title: '구매 확정을 기다리는 주문', hint: `배송이 끝나고 ${data?.confirm_days}영업일이 지나면 정산할 수 있습니다.` },
-    { stage: 'held', title: '정산이 보류된 주문', hint: '구매자가 문제를 알려와 관리자가 확인하고 있습니다.' },
+    { stage: 'held', title: '정산이 보류된 주문', hint: '환불 신청이 들어왔거나 관리자가 확인하고 있는 주문입니다.' },
   ]
 
   return (
@@ -40,6 +40,7 @@ const SellerSettlementPage: React.FC = () => {
           <>
             <p className="settlement__hint">
               상품값의 {data.commission_percent}%만 수수료로 뺍니다. 배송비에는 수수료가 없고, 카드 결제 수수료도 마켓온이 냅니다.
+              환불한 금액은 빼고 계산합니다.
             </p>
 
             <section className="settlement__ready">

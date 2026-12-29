@@ -17,6 +17,11 @@ class OrderQuerySet(models.QuerySet):
         """결제가 끝난 주문. 결제 기능이 생기기 전의 주문도 들어감"""
         return self.filter(models.Q(payment=None) | models.Q(payment__status='done'))
 
+    def visible_to(self, user):
+        """산 사람, 판 사람, 관리자가 볼 수 있는 주문"""
+        orders = self.placed()
+        return orders if user.is_staff else orders.filter(models.Q(buyer=user) | models.Q(seller=user))
+
 
 class Order(models.Model):
     """
@@ -44,6 +49,8 @@ class Order(models.Model):
         Status.PREPARING: Status.SHIPPED,
         Status.SHIPPED: Status.DELIVERED,
     }
+    # 보내기 전에는 취소하면 되므로, 보낸 뒤에만 환불을 신청함
+    REFUNDABLE = (Status.SHIPPED, Status.DELIVERED)
 
     order_number = models.CharField(max_length=20, unique=True, default=make_order_number, editable=False)
     buyer = models.ForeignKey(
@@ -73,6 +80,11 @@ class Order(models.Model):
     # 판매자에게 정산금을 보냈으면 그 기록
     settlement = models.ForeignKey(
         'settlements.Settlement', on_delete=models.PROTECT, null=True, blank=True, related_name='orders')
+    # 환불 신청을 받아 확인하는 중. 결정될 때까지 정산하지 않음
+    refund_open = models.BooleanField(default=False)
+    # 돌려주기로 한 금액. 취소했으면 전액이고, 일부만 환불했으면 total_price보다 적음
+    refund_amount = models.PositiveIntegerField(default=0)
+    # 실제로 돌려준 때
     refunded_at = models.DateTimeField(null=True, blank=True)
     # 환불이 거절된 횟수. 다시 요청할 때 새 번호를 쓰기 위함
     refund_refusals = models.PositiveSmallIntegerField(default=0)
@@ -90,12 +102,22 @@ class Order(models.Model):
     @property
     def refund_status(self):
         """돌려줄 돈이 없으면 None"""
-        if self.payment_id is None or self.status != self.Status.CANCELLED:
+        if not self.refund_amount:
             return None
         return 'done' if self.refunded_at else 'pending'
 
     def is_handled_by(self, user):
         return user.is_staff or self.seller_id == user.id
+
+    def commission_after(self, refund_amount):
+        """환불하고 남은 상품값만큼의 수수료. 상품값부터 돌려준 것으로 보고, 팔 때의 수수료율을 그대로 씀"""
+        items = int(self.total_price) - self.shipping_fee
+        return self.commission * max(items - refund_amount, 0) // items if items else 0
+
+    def can_request_refund_by(self, user):
+        """산 사람이 물건을 보낸 뒤부터 판매자에게 정산하기 전까지, 한 번만"""
+        return (self.buyer_id == user.id and self.payment_id is not None and self.settlement_id is None
+                and self.status in self.REFUNDABLE and getattr(self, 'refund_request', None) is None)
 
     def can_be_cancelled_by(self, user):
         """구매자는 판매자가 준비를 시작하기 전까지, 판매자와 관리자는 보내기 전까지"""

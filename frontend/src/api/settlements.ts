@@ -43,7 +43,7 @@ export interface DueSeller {
   username: string
   account: PayoutAccount | null
   ready: Amounts
-  orders: { id: number; order_number: string; state: Exclude<Stage, 'progress'>; amount: number; payable_on: string }[]
+  orders: { id: number; order_number: string; state: Exclude<Stage, 'progress'>; amount: number; payable_on: string; refund_open: boolean; refund_amount: number }[]
 }
 
 export interface DueSettlements {

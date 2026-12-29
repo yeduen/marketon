@@ -62,11 +62,11 @@ def settle(payment, first_try=False):
 
 def refund(order):
     """
-    취소된 주문의 금액만 돌려줌. 실패해도 주문 취소는 그대로 두고 나중에 다시 시도함.
+    이 주문에서 돌려주기로 한 금액만 돌려줌. 실패해도 취소나 환불 결정은 그대로 두고 나중에 다시 시도함.
     답을 못 받았으면 같은 번호로 다시 요청해야 두 번 환불되지 않고, 거절됐으면 새 번호라야 다시 처리됨
     """
     try:
-        toss.cancel(order.payment, int(order.total_price), f'refund-{order.order_number}-{order.refund_refusals}')
+        toss.cancel(order.payment, order.refund_amount, f'refund-{order.order_number}-{order.refund_refusals}')
     except toss.NoAnswer:
         return False
     except toss.Refused as refused:
@@ -83,7 +83,7 @@ def settle_pending(user):
     """이 회원과 관련된, 결과를 받지 못했던 결제와 환불을 다시 확인함"""
     payments = Payment.objects.filter(status=Payment.Status.CONFIRMING)
     orders = Order.objects.select_related('payment').filter(
-        status=Order.Status.CANCELLED, payment__status=Payment.Status.DONE, refunded_at=None)
+        refund_amount__gt=0, payment__status=Payment.Status.DONE, refunded_at=None)
     if not user.is_staff:
         payments = payments.filter(Q(buyer=user) | Q(orders__seller=user)).distinct()
         orders = orders.filter(Q(buyer=user) | Q(seller=user))

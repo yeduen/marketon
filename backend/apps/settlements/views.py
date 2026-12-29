@@ -78,6 +78,7 @@ class DueView(APIView):
                 'ready': add_up(group_by_stage(orders)['ready']),
                 'orders': [{
                     'id': order.pk, 'order_number': order.order_number, 'state': stage_of(order),
+                    'refund_open': order.refund_open, 'refund_amount': order.refund_amount,
                     'amount': add_up([order])['amount'], 'payable_on': payable_date(order),
                 } for order in orders],
             })
