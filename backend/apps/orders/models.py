@@ -65,6 +65,14 @@ class Order(models.Model):
     courier = models.CharField(max_length=10, choices=Courier.choices, blank=True)
     # 직접 배송이면 비어 있음
     tracking_number = models.CharField(max_length=14, blank=True)
+    # 주문할 때의 중개 수수료. 나중에 수수료율이 바뀌어도 이미 판 것은 그대로임
+    commission = models.PositiveIntegerField(default=0)
+    delivered_at = models.DateTimeField(null=True, blank=True)
+    # 문제가 접수되어 관리자가 정산을 멈춘 주문
+    payout_held = models.BooleanField(default=False)
+    # 판매자에게 정산금을 보냈으면 그 기록
+    settlement = models.ForeignKey(
+        'settlements.Settlement', on_delete=models.PROTECT, null=True, blank=True, related_name='orders')
     refunded_at = models.DateTimeField(null=True, blank=True)
     # 환불이 거절된 횟수. 다시 요청할 때 새 번호를 쓰기 위함
     refund_refusals = models.PositiveSmallIntegerField(default=0)

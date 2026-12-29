@@ -1,6 +1,6 @@
 from django.db import transaction
 from django.db.models import Count, Q
-from django.utils import translation
+from django.utils import timezone, translation
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -99,8 +99,12 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
         if serializer.validated_data['status'] != Order.NEXT_STATUS.get(order.status):
             raise ValidationError({'detail': f'지금은 바꿀 수 없는 단계입니다. ({order.get_status_display()})'})
         new_status = Order.Status(serializer.validated_data['status'])
-        tracking = self.read_tracking() if new_status == Order.Status.SHIPPED else {}
-        self.change_status(order, new_status, **tracking)
+        fields = {}
+        if new_status == Order.Status.SHIPPED:
+            fields = self.read_tracking()
+        elif new_status == Order.Status.DELIVERED:
+            fields = {'delivered_at': timezone.now()}
+        self.change_status(order, new_status, **fields)
         return Response(self.get_serializer(order).data)
 
     @action(detail=True, methods=['post'])
