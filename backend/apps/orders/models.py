@@ -12,6 +12,12 @@ def make_order_number():
     return f'{today:%Y%m%d}-' + ''.join(secrets.choice('23456789ABCDEFGHJKLMNPQRSTUVWXYZ') for _ in range(6))
 
 
+class OrderQuerySet(models.QuerySet):
+    def placed(self):
+        """결제가 끝난 주문. 결제 기능이 생기기 전의 주문도 들어감"""
+        return self.filter(models.Q(payment=None) | models.Q(payment__status='done'))
+
+
 class Order(models.Model):
     """
     주문. 보내는 사람이 다르면 따로 배송되므로 판매자마다 하나씩 만듦.
@@ -44,6 +50,8 @@ class Order(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='orders')
     seller = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='received_orders')
+    # 결제 기능이 생기기 전의 주문에는 없음
+    payment = models.ForeignKey('payments.Payment', on_delete=models.PROTECT, null=True, related_name='orders')
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.RECEIVED)
     # 주문할 때의 배송비. total_price에 이미 들어 있음
     shipping_fee = models.PositiveIntegerField(default=0)
@@ -57,14 +65,26 @@ class Order(models.Model):
     courier = models.CharField(max_length=10, choices=Courier.choices, blank=True)
     # 직접 배송이면 비어 있음
     tracking_number = models.CharField(max_length=14, blank=True)
+    refunded_at = models.DateTimeField(null=True, blank=True)
+    # 환불이 거절된 횟수. 다시 요청할 때 새 번호를 쓰기 위함
+    refund_refusals = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = OrderQuerySet.as_manager()
 
     class Meta:
         ordering = ['-id']
 
     def __str__(self):
         return self.order_number
+
+    @property
+    def refund_status(self):
+        """돌려줄 돈이 없으면 None"""
+        if self.payment_id is None or self.status != self.Status.CANCELLED:
+            return None
+        return 'done' if self.refunded_at else 'pending'
 
     def is_handled_by(self, user):
         return user.is_staff or self.seller_id == user.id

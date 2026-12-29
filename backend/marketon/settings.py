@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     'apps.users',
     'apps.products',
     'apps.orders',
+    'apps.payments',
     'apps.carts',
     'apps.addresses',
     'apps.upload',
@@ -162,6 +163,10 @@ GOOGLE_REDIRECT_URI = config('GOOGLE_REDIRECT_URI', default='http://localhost:51
 KAKAO_REST_API_KEY = config('KAKAO_REST_API_KEY', default='')
 KAKAO_CLIENT_SECRET = config('KAKAO_CLIENT_SECRET', default='')
 KAKAO_REDIRECT_URI = config('KAKAO_REDIRECT_URI', default='http://localhost:5173/auth/kakao/callback')
+
+# 토스페이먼츠의 'API 개별 연동 키'. 키가 없으면 주문할 수 없음. test_로 시작하는 키로는 돈이 나가지 않음
+TOSS_CLIENT_KEY = config('TOSS_CLIENT_KEY', default='')
+TOSS_SECRET_KEY = config('TOSS_SECRET_KEY', default='')
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/

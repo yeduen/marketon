@@ -22,7 +22,7 @@ const OrdersPage: React.FC = () => {
           </div>
           {!!placed && (
             <p className="shop__notice shop__notice--done" role="status">
-              주문이 접수되었습니다.{placed > 1 && ` 판매자가 달라 주문 ${placed}건으로 나뉘었습니다.`}
+              결제가 끝나고 주문이 접수되었습니다.{placed > 1 && ` 판매자가 달라 주문 ${placed}건으로 나뉘었습니다.`}
             </p>
           )}
           <div style={{ marginTop: 'var(--spacing-lg)' }}>

@@ -56,21 +56,16 @@ export interface Order extends Tracking {
   address_detail: string
   memo: string
   courier_label: string
+  /** 카드, 간편결제 등. 결제 기능이 생기기 전의 주문은 빈 문자열 */
+  payment_method: string
+  /** 산 사람에게만 있음 */
+  receipt_url: string
+  /** 돌려줄 돈이 없으면 null */
+  refund_status: 'pending' | 'done' | null
   created_at: string
   can_cancel: boolean
   /** 판매자와 관리자가 넘길 수 있는 다음 단계 */
   next_status: { value: OrderStatus; label: string } | null
-}
-
-export interface OrderRequest {
-  recipient: string
-  phone: string
-  postal_code: string
-  address: string
-  address_detail: string
-  memo: string
-  /** 화면에서 본 금액. 서버의 금액과 다르면 주문되지 않음 */
-  expected_total: string
 }
 
 export interface OrderListResponse {
@@ -79,11 +74,6 @@ export interface OrderListResponse {
 }
 
 export const ordersApi = {
-  /** 장바구니에 담긴 것을 모두 주문함. 판매자마다 주문이 하나씩 만들어짐 */
-  async create(data: OrderRequest): Promise<Order[]> {
-    return (await httpClient.post('/orders/', data)).data
-  },
-
   /** received이면 나에게 들어온 주문(관리자는 전체), 아니면 내가 산 주문 */
   async list(page: number, received: boolean, status?: OrderStatus): Promise<OrderListResponse> {
     return (await httpClient.get(received ? '/orders/received/' : '/orders/', { params: { page, status } })).data

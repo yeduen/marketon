@@ -1,62 +1,23 @@
 from django.db import transaction
-from django.db.models import Count, F, Q
+from django.db.models import Count, Q
 from django.utils import translation
-from rest_framework import mixins, status, viewsets
+from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from apps.carts.models import split_by_seller
+from apps.payments.services import refund, settle_pending
 from apps.products.models import Product
 
-from .models import Order, OrderItem
-from .serializers import OrderCreateSerializer, OrderSerializer, OrderStatusSerializer, TrackingSerializer
-
-CART_CHANGED = '장바구니나 가격, 배송비가 바뀌었습니다. 내용을 다시 확인해주세요.'
+from .models import Order
+from .serializers import OrderSerializer, OrderStatusSerializer, TrackingSerializer
+from .services import restore_stock
 
 
 class OrderPagination(PageNumberPagination):
     page_size = 20
-
-
-@transaction.atomic
-def place_orders(user, expected_total, shipping):
-    """장바구니를 판매자별 주문으로 바꾸고 재고를 줄임. 하나라도 안 되면 모두 되돌림"""
-    items = list(user.cart_items.select_related('product__created_by'))
-    if not items:
-        raise ValidationError({'detail': '장바구니가 비어 있습니다.'})
-    for item in items:
-        if item.problem:
-            raise ValidationError({'detail': f'{item.product.name}: {item.problem}'})
-    sellers = split_by_seller(items)
-    if sum(group.total_price for group in sellers) != expected_total:
-        raise ValidationError({'detail': CART_CHANGED})
-
-    # 주문 버튼이 두 번 눌려도 장바구니를 먼저 비운 쪽만 주문됨
-    deleted, _ = user.cart_items.filter(pk__in=[item.pk for item in items]).delete()
-    if deleted != len(items):
-        raise ValidationError({'detail': CART_CHANGED})
-
-    for item in items:
-        # 다른 사람이 먼저 사 갔을 수 있으므로, 재고가 남아 있을 때만 줄임
-        if not Product.objects.filter(
-                pk=item.product_id, is_active=True, stock__gte=item.quantity,
-        ).update(stock=F('stock') - item.quantity):
-            raise ValidationError({'detail': f'{item.product.name}: 방금 재고가 부족해졌습니다.'})
-
-    orders = []
-    for group in sellers:
-        order = Order.objects.create(
-            buyer=user, seller=group.seller,
-            shipping_fee=group.shipping_fee, total_price=group.total_price, **shipping)
-        OrderItem.objects.bulk_create([
-            OrderItem(order=order, product=item.product, name=item.product.name,
-                      price=item.product.price, quantity=item.quantity)
-            for item in group.items])
-        orders.append(order)
-    return orders
 
 
 class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
@@ -70,7 +31,7 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
 
     def get_queryset(self):
         user = self.request.user
-        orders = Order.objects.select_related('seller').prefetch_related('items')
+        orders = Order.objects.placed().select_related('seller', 'payment').prefetch_related('items')
         if self.action == 'list':
             return orders.filter(buyer=user)
         if self.action in ('received', 'summary'):
@@ -82,13 +43,9 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
             return orders
         return orders.filter(Q(buyer=user) | Q(seller=user))
 
-    def create(self, request):
-        serializer = OrderCreateSerializer(data=request.data)
-        with translation.override('ko'):
-            serializer.is_valid(raise_exception=True)
-        shipping = dict(serializer.validated_data)
-        orders = place_orders(request.user, shipping.pop('expected_total'), shipping)
-        return Response(self.get_serializer(orders, many=True).data, status=status.HTTP_201_CREATED)
+    def list(self, request, *args, **kwargs):
+        settle_pending(request.user)
+        return super().list(request, *args, **kwargs)
 
     @action(detail=False)
     def received(self, request):
@@ -97,6 +54,7 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
     @action(detail=False)
     def summary(self, request):
         """판매자 센터 첫 화면에 보여줄 할 일. 관리자는 전체"""
+        settle_pending(request.user)
         counts = dict.fromkeys(Order.Status.values, 0)
         counts.update(self.get_queryset().order_by().values_list('status').annotate(Count('id')))
         products = Product.objects.filter(is_active=True, stock=0)
@@ -125,8 +83,9 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
             raise ValidationError({'detail': f'지금은 취소할 수 없습니다. ({order.get_status_display()})'})
         with transaction.atomic():
             self.change_status(order, Order.Status.CANCELLED)
-            for item in order.items.all():
-                Product.objects.filter(pk=item.product_id).update(stock=F('stock') + item.quantity)
+            restore_stock(order)
+        if order.payment:
+            refund(order)
         return Response(self.get_serializer(order).data)
 
     @action(detail=True, methods=['post'], url_path='status')
