@@ -50,7 +50,7 @@ const CartPage: React.FC = () => {
         <div className="shop">
           <div className="shop__title">
             <h1>장바구니</h1>
-            <Link to="/orders">주문 내역</Link>
+            <Link to="/my/orders">주문 내역</Link>
           </div>
 
           {!cart && !failed && <div className="shop__empty"><IonSpinner name="crescent" /></div>}

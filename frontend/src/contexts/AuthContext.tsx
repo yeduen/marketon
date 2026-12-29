@@ -25,7 +25,7 @@ export interface AuthState {
 }
 
 export interface AuthAction {
-  type: 'LOGIN_START' | 'LOGIN_SUCCESS' | 'LOGIN_FAILURE' | 'LOGOUT' | 'REFRESH_START' | 'REFRESH_SUCCESS' | 'REFRESH_FAILURE' | 'SET_LOADING' | 'CLEAR_ERROR' | 'RESTORE_AUTH'
+  type: 'LOGIN_START' | 'LOGIN_SUCCESS' | 'LOGIN_FAILURE' | 'LOGOUT' | 'REFRESH_START' | 'REFRESH_SUCCESS' | 'REFRESH_FAILURE' | 'SET_LOADING' | 'CLEAR_ERROR' | 'RESTORE_AUTH' | 'UPDATE_USER'
   payload?: any
 }
 
@@ -129,6 +129,9 @@ function authReducer(state: AuthState, action: AuthAction): AuthState {
         isLoading: false
       }
     
+    case 'UPDATE_USER':
+      return { ...state, user: state.user && { ...state.user, ...action.payload } }
+    
     default:
       return state
   }
@@ -142,6 +145,8 @@ interface AuthContextType {
   /** 토큰을 주는 요청을 보내고 로그인함 (구글·카카오 로그인) */
   signIn: (request: () => Promise<AuthResponse>) => Promise<void>
   logout: () => void
+  /** 내 정보를 고친 뒤 화면 위쪽 이름에도 반영함 */
+  updateUser: (user: Partial<User>) => void
   refreshToken: () => Promise<void>
   clearError: () => void
 }
@@ -259,6 +264,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     dispatch({ type: 'LOGOUT' })
   }
 
+  const updateUser = (user: Partial<User>) => dispatch({ type: 'UPDATE_USER', payload: user })
+
   // 토큰 refresh 함수
   const refreshToken = async () => {
     try {
@@ -294,6 +301,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     register,
     signIn,
     logout,
+    updateUser,
     refreshToken,
     clearError
   }

@@ -1,0 +1,158 @@
+import React, { useEffect, useState } from 'react'
+import { IonButton, IonInput, IonItem, IonLabel, IonSpinner } from '@ionic/react'
+import { authApi, type PasswordChange, type Profile } from '@/api/auth'
+import AddressFields from '@/components/AddressFields'
+import FieldError from '@/components/FieldError'
+import MyLayout from '@/components/MyLayout'
+import { useAuth } from '@/contexts/AuthContext'
+import { getErrorMessage } from '@/utils/errors'
+import './my.css'
+
+const emptyPassword: PasswordChange = { current_password: '', password: '', password_confirm: '' }
+const passwordFields: { name: keyof PasswordChange; label: string; autocomplete: 'current-password' | 'new-password' }[] = [
+  { name: 'current_password', label: '지금 비밀번호', autocomplete: 'current-password' },
+  { name: 'password', label: '새 비밀번호 (8자 이상)', autocomplete: 'new-password' },
+  { name: 'password_confirm', label: '새 비밀번호 한 번 더', autocomplete: 'new-password' },
+]
+
+/** 이름, 배송지, 비밀번호를 바꾸는 화면 */
+const MyProfilePage: React.FC = () => {
+  const { updateUser } = useAuth()
+  const [profile, setProfile] = useState<Profile | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [password, setPassword] = useState(emptyPassword)
+  const [busy, setBusy] = useState(false)
+  // 어느 칸의 결과인지 구분해서 그 버튼 옆에 보여줌
+  const [result, setResult] = useState<{ form: 'info' | 'password'; error?: string } | null>(null)
+
+  const load = () => {
+    setFailed(false)
+    authApi.getProfile().then(setProfile).catch(() => setFailed(true))
+  }
+  useEffect(load, [])
+
+  const change = (values: Partial<Profile>) => {
+    setResult(null)
+    setProfile(prev => prev && { ...prev, ...values })
+  }
+
+  const submit = async (form: 'info' | 'password', action: () => Promise<void>) => {
+    if (busy) return
+    setBusy(true)
+    setResult(null)
+    try {
+      await action()
+      setResult({ form })
+    } catch (err) {
+      setResult({ form, error: getErrorMessage(err) })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const saveInfo = (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!profile) return
+    const { first_name, postal_code, address, address_detail } = profile
+    if (!/^\d{5}$/.test(postal_code) || !address.trim()) {
+      setResult({ form: 'info', error: '주소 찾기로 주소를 입력해주세요.' })
+      return
+    }
+    submit('info', async () => {
+      const saved = await authApi.updateProfile({ first_name, postal_code, address, address_detail })
+      setProfile(saved)
+      updateUser(saved)
+    })
+  }
+
+  const savePassword = (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!password.current_password || !password.password) {
+      setResult({ form: 'password', error: '지금 비밀번호와 새 비밀번호를 모두 입력해주세요.' })
+      return
+    }
+    submit('password', async () => {
+      await authApi.changePassword(password)
+      setPassword(emptyPassword)
+    })
+  }
+
+  const message = (form: 'info' | 'password', done: string) => result?.form === form && (
+    result.error ? <FieldError message={result.error} /> : <p className="my-done" role="status">{done}</p>
+  )
+
+  return (
+    <MyLayout>
+      <h1>내 정보</h1>
+      {failed && (
+        <>
+          <p>내 정보를 불러오지 못했습니다.</p>
+          <IonButton onClick={load}>다시 시도</IonButton>
+        </>
+      )}
+      {!failed && !profile && <IonSpinner name="crescent" />}
+      {!failed && profile && (
+        <div className="my-profile">
+          <dl>
+            <div><dt>아이디</dt><dd>{profile.username}</dd></div>
+            <div><dt>이메일</dt><dd>{profile.email}</dd></div>
+            <div><dt>휴대폰</dt><dd>{profile.phone_number || '등록되지 않음'}</dd></div>
+          </dl>
+
+          <form onSubmit={saveInfo} noValidate>
+            <h2>이름과 배송지</h2>
+            <p>주문할 때 받는 사람 칸에 미리 채워집니다. 이미 한 주문은 바뀌지 않습니다.</p>
+            <IonItem>
+              <IonLabel position="stacked">이름</IonLabel>
+              <IonInput
+                type="text"
+                aria-label="이름"
+                autocomplete="name"
+                maxlength={50}
+                value={profile.first_name}
+                onIonInput={e => change({ first_name: e.detail.value || '' })}
+                disabled={busy}
+              />
+            </IonItem>
+            <AddressFields value={profile} onChange={change} errors={{}} disabled={busy} />
+            {message('info', '저장했습니다.')}
+            <div className="my-profile__buttons"><IonButton type="submit" disabled={busy}>저장</IonButton></div>
+          </form>
+
+          {profile.has_password ? (
+            <form onSubmit={savePassword} noValidate>
+              <h2>비밀번호</h2>
+              {passwordFields.map(({ name, label, autocomplete }) => (
+                <IonItem key={name}>
+                  <IonLabel position="stacked">{label}</IonLabel>
+                  <IonInput
+                    type="password"
+                    aria-label={label}
+                    autocomplete={autocomplete}
+                    maxlength={128}
+                    value={password[name]}
+                    onIonInput={(e) => {
+                      const value = e.detail.value || ''
+                      setResult(null)
+                      setPassword(prev => ({ ...prev, [name]: value }))
+                    }}
+                    disabled={busy}
+                  />
+                </IonItem>
+              ))}
+              {message('password', '비밀번호를 바꿨습니다.')}
+              <div className="my-profile__buttons"><IonButton type="submit" disabled={busy}>비밀번호 바꾸기</IonButton></div>
+            </form>
+          ) : (
+            <section>
+              <h2>비밀번호</h2>
+              <p>구글이나 카카오로 로그인하는 계정이라 마켓온 비밀번호가 없습니다.</p>
+            </section>
+          )}
+        </div>
+      )}
+    </MyLayout>
+  )
+}
+
+export default MyProfilePage
