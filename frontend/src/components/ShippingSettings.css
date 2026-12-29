@@ -1,0 +1,25 @@
+.shipping-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.shipping-settings--editing {
+  display: block;
+}
+
+.shipping-settings p {
+  margin: var(--spacing-sm) 0;
+  color: var(--text-secondary);
+}
+
+.shipping-settings__buttons {
+  display: flex;
+  justify-content: flex-end;
+}

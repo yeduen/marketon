@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { IonButton, IonContent, IonIcon, IonPage, IonSpinner } from '@ionic/react'
+import { IonButton, IonIcon, IonSpinner } from '@ionic/react'
 import { add } from 'ionicons/icons'
 import { productsApi, type Product } from '@/api/products'
 import DeleteProductButton from '@/components/DeleteProductButton'
 import ProductImage from '@/components/ProductImage'
-import WebNavigation from '@/components/WebNavigation'
+import SellerLayout from '@/components/SellerLayout'
 import { useAuth } from '@/contexts/AuthContext'
 import { formatPrice } from '@/utils/format'
 import { isAdmin } from '@/utils/roles'
@@ -41,56 +41,50 @@ const ProductManagePage: React.FC = () => {
   }, [request, admin])
 
   return (
-    <IonPage>
-      <WebNavigation />
-      <IonContent>
-        <div className="product-manage">
-          <div className="product-manage__title">
-            <h1>{admin ? '전체 상품 관리' : '내 상품 관리'} <small>{total}개</small></h1>
-            <div>
-            <IonButton fill="outline" onClick={() => navigate('/orders/received')}>{admin ? '전체 주문' : '들어온 주문'}</IonButton>
-            <IonButton onClick={() => navigate('/products/new')}>
-              <IonIcon icon={add} slot="start" /> 상품 등록
-            </IonButton>
-            </div>
-          </div>
-
-          <ul>
-            {products.map((product) => (
-              <li key={product.id}>
-                <Link to={`/products/${product.id}`} className="product-manage__photo">
-                  <ProductImage product={product} />
-                </Link>
-                <div className="product-manage__info">
-                  <small>{product.category}{admin && product.created_by && ` · ${product.created_by}`}</small>
-                  <Link to={`/products/${product.id}`}>{product.name}</Link>
-                  <span>
-                    {formatPrice(product.price)} · 재고 {product.stock}개
-                    {!product.is_active && <strong> · 숨김</strong>}
-                  </span>
-                </div>
-                <div className="product-manage__buttons">
-                  <IonButton size="small" fill="outline" onClick={() => navigate(`/products/${product.id}/edit`)}>수정</IonButton>
-                  <DeleteProductButton product={product} onDeleted={() => setRequest({ page: 1 })} />
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          {status === 'loading' && <IonSpinner name="crescent" />}
-          {status === 'error' && (
-            <>
-              <p>상품을 불러오지 못했습니다.</p>
-              <IonButton onClick={() => setRequest(prev => ({ ...prev }))}>다시 시도</IonButton>
-            </>
-          )}
-          {status === 'ready' && total === 0 && <p>아직 등록한 상품이 없습니다.</p>}
-          {status === 'ready' && products.length < total && (
-            <IonButton fill="outline" onClick={() => setRequest(prev => ({ page: prev.page + 1 }))}>더 보기</IonButton>
-          )}
+    <SellerLayout>
+      <div className="product-manage">
+        <div className="product-manage__title">
+          <h1>{admin ? '전체 상품 관리' : '내 상품 관리'} <small>{total}개</small></h1>
+          <IonButton onClick={() => navigate('/seller/products/new')}>
+            <IonIcon icon={add} slot="start" /> 상품 등록
+          </IonButton>
         </div>
-      </IonContent>
-    </IonPage>
+
+        <ul>
+          {products.map((product) => (
+            <li key={product.id}>
+              <Link to={`/products/${product.id}`} className="product-manage__photo">
+                <ProductImage product={product} />
+              </Link>
+              <div className="product-manage__info">
+                <small>{product.category}{admin && product.created_by && ` · ${product.created_by}`}</small>
+                <Link to={`/products/${product.id}`}>{product.name}</Link>
+                <span>
+                  {formatPrice(product.price)} · 재고 {product.stock}개
+                  {!product.is_active && <strong> · 숨김</strong>}
+                </span>
+              </div>
+              <div className="product-manage__buttons">
+                <IonButton size="small" fill="outline" onClick={() => navigate(`/products/${product.id}/edit`)}>수정</IonButton>
+                <DeleteProductButton product={product} onDeleted={() => setRequest({ page: 1 })} />
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        {status === 'loading' && <IonSpinner name="crescent" />}
+        {status === 'error' && (
+          <>
+            <p>상품을 불러오지 못했습니다.</p>
+            <IonButton onClick={() => setRequest(prev => ({ ...prev }))}>다시 시도</IonButton>
+          </>
+        )}
+        {status === 'ready' && total === 0 && <p>아직 등록한 상품이 없습니다.</p>}
+        {status === 'ready' && products.length < total && (
+          <IonButton fill="outline" onClick={() => setRequest(prev => ({ page: prev.page + 1 }))}>더 보기</IonButton>
+        )}
+      </div>
+    </SellerLayout>
   )
 }
 

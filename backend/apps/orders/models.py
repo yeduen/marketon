@@ -24,6 +24,14 @@ class Order(models.Model):
         DELIVERED = 'delivered', '배송 완료'
         CANCELLED = 'cancelled', '취소됨'
 
+    class Courier(models.TextChoices):
+        CJ = 'cj', 'CJ대한통운'
+        EPOST = 'epost', '우체국택배'
+        HANJIN = 'hanjin', '한진택배'
+        LOTTE = 'lotte', '롯데택배'
+        LOGEN = 'logen', '로젠택배'
+        DIRECT = 'direct', '직접 배송'
+
     # 판매자가 누를 때마다 다음 단계로 넘어감
     NEXT_STATUS = {
         Status.RECEIVED: Status.PREPARING,
@@ -37,6 +45,8 @@ class Order(models.Model):
     seller = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='received_orders')
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.RECEIVED)
+    # 주문할 때의 배송비. total_price에 이미 들어 있음
+    shipping_fee = models.PositiveIntegerField(default=0)
     total_price = models.DecimalField(max_digits=14, decimal_places=2)
     recipient = models.CharField(max_length=50)
     phone = models.CharField(max_length=15)
@@ -44,6 +54,9 @@ class Order(models.Model):
     address = models.CharField(max_length=200)
     address_detail = models.CharField(max_length=100, blank=True)
     memo = models.CharField(max_length=100, blank=True)
+    courier = models.CharField(max_length=10, choices=Courier.choices, blank=True)
+    # 직접 배송이면 비어 있음
+    tracking_number = models.CharField(max_length=14, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

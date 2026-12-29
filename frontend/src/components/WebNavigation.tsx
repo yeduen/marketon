@@ -130,7 +130,7 @@ const WebNavigation: React.FC = () => {
           {!state.isLoading && (state.isAuthenticated ? (
             <>
               {canSell(state.user) && (
-                <IonButton size="small" onClick={() => navigate('/products/manage')}>상품 관리</IonButton>
+                <IonButton size="small" onClick={() => navigate('/seller')}>판매자 센터</IonButton>
               )}
               {isAdmin(state.user) && (
                 <IonButton size="small" onClick={() => navigate('/admin')}>관리자</IonButton>

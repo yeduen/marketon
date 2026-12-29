@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { IonButton, IonContent, IonPage, IonSpinner } from '@ionic/react'
+import { IonButton, IonSpinner } from '@ionic/react'
 import { productsApi, type Product } from '@/api/products'
 import ImageUpload, { type ImageFile } from '@/components/ImageUpload'
 import ProductImage from '@/components/ProductImage'
-import WebNavigation from '@/components/WebNavigation'
+import SellerLayout from '@/components/SellerLayout'
 import { useCategories } from '@/contexts/CategoriesContext'
 import { getErrorMessage } from '@/utils/errors'
 import './ProductFormPage.css'
@@ -126,7 +126,7 @@ const ProductForm: React.FC<{ product?: Product }> = ({ product }) => {
   )
 }
 
-// 상품 등록(/products/new?category=)과 수정(/products/:id/edit)이 함께 쓰는 화면
+// 상품 등록(/seller/products/new?category=)과 수정(/products/:id/edit)이 함께 쓰는 화면
 const ProductFormPage: React.FC = () => {
   const { id } = useParams()
   const [product, setProduct] = useState<Product>()
@@ -150,18 +150,15 @@ const ProductFormPage: React.FC = () => {
   }, [id])
 
   return (
-    <IonPage>
-      <WebNavigation />
-      <IonContent>
-        {!id && <ProductForm key="new" />}
-        {id && product && <ProductForm key={product.id} product={product} />}
-        {id && !product && (
-          <div className="product-form__status">
-            {error ? <><p>{error}</p><Link to="/products">전체상품 보기</Link></> : <IonSpinner name="crescent" />}
-          </div>
-        )}
-      </IonContent>
-    </IonPage>
+    <SellerLayout>
+      {!id && <ProductForm key="new" />}
+      {id && product && <ProductForm key={product.id} product={product} />}
+      {id && !product && (
+        <div className="product-form__status">
+          {error ? <><p>{error}</p><Link to="/products">전체상품 보기</Link></> : <IonSpinner name="crescent" />}
+        </div>
+      )}
+    </SellerLayout>
   )
 }
 

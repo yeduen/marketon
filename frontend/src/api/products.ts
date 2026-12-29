@@ -23,6 +23,9 @@ export interface Product {
   created_by: string | null
   /** 지금 로그인한 사람이 수정·삭제할 수 있는지 */
   can_edit: boolean
+  /** 판매자가 정한 배송비와 무료배송 기준 */
+  shipping_fee: number
+  free_shipping_over: number | null
   created_at: string
   updated_at: string
 }

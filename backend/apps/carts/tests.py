@@ -61,7 +61,28 @@ class CartTests(APITestCase):
         self.assertEqual(self.client.patch(item_url, {'quantity': 5}, format='json').data['total_price'], '20000.00')
         for quantity in (6, 0):
             self.assertEqual(self.client.patch(item_url, {'quantity': quantity}, format='json').status_code, 400)
-        self.assertEqual(self.client.delete(item_url).data, {'items': [], 'total_price': '0.00'})
+        self.assertEqual(self.client.delete(item_url).data,
+                         {'items': [], 'sellers': [], 'shipping_fee': 0, 'total_price': '0.00'})
+
+    def test_adds_a_shipping_fee_per_seller(self):
+        get_user_model().objects.filter(pk=self.seller.pk).update(shipping_fee=3000, free_shipping_over=8000)
+        get_user_model().objects.filter(pk=self.other.pk).update(shipping_fee=2500)
+        pear = self.make_product('배', 100000, 5)
+        Product.objects.filter(pk=pear.pk).update(created_by=self.other)
+        self.add(pear)
+
+        cart = self.add().data
+        potato_id = cart['items'][1]['id']
+        self.assertEqual(cart['sellers'], [
+            {'seller': 'other', 'item_ids': [cart['items'][0]['id']], 'items_price': '100000.00',
+             'shipping_fee': 2500, 'free_shipping_over': None},
+            {'seller': 'seller', 'item_ids': [potato_id], 'items_price': '4000.00',
+             'shipping_fee': 3000, 'free_shipping_over': 8000}])
+        self.assertEqual((cart['shipping_fee'], cart['total_price']), (5500, '109500.00'))
+
+        # 기준 금액에 딱 맞아도 무료
+        cart = self.client.patch(f'{ITEMS_URL}{potato_id}/', {'quantity': 2}, format='json').data
+        self.assertEqual((cart['shipping_fee'], cart['total_price']), (2500, '110500.00'))
 
     def test_other_peoples_carts_are_out_of_reach(self):
         item_url = f"{ITEMS_URL}{self.add().data['items'][0]['id']}/"

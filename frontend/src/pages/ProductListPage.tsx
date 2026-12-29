@@ -4,10 +4,8 @@ import { IonButton, IonContent, IonPage, IonSpinner } from '@ionic/react'
 import { productsApi, type Product } from '@/api/products'
 import ProductImage from '@/components/ProductImage'
 import WebNavigation from '@/components/WebNavigation'
-import { useAuth } from '@/contexts/AuthContext'
 import { useCategories } from '@/contexts/CategoriesContext'
 import { formatPrice } from '@/utils/format'
-import { canSell } from '@/utils/roles'
 import './ProductListPage.css'
 
 const sortOptions = [
@@ -20,7 +18,6 @@ const sortOptions = [
 const ProductListPage: React.FC = () => {
   const navigate = useNavigate()
   const { categories } = useCategories()
-  const { state } = useAuth()
   const { name: category } = useParams()
   const [searchParams] = useSearchParams()
   const search = searchParams.get('search') || ''
@@ -84,14 +81,6 @@ const ProductListPage: React.FC = () => {
               </button>
             ))}
           </div>
-
-          {canSell(state.user) && (
-            <div className="product-list__add">
-              <IonButton onClick={() => navigate(category ? `/products/new?category=${encodeURIComponent(category)}` : '/products/new')}>
-                {category ? `${category}에 상품 등록` : '상품 등록'}
-              </IonButton>
-            </div>
-          )}
 
           <div className="product-list__toolbar">
             <span>{status === 'ready' && `총 ${total}개의 상품`}</span>

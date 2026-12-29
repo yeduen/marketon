@@ -6,7 +6,7 @@ import AddToCart from '@/components/AddToCart'
 import DeleteProductButton from '@/components/DeleteProductButton'
 import ProductImage from '@/components/ProductImage'
 import WebNavigation from '@/components/WebNavigation'
-import { formatPrice } from '@/utils/format'
+import { describeShipping, formatPrice } from '@/utils/format'
 import './ProductDetailPage.css'
 
 const ProductDetail: React.FC<{ product: Product }> = ({ product }) => {
@@ -44,11 +44,12 @@ const ProductDetail: React.FC<{ product: Product }> = ({ product }) => {
             <div className="product-detail__manage">
               {!product.is_active && <strong>숨긴 상품</strong>}
               <IonButton size="small" fill="outline" onClick={() => navigate(`/products/${product.id}/edit`)}>수정</IonButton>
-              <DeleteProductButton product={product} onDeleted={() => navigate('/products/manage', { replace: true })} />
+              <DeleteProductButton product={product} onDeleted={() => navigate('/seller/products', { replace: true })} />
             </div>
           )}
           <h1>{product.name}</h1>
           <p className="product-detail__price">{formatPrice(product.price)}</p>
+          <p>배송비 {describeShipping(product)}</p>
           <p>{product.stock > 0 ? `재고 ${product.stock}개 남음` : '품절'}</p>
           <AddToCart product={product} />
 

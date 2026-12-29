@@ -28,3 +28,21 @@ class CartItem(models.Model):
         if self.product.stock < self.quantity:
             return f'재고가 {self.product.stock}개뿐입니다. 수량을 줄여주세요.'
         return ''
+
+
+class SellerItems:
+    """장바구니에서 한 판매자의 상품들. 주문 하나가 되고 배송비도 한 번 붙음"""
+    def __init__(self, seller, items):
+        self.seller = seller
+        self.items = items
+        self.items_price = sum(item.total_price for item in items)
+        self.shipping_fee = seller.shipping_fee_for(self.items_price)
+        self.total_price = self.items_price + self.shipping_fee
+
+
+def split_by_seller(items):
+    """장바구니와 주문이 같은 금액을 계산하도록 함께 씀. 먼저 담은 판매자가 앞에 옴"""
+    by_seller = {}
+    for item in items:
+        by_seller.setdefault(item.product.created_by, []).append(item)
+    return [SellerItems(seller, seller_items) for seller, seller_items in by_seller.items()]

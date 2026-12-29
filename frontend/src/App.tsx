@@ -1,6 +1,6 @@
 import React from 'react'
 import { IonApp, setupIonicReact } from '@ionic/react'
-import { Route, Routes, Navigate } from 'react-router-dom'
+import { Route, Routes, Navigate, useLocation } from 'react-router-dom'
 
 // Context
 import { AuthProvider } from '@/contexts/AuthContext'
@@ -23,6 +23,9 @@ import ProductManagePage from '@/pages/ProductManagePage'
 import CartPage from '@/pages/CartPage'
 import CheckoutPage from '@/pages/CheckoutPage'
 import OrdersPage from '@/pages/OrdersPage'
+import SellerHomePage from '@/pages/SellerHomePage'
+import SellerOrdersPage from '@/pages/SellerOrdersPage'
+import SellerShippingPage from '@/pages/SellerShippingPage'
 import ComingSoonPage from '@/pages/ComingSoonPage'
 import AdminPage from '@/pages/AdminPage'
 import DashboardPage from '@/pages/DashboardPage'
@@ -35,7 +38,8 @@ import { canSell, isAdmin } from '@/utils/roles'
 
 setupIonicReact()
 
-const ReceivedOrdersPage: React.FC = () => <OrdersPage received />
+/** 판매자 센터로 옮기기 전의 주소. 즐겨찾기가 끊기지 않게 함 */
+const MovedTo: React.FC<{ path: string }> = ({ path }) => <Navigate to={path + useLocation().search} replace />
 
 const App: React.FC = () => {
   return (
@@ -60,12 +64,19 @@ const App: React.FC = () => {
           <Route path="/dashboard" element={<ProtectedRoute component={DashboardPage} />} />
           <Route path="/cart" element={<ProtectedRoute component={CartPage} />} />
           <Route path="/checkout" element={<ProtectedRoute component={CheckoutPage} />} />
-          <Route path="/orders" element={<ProtectedRoute key="mine" component={OrdersPage} />} />
-          <Route path="/orders/received" element={<ProtectedRoute key="received" component={ReceivedOrdersPage} allow={canSell} />} />
+          <Route path="/orders" element={<ProtectedRoute component={OrdersPage} />} />
           <Route path="/admin" element={<ProtectedRoute component={AdminPage} allow={isAdmin} />} />
-          <Route path="/products/manage" element={<ProtectedRoute component={ProductManagePage} allow={canSell} />} />
-          <Route path="/products/new" element={<ProtectedRoute component={ProductFormPage} allow={canSell} />} />
           <Route path="/products/:id/edit" element={<ProtectedRoute component={ProductFormPage} />} />
+
+          {/* 판매자 센터 (판매자와 관리자만) */}
+          <Route path="/seller" element={<ProtectedRoute component={SellerHomePage} allow={canSell} />} />
+          <Route path="/seller/orders" element={<ProtectedRoute component={SellerOrdersPage} allow={canSell} />} />
+          <Route path="/seller/products" element={<ProtectedRoute component={ProductManagePage} allow={canSell} />} />
+          <Route path="/seller/products/new" element={<ProtectedRoute component={ProductFormPage} allow={canSell} />} />
+          <Route path="/seller/shipping" element={<ProtectedRoute component={SellerShippingPage} allow={canSell} />} />
+          <Route path="/orders/received" element={<MovedTo path="/seller/orders" />} />
+          <Route path="/products/manage" element={<MovedTo path="/seller/products" />} />
+          <Route path="/products/new" element={<MovedTo path="/seller/products/new" />} />
 
           {/* 아직 옮기지 않은 화면 */}
           <Route path="/wishlist" element={<ComingSoonPage title="찜한 상품" />} />

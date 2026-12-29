@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { IonAlert, IonButton } from '@ionic/react'
 import { ordersApi, type Order } from '@/api/orders'
+import TrackingForm from '@/components/TrackingForm'
 import { getErrorMessage } from '@/utils/errors'
 import { formatPrice } from '@/utils/format'
 
@@ -13,17 +14,19 @@ interface OrderCardProps {
 }
 
 const OrderCard: React.FC<OrderCardProps> = ({ order, received, onChange }) => {
-  const [asking, setAsking] = useState<'cancel' | 'next' | null>(null)
+  const [asking, setAsking] = useState<'cancel' | 'next' | 'tracking' | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const title = `'${order.items[0]?.name}'${order.items.length > 1 ? ` 외 ${order.items.length - 1}개` : ''}`
   const next = received ? order.next_status : null
+  const shipping = next?.value === 'shipped'
 
   const run = async (action: () => Promise<Order>) => {
     setBusy(true)
     setError('')
     try {
       onChange(await action())
+      setAsking(null)
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {
@@ -47,6 +50,10 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, received, onChange }) => {
             <span>{formatPrice(Number(item.price) * item.quantity)}</span>
           </li>
         ))}
+        <li className="shop__line">
+          <span>배송비</span>
+          <span>{order.shipping_fee ? formatPrice(order.shipping_fee) : '무료'}</span>
+        </li>
       </ul>
       <div className="shop__line">
         <small>{order.seller && `판매자 ${order.seller}`}</small>
@@ -59,15 +66,38 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, received, onChange }) => {
         {order.memo && <><br />메모: {order.memo}</>}
       </address>
 
+      {order.courier && (
+        <p className="shop__parcel">
+          {order.courier_label} {order.tracking_number && <strong>{order.tracking_number}</strong>}
+        </p>
+      )}
+
       {error && <p className="shop__problem" role="alert">{error}</p>}
-      <div className="shop__buttons">
-        {order.can_cancel && (
-          <IonButton size="small" fill="clear" color="danger" disabled={busy} onClick={() => setAsking('cancel')}>주문 취소</IonButton>
-        )}
-        {next && (
-          <IonButton size="small" disabled={busy} onClick={() => setAsking('next')}>'{next.label}'(으)로 바꾸기</IonButton>
-        )}
-      </div>
+      {asking === 'tracking' ? (
+        <TrackingForm
+          order={order}
+          busy={busy}
+          submitLabel={shipping ? '배송 시작' : '저장'}
+          onCancel={() => { setAsking(null); setError('') }}
+          onSubmit={tracking => run(() => (shipping
+            ? ordersApi.setStatus(order.id, 'shipped', tracking)
+            : ordersApi.setTracking(order.id, tracking)))}
+        />
+      ) : (
+        <div className="shop__buttons">
+          {order.can_cancel && (
+            <IonButton size="small" fill="clear" color="danger" disabled={busy} onClick={() => setAsking('cancel')}>주문 취소</IonButton>
+          )}
+          {received && order.status === 'shipped' && (
+            <IonButton size="small" fill="outline" disabled={busy} onClick={() => setAsking('tracking')}>송장 고치기</IonButton>
+          )}
+          {next && (
+            <IonButton size="small" disabled={busy} onClick={() => setAsking(shipping ? 'tracking' : 'next')}>
+              {shipping ? '송장 등록하고 배송 시작' : `'${next.label}'(으)로 바꾸기`}
+            </IonButton>
+          )}
+        </div>
+      )}
 
       {/* 창이 완전히 닫힌 뒤에 요청을 보냄. 닫히는 중에 주문이 바뀌면 창이 다시 뜰 수 있음 */}
       <IonAlert
@@ -81,7 +111,7 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, received, onChange }) => {
         }}
       />
       {/* IonAlert는 한 번 띄운 뒤에는 바뀐 문구를 반영하지 않으므로, 단계마다 새로 만듦 */}
-      {next && (
+      {next && !shipping && (
         <IonAlert
           key={next.value}
           isOpen={asking === 'next'}

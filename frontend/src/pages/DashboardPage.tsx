@@ -17,8 +17,7 @@ const DashboardPage: React.FC = () => {
     { label: '주문 내역', path: '/orders' },
     { label: `장바구니${cart?.items.length ? ` (${cart.items.length})` : ''}`, path: '/cart' },
     ...(canSell(user) ? [
-      { label: isAdmin(user) ? '전체 주문' : '들어온 주문', path: '/orders/received' },
-      { label: '상품 관리', path: '/products/manage' },
+      { label: '판매자 센터', path: '/seller' },
     ] : []),
     ...(isAdmin(user) ? [{ label: '관리자 화면', path: '/admin' }] : []),
   ]

@@ -127,7 +127,7 @@ const AdminPage: React.FC = () => {
                   <div className="admin-page__buttons">
                     <IonButton
                       size="small"
-                      onClick={() => navigate(`/products/new?category=${encodeURIComponent(category.name)}`)}
+                      onClick={() => navigate(`/seller/products/new?category=${encodeURIComponent(category.name)}`)}
                     >
                       상품 등록
                     </IonButton>

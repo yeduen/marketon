@@ -10,6 +10,8 @@ from .models import Order
 
 ORDERS_URL = '/api/orders/'
 RECEIVED_URL = '/api/orders/received/'
+SUMMARY_URL = '/api/orders/summary/'
+PARCEL = {'courier': 'cj', 'tracking_number': '1234-5678 9012'}
 
 
 class OrderTests(APITestCase):
@@ -27,6 +29,9 @@ class OrderTests(APITestCase):
     def make_product(self, name, price, stock, seller):
         return Product.objects.create(
             name=name, description='-', price=price, category='채소', stock=stock, created_by=seller)
+
+    def set_shipping(self, seller, fee, free_over):
+        get_user_model().objects.filter(pk=seller.pk).update(shipping_fee=fee, free_shipping_over=free_over)
 
     def put(self, product, quantity):
         CartItem.objects.create(user=self.buyer, product=product, quantity=quantity)
@@ -51,7 +56,7 @@ class OrderTests(APITestCase):
 
     def test_login_is_required(self):
         self.client.force_authenticate(None)
-        for url in (ORDERS_URL, RECEIVED_URL, f'{ORDERS_URL}1/'):
+        for url in (ORDERS_URL, RECEIVED_URL, SUMMARY_URL, f'{ORDERS_URL}1/'):
             self.assertEqual(self.client.get(url).status_code, 401)
         self.assertEqual(self.order(0).status_code, 401)
 
@@ -93,6 +98,28 @@ class OrderTests(APITestCase):
         Product.objects.filter(pk=self.grape.pk).update(price=15000)
         self.assert_nothing_happened(self.order(16000))
 
+    def test_each_order_includes_its_sellers_shipping_fee(self):
+        self.set_shipping(self.seller, 3000, 30000)
+        self.set_shipping(self.seller2, 2500, 12000)
+        self.put(self.potato, 2)
+        self.put(self.grape, 1)
+        # 배송비를 뺀 금액으로는 주문되지 않음
+        self.assert_nothing_happened(self.order(20000))
+
+        orders = self.order(23000).data
+
+        self.assertEqual([(o['shipping_fee'], o['total_price']) for o in orders], [(3000, '11000.00'), (0, '12000.00')])
+        # 나중에 배송비를 바꿔도 이미 받은 주문은 그대로
+        self.set_shipping(self.seller, 9000, None)
+        order = self.client.get(f"{ORDERS_URL}{orders[0]['id']}/").data
+        self.assertEqual((order['shipping_fee'], order['total_price']), (3000, '11000.00'))
+
+    def test_rejects_when_the_shipping_fee_changed(self):
+        self.put(self.potato, 1)
+        self.put(self.grape, 1)
+        self.set_shipping(self.seller, 3000, None)
+        self.assert_nothing_happened(self.order(16000))
+
     def test_empty_cart_and_bad_shipping_are_rejected(self):
         self.assertEqual(self.order(0).status_code, 400)
         self.put(self.potato, 1)
@@ -127,10 +154,62 @@ class OrderTests(APITestCase):
         self.assertEqual(self.act(self.seller, order, 'status', status='shipped').status_code, 400)
 
         for status in ('preparing', 'shipped', 'delivered'):
-            response = self.act(self.seller, order, 'status', status=status)
+            response = self.act(self.seller, order, 'status', status=status, **PARCEL)
             self.assertEqual((response.status_code, response.data['status']), (200, status))
         self.assertIsNone(response.data['next_status'])
         self.assertEqual(self.act(self.seller, order, 'status', status='cancelled').status_code, 400)
+
+    def test_shipping_needs_a_courier_and_tracking_number(self):
+        order = self.make_order()
+        self.act(self.seller, order, 'status', status='preparing', **PARCEL)
+        for data, field in (
+                ({}, 'courier'), ({'courier': 'x', 'tracking_number': '123456789012'}, 'courier'),
+                ({'courier': 'cj'}, 'tracking_number'), ({'courier': 'cj', 'tracking_number': '12ab'}, 'tracking_number')):
+            with self.subTest(data=data):
+                response = self.act(self.seller, order, 'status', status='shipped', **data)
+                self.assertEqual(response.status_code, 400)
+                self.assertIn(field, response.data)
+        saved = Order.objects.get(pk=order['id'])
+        self.assertEqual((saved.status, saved.courier), ('preparing', ''))
+
+        self.act(self.seller, order, 'status', status='shipped', **PARCEL)
+
+        self.client.force_authenticate(self.buyer)
+        seen = self.client.get(f"{ORDERS_URL}{order['id']}/").data
+        self.assertEqual((seen['status'], seen['courier_label'], seen['tracking_number']),
+                         ('shipped', 'CJ대한통운', '123456789012'))
+
+    def test_seller_can_deliver_in_person_and_fix_the_tracking_number(self):
+        order = self.make_order()
+        self.assertEqual(self.act(self.seller, order, 'tracking', **PARCEL).status_code, 400)
+        self.act(self.seller, order, 'status', status='preparing')
+        self.assertEqual(self.act(self.seller, order, 'status', status='shipped', courier='direct').status_code, 200)
+
+        self.assertEqual(self.act(self.buyer, order, 'tracking', **PARCEL).status_code, 403)
+        self.assertEqual(self.act(self.seller2, order, 'tracking', **PARCEL).status_code, 404)
+        self.assertEqual(self.act(self.seller, order, 'tracking', **PARCEL).data['tracking_number'], '123456789012')
+        # 직접 배송으로 바꾸면 남은 송장번호는 지움
+        self.assertEqual(
+            self.act(self.seller, order, 'tracking', **{**PARCEL, 'courier': 'direct'}).data['tracking_number'], '')
+
+        self.act(self.seller, order, 'status', status='delivered')
+        self.assertEqual(self.act(self.seller, order, 'tracking', **PARCEL).status_code, 400)
+
+    def test_received_orders_by_status_and_summary(self):
+        order = self.make_order(1)
+        self.make_order(1)
+        self.act(self.seller, order, 'status', status='preparing')
+        Product.objects.filter(pk=self.grape.pk).update(stock=0)
+
+        self.assertEqual([o['id'] for o in self.client.get(RECEIVED_URL, {'status': 'preparing'}).data['results']],
+                         [order['id']])
+        for user, received, preparing, sold_out in (
+                (self.seller, 1, 1, 0), (self.seller2, 0, 0, 1), (self.admin, 1, 1, 1), (self.buyer, 0, 0, 0)):
+            with self.subTest(user=user.username):
+                self.client.force_authenticate(user)
+                self.assertEqual(self.client.get(SUMMARY_URL).data, {
+                    'received': received, 'preparing': preparing, 'shipped': 0, 'delivered': 0, 'cancelled': 0,
+                    'sold_out': sold_out})
 
     def test_cancelling_puts_the_stock_back_once(self):
         order = self.make_order()
@@ -152,7 +231,7 @@ class OrderTests(APITestCase):
 
         order = self.make_order()
         for status in ('preparing', 'shipped'):
-            self.act(self.seller, order, 'status', status=status)
+            self.act(self.seller, order, 'status', status=status, **PARCEL)
         self.assertEqual(self.act(self.admin, order, 'cancel').status_code, 400)
 
     def test_does_not_overwrite_a_change_made_meanwhile(self):

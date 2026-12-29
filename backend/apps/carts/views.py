@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 
 from apps.products.models import Product
 
-from .models import CartItem
+from .models import CartItem, split_by_seller
 from .serializers import CartAddSerializer, CartItemSerializer
 
 
@@ -23,9 +23,18 @@ class CartView(APIView):
     def cart_response(self):
         items = list(
             self.request.user.cart_items.select_related('product__created_by').prefetch_related('product__images'))
+        sellers = split_by_seller(items)
         return Response({
             'items': CartItemSerializer(items, many=True, context={'request': self.request}).data,
-            'total_price': f'{sum(item.total_price for item in items):.2f}',
+            'sellers': [{
+                'seller': group.seller.username,
+                'item_ids': [item.id for item in group.items],
+                'items_price': f'{group.items_price:.2f}',
+                'shipping_fee': group.shipping_fee,
+                'free_shipping_over': group.seller.free_shipping_over,
+            } for group in sellers],
+            'shipping_fee': sum(group.shipping_fee for group in sellers),
+            'total_price': f'{sum(group.total_price for group in sellers):.2f}',
         })
 
     def get(self, request):
