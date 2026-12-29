@@ -21,6 +21,8 @@ export default defineConfig({
   
   // Build configuration
   build: {
+    // 글꼴 조각을 CSS에 넣으면 쓰지 않는 글자까지 처음에 다 내려받게 됨
+    assetsInlineLimit: file => (file.endsWith('.woff2') ? false : undefined),
     outDir: 'dist',
     sourcemap: true,
     rollupOptions: {

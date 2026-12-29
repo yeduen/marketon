@@ -38,9 +38,9 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, received, onChange }) => {
   }
 
   return (
-    <article className="shop__order">
+    <article className={`shop__order status--${order.status}`}>
       <header>
-        <strong className={`shop__status shop__status--${order.status}`}>{order.status_label}</strong>
+        <strong className="shop__status">{order.status_label}</strong>
         <small>
           {new Date(order.created_at).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })} 주문 {order.order_number}
         </small>

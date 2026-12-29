@@ -20,8 +20,14 @@ import '@ionic/react/css/text-transformation.css'
 import '@ionic/react/css/flex-utils.css'
 import '@ionic/react/css/display.css'
 
+/* 글꼴. 화면에 나온 글자가 든 조각만 내려받음 */
+import '@fontsource/do-hyeon'
+import '@fontsource/ibm-plex-sans-kr/400.css'
+import '@fontsource/ibm-plex-sans-kr/700.css'
+
 /* Theme variables */
 import './theme/variables.css'
+import './theme/season.css'
 
 setupIonicReact()
 

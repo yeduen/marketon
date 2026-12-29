@@ -7,11 +7,12 @@ import SellerManager from '@/components/SellerManager'
 import WebNavigation from '@/components/WebNavigation'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCategories } from '@/contexts/CategoriesContext'
+import { categoryStyle } from '@/utils/color'
 import { getErrorMessage } from '@/utils/errors'
 import '@/theme/dialog.css'
 import './AdminPage.css'
 
-const emptyForm = { name: '', description: '', emoji: '', color: '#4CAF50', order: '' }
+const emptyForm = { name: '', description: '', emoji: '', color: '#27804A', order: '' }
 
 const AdminPage: React.FC = () => {
   const { state } = useAuth()
@@ -117,8 +118,8 @@ const AdminPage: React.FC = () => {
 
             <div className="admin-page__grid">
               {categories.map((category) => (
-                <article key={category.id} className="admin-page__card">
-                  <span className="admin-page__emoji" style={{ backgroundColor: category.color }} aria-hidden="true">
+                <article key={category.id} className="admin-page__card" style={categoryStyle(category.color)}>
+                  <span className="admin-page__emoji" aria-hidden="true">
                     {category.emoji}
                   </span>
                   <div className="admin-page__info">

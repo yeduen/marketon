@@ -1,23 +1,19 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { IonContent, IonPage } from '@ionic/react'
-import '@fontsource/jua'
 import { productsApi, type Product } from '@/api/products'
-import ProductImage from '@/components/ProductImage'
+import ProductCard from '@/components/ProductCard'
 import WebNavigation from '@/components/WebNavigation'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCategories } from '@/contexts/CategoriesContext'
 import { useLoginModal } from '@/contexts/LoginModalContext'
-import { formatPrice } from '@/utils/format'
+import { categoryStyle } from '@/utils/color'
 import './HomePage.css'
 
-const NEW_SIZE = 5
-const BOARD_SIZE = 8
-
-const hasPhoto = (product: Product) => !!(product.images?.length || product.image_url)
+const NEW_SIZE = 10
 
 const HomePage: React.FC = () => {
-  const { categories } = useCategories()
+  const { categories, status: categoriesStatus } = useCategories()
   const { state } = useAuth()
   const { openRegister } = useLoginModal()
   const [products, setProducts] = useState<Product[]>([])
@@ -27,7 +23,7 @@ const HomePage: React.FC = () => {
   useEffect(() => {
     let cancelled = false
     setStatus('loading')
-    productsApi.list({ page_size: 20, ordering: '-created_at', is_active: true })
+    productsApi.list({ page_size: NEW_SIZE, ordering: '-created_at', is_active: true })
       .then((data) => {
         if (cancelled) return
         setProducts(data.results)
@@ -39,16 +35,28 @@ const HomePage: React.FC = () => {
     return () => { cancelled = true }
   }, [reloadCount])
 
-  // 위에는 사진이 있고 살 수 있는 새 상품을, 가격표에는 나머지를 보여줌
-  const fresh = products.filter(product => hasPhoto(product) && product.stock > 0).slice(0, NEW_SIZE)
-  const board = products.filter(product => !fresh.includes(product)).slice(0, BOARD_SIZE)
-
   return (
     <IonPage>
       <WebNavigation />
 
       <IonContent>
         <div className="home">
+          {!(categoriesStatus === 'error' || (categoriesStatus === 'ready' && categories.length === 0)) && (
+            <nav className="home-bands" aria-label="카테고리">
+              {categories.map((category) => (
+                <Link
+                  key={category.id}
+                  to={`/categories/${encodeURIComponent(category.name)}`}
+                  style={categoryStyle(category.color)}
+                >
+                  <span className="season-circle" aria-hidden="true">{category.emoji || '🌱'}</span>
+                  <strong className="title-font">{category.name}</strong>
+                  <small>{category.description}</small>
+                </Link>
+              ))}
+            </nav>
+          )}
+
           <header className="home-intro">
             <h1>농부가 값을 매기는 시장</h1>
             <p>키운 사람이 직접 가격을 정하고, 여러 유통 단계 없이 소비자와 바로 만납니다.</p>
@@ -65,56 +73,20 @@ const HomePage: React.FC = () => {
             <div className="home-message"><p>아직 올라온 상품이 없습니다. 곧 첫 상품을 만나보실 수 있습니다.</p></div>
           )}
 
-          {(status === 'loading' || fresh.length > 0) && (
+          {(status === 'loading' || products.length > 0) && (
             <section className="home-new" aria-busy={status === 'loading'}>
               <h2>새로 올라온 상품</h2>
-              <ul>
-                {status === 'loading' && fresh.length === 0
-                  ? Array.from({ length: NEW_SIZE }, (_, index) => <li key={index} className="home-new__empty" />)
-                  : fresh.map((product) => (
-                    <li key={product.id}>
-                      <Link to={`/products/${product.id}`}>
-                        <ProductImage product={product} />
-                        <span>{product.name}</span>
-                        <strong>{formatPrice(product.price)}</strong>
-                      </Link>
-                    </li>
-                  ))}
-              </ul>
-            </section>
-          )}
-
-          {categories.length > 0 && (
-            <nav className="home-categories" aria-label="카테고리">
-              {categories.map((category) => (
-                <Link key={category.id} to={`/categories/${encodeURIComponent(category.name)}`}>
-                  <span aria-hidden="true">{category.emoji}</span>
-                  {category.name}
-                </Link>
-              ))}
-            </nav>
-          )}
-
-          {board.length > 0 && (
-            <section className="home-board">
-              <h2>이런 상품도 있어요</h2>
-              <ul>
-                {board.map((product) => (
-                  <li key={product.id}>
-                    <Link to={`/products/${product.id}`}>
-                      <span>{product.name}</span>
-                      <i aria-hidden="true" />
-                      <strong>{product.stock > 0 ? formatPrice(product.price) : '품절'}</strong>
-                    </Link>
-                  </li>
-                ))}
+              <ul className="product-grid-list">
+                {status === 'loading' && products.length === 0
+                  ? Array.from({ length: 5 }, (_, index) => <li key={index} className="home-new__empty" />)
+                  : products.map(product => <li key={product.id}><ProductCard product={product} /></li>)}
               </ul>
             </section>
           )}
 
           <section className="home-story">
             <div>
-              <blockquote>10살 때부터 밭에서 자랐습니다. 정직하게 흘린 농부의 땀방울이 제값을 받는 세상을 만들고 싶습니다.</blockquote>
+              <blockquote className="title-font">10살 때부터 밭에서 자랐습니다. 정직하게 흘린 농부의 땀방울이 제값을 받는 세상을 만들고 싶습니다.</blockquote>
               <p>마켓온을 만드는 농가의 아들</p>
               <Link to="/about">마켓온 이야기 읽기</Link>
             </div>

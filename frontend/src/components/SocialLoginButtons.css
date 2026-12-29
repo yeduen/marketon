@@ -63,7 +63,4 @@
 .social-login__card {
   max-width: 480px;
   margin: 5vh auto;
-  --ion-color-primary: var(--primary-color);
-  --ion-color-primary-shade: var(--primary-dark);
-  --ion-color-primary-tint: var(--primary-light);
 }

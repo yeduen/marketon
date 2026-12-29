@@ -38,10 +38,10 @@ const roadmap = [
 ]
 
 const CardGrid: React.FC<{ items: typeof values }> = ({ items }) => (
-  <div className="about-grid">
+  <div className="about-grid season-cycle">
     {items.map((item) => (
       <div key={item.title} className="about-card">
-        <div className="about-card__icon" aria-hidden="true">{item.icon}</div>
+        <div className="about-card__icon season-circle" aria-hidden="true">{item.icon}</div>
         <h3>{item.title}</h3>
         <p>{item.text}</p>
       </div>
@@ -126,7 +126,7 @@ const AboutPage: React.FC = () => {
         <section className="about-section">
           <h2>📅 앞으로의 계획</h2>
           <p>충청북도 제천에서 시작해 전국 산지로 넓혀 갑니다</p>
-          <ol className="about-timeline">
+          <ol className="about-timeline season-cycle">
             {roadmap.map((item) => (
               <li key={item.period}>
                 <div className="about-card">

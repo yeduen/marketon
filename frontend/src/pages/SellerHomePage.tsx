@@ -37,7 +37,7 @@ const SellerHomePage: React.FC = () => {
         <ul className="seller__todo">
           {todos.map(({ key, title, hint, path }) => (
             <li key={key}>
-              <Link to={path} className={summary[key] > 0 ? 'seller__waiting' : undefined}>
+              <Link to={path} className={`status--${key}${summary[key] > 0 ? ' seller__waiting' : ''}`}>
                 <div><span>{title}</span><small>{hint}</small></div>
                 <strong>{summary[key]}{key === 'sold_out' ? '개' : '건'}</strong>
               </Link>

@@ -1,14 +1,7 @@
 .product-form {
-  max-width: 760px;
+  max-width: 47.5rem;
   margin: 0 auto;
   padding: var(--spacing-xl) var(--spacing-md);
-}
-
-.product-form,
-.product-manage {
-  --ion-color-primary: var(--primary-color);
-  --ion-color-primary-shade: var(--primary-dark);
-  --ion-color-primary-tint: var(--primary-light);
 }
 
 .product-form h1 {
