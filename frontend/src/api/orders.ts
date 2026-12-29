@@ -1,196 +1,70 @@
 import { httpClient } from './http'
-import { Product } from './products'
 
-// Types
+export type OrderStatus = 'received' | 'preparing' | 'shipped' | 'delivered' | 'cancelled'
+
 export interface OrderItem {
   id: number
-  product: Product
+  /** 상품이 삭제되면 null */
+  product: number | null
+  name: string
+  price: string
   quantity: number
-  unit_price: number
-  total_price: number
 }
 
 export interface Order {
   id: number
   order_number: string
-  status: 'pending' | 'confirmed' | 'processing' | 'shipped' | 'delivered' | 'cancelled'
+  status: OrderStatus
+  status_label: string
+  seller: string | null
   items: OrderItem[]
-  total_items: number
-  total_amount: number
-  shipping_address: string
-  payment_method: string
-  payment_status: 'pending' | 'paid' | 'failed' | 'refunded'
+  total_price: string
+  recipient: string
+  phone: string
+  postal_code: string
+  address: string
+  address_detail: string
+  memo: string
   created_at: string
-  updated_at: string
-  estimated_delivery_date?: string
+  can_cancel: boolean
+  /** 판매자와 관리자가 넘길 수 있는 다음 단계 */
+  next_status: { value: OrderStatus; label: string } | null
 }
 
-export interface CreateOrderRequest {
-  items: Array<{
-    product_id: number
-    quantity: number
-  }>
-  shipping_address: string
-  payment_method: string
-  notes?: string
+export interface OrderRequest {
+  recipient: string
+  phone: string
+  postal_code: string
+  address: string
+  address_detail: string
+  memo: string
+  /** 화면에서 본 금액. 서버의 금액과 다르면 주문되지 않음 */
+  expected_total: string
 }
 
 export interface OrderListResponse {
   count: number
-  next: string | null
-  previous: string | null
   results: Order[]
 }
 
-export interface OrderListParams {
-  page?: number
-  page_size?: number
-  status?: Order['status']
-  ordering?: string
-  date_from?: string
-  date_to?: string
-}
-
-export interface OrderStatusUpdateRequest {
-  status: Order['status']
-}
-
-// API Functions
 export const ordersApi = {
-  /**
-   * 주문 생성
-   */
-  create: async (data: CreateOrderRequest): Promise<Order> => {
-    try {
-      const response = await httpClient.post<Order>('/orders/', data)
-      return response.data
-    } catch (error) {
-      console.error('Order create API error:', error)
-      throw error
-    }
+  /** 장바구니에 담긴 것을 모두 주문함. 판매자마다 주문이 하나씩 만들어짐 */
+  async create(data: OrderRequest): Promise<Order[]> {
+    return (await httpClient.post('/orders/', data)).data
   },
 
-  /**
-   * 장바구니에서 주문 생성
-   */
-  createFromCart: async (data: Omit<CreateOrderRequest, 'items'>): Promise<Order> => {
-    try {
-      const response = await httpClient.post<Order>('/orders/from-cart/', data)
-      return response.data
-    } catch (error) {
-      console.error('Order create from cart API error:', error)
-      throw error
-    }
+  /** received이면 나에게 들어온 주문(관리자는 전체), 아니면 내가 산 주문 */
+  async list(page: number, received: boolean): Promise<OrderListResponse> {
+    return (await httpClient.get(received ? '/orders/received/' : '/orders/', { params: { page } })).data
   },
 
-  /**
-   * 주문 목록 조회 (주문 내역)
-   */
-  list: async (params?: OrderListParams): Promise<OrderListResponse> => {
-    try {
-      const searchParams = new URLSearchParams()
-      
-      if (params?.page) searchParams.append('page', params.page.toString())
-      if (params?.page_size) searchParams.append('page_size', params.page_size.toString())
-      if (params?.status) searchParams.append('status', params.status)
-      if (params?.ordering) searchParams.append('ordering', params.ordering)
-      if (params?.date_from) searchParams.append('date_from', params.date_from)
-      if (params?.date_to) searchParams.append('date_to', params.date_to)
-
-      const queryString = searchParams.toString()
-      const url = `/orders/${queryString ? `?${queryString}` : ''}`
-      
-      const response = await httpClient.get<OrderListResponse>(url)
-      return response.data
-    } catch (error) {
-      console.error('Orders list API error:', error)
-      throw error
-    }
+  async cancel(id: number): Promise<Order> {
+    return (await httpClient.post(`/orders/${id}/cancel/`)).data
   },
 
-  /**
-   * 주문 상세 조회
-   */
-  detail: async (id: number): Promise<Order> => {
-    try {
-      const response = await httpClient.get<Order>(`/orders/${id}/`)
-      return response.data
-    } catch (error) {
-      console.error('Order detail API error:', error)
-      throw error
-    }
+  async setStatus(id: number, status: OrderStatus): Promise<Order> {
+    return (await httpClient.post(`/orders/${id}/status/`, { status })).data
   },
-
-  /**
-   * 주문 번호로 조회
-   */
-  getByOrderNumber: async (orderNumber: string): Promise<Order> => {
-    try {
-      const response = await httpClient.get<Order>(`/orders/by-number/${orderNumber}/`)
-      return response.data
-    } catch (error) {
-      console.error('Order get by number API error:', error)
-      throw error
-    }
-  },
-
-  /**
-   * 주문 상태 변경
-   */
-  updateStatus: async (id: number, data: OrderStatusUpdateRequest): Promise<Order> => {
-    try {
-      const response = await httpClient.patch<Order>(`/orders/${id}/status/`, data)
-      return response.data
-    } catch (error) {
-      console.error('Order update status API error:', error)
-      throw error
-    }
-  },
-
-  /**
-   * 주문 취소
-   */
-  cancel: async (id: number, reason?: string): Promise<Order> => {
-    try {
-      const response = await httpClient.post<Order>(`/orders/${id}/cancel/`, { reason })
-      return response.data
-    } catch (error) {
-      console.error('Order cancel API error:', error)
-      throw error
-    }
-  },
-
-  /**
-   * 최근 주문 조회
-   */
-  recent: async (limit: number = 5): Promise<Order[]> => {
-    try {
-      const response = await httpClient.get<Order[]>(`/orders/recent/?limit=${limit}`)
-      return response.data
-    } catch (error) {
-      console.error('Recent orders API error:', error)
-      throw error
-    }
-  },
-
-  /**
-   * 주문 통계
-   */
-  statistics: async (period?: 'week' | 'month' | 'year'): Promise<{
-    total_orders: number
-    total_amount: number
-    status_breakdown: Record<Order['status'], number>
-    recent_orders: Order[]
-  }> => {
-    try {
-      const url = `/orders/statistics/${period ? `?period=${period}` : ''}`
-      const response = await httpClient.get(url)
-      return response.data
-    } catch (error) {
-      console.error('Order statistics API error:', error)
-      throw error
-    }
-  }
 }
 
 export default ordersApi

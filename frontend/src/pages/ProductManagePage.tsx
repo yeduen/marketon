@@ -47,9 +47,12 @@ const ProductManagePage: React.FC = () => {
         <div className="product-manage">
           <div className="product-manage__title">
             <h1>{admin ? '전체 상품 관리' : '내 상품 관리'} <small>{total}개</small></h1>
+            <div>
+            <IonButton fill="outline" onClick={() => navigate('/orders/received')}>{admin ? '전체 주문' : '들어온 주문'}</IonButton>
             <IonButton onClick={() => navigate('/products/new')}>
               <IonIcon icon={add} slot="start" /> 상품 등록
             </IonButton>
+            </div>
           </div>
 
           <ul>

@@ -1,0 +1,52 @@
+from rest_framework import serializers
+
+from apps.users.phone import PhoneSerializer
+
+from .models import Order, OrderItem
+
+
+class OrderItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OrderItem
+        fields = ['id', 'product', 'name', 'price', 'quantity']
+        read_only_fields = fields
+
+
+class OrderSerializer(serializers.ModelSerializer):
+    items = OrderItemSerializer(many=True, read_only=True)
+    status_label = serializers.CharField(source='get_status_display', read_only=True)
+    seller = serializers.CharField(source='seller.username', default=None, read_only=True)
+    can_cancel = serializers.SerializerMethodField()
+    next_status = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Order
+        fields = ['id', 'order_number', 'status', 'status_label', 'seller', 'items', 'total_price',
+                  'recipient', 'phone', 'postal_code', 'address', 'address_detail', 'memo',
+                  'created_at', 'can_cancel', 'next_status']
+        read_only_fields = fields
+
+    def get_can_cancel(self, obj):
+        return obj.can_be_cancelled_by(self.context['request'].user)
+
+    def get_next_status(self, obj):
+        """판매자와 관리자가 넘길 수 있는 다음 단계. 없으면 null"""
+        following = Order.NEXT_STATUS.get(obj.status)
+        if following is None or not obj.is_handled_by(self.context['request'].user):
+            return None
+        return {'value': following.value, 'label': following.label}
+
+
+class OrderCreateSerializer(PhoneSerializer):
+    recipient = serializers.CharField(max_length=50)
+    postal_code = serializers.RegexField(
+        r'^[0-9]{5}\Z', error_messages={'invalid': '우편번호는 숫자 5자리입니다.'})
+    address = serializers.CharField(max_length=200)
+    address_detail = serializers.CharField(max_length=100, allow_blank=True, default='')
+    memo = serializers.CharField(max_length=100, allow_blank=True, default='')
+    # 화면에서 본 금액. 그 사이 가격이나 장바구니가 바뀌었으면 주문하지 않음
+    expected_total = serializers.DecimalField(max_digits=14, decimal_places=2)
+
+
+class OrderStatusSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=Order.Status.choices)

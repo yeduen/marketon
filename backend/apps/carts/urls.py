@@ -5,6 +5,6 @@ app_name = 'carts'
 
 urlpatterns = [
     path('', views.CartView.as_view(), name='cart'),
-    path('add/', views.CartAddView.as_view(), name='cart_add'),
-    path('remove/<int:pk>/', views.CartRemoveView.as_view(), name='cart_remove'),
+    path('items/', views.CartItemListView.as_view(), name='item_list'),
+    path('items/<int:pk>/', views.CartItemView.as_view(), name='item_detail'),
 ]

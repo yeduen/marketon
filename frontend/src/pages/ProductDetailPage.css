@@ -75,3 +75,17 @@
   gap: 0.5rem;
   --ion-color-primary: var(--primary-color);
 }
+
+.product-detail__buy {
+  --ion-color-primary: var(--primary-color);
+  --ion-color-primary-shade: var(--primary-dark);
+  --ion-color-primary-tint: var(--primary-light);
+}
+
+.product-detail__buy > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1rem 0 0.5rem;
+  font-size: 1.2rem;
+}

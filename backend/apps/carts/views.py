@@ -1,45 +1,71 @@
-from django.shortcuts import render
-from rest_framework import status
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+from rest_framework.exceptions import ValidationError
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.products.models import Product
 
-# Create your views here.
+from .models import CartItem
+from .serializers import CartAddSerializer, CartItemSerializer
+
+
+def check_problem(item):
+    if item.problem:
+        raise ValidationError({'detail': item.problem})
 
 
 class CartView(APIView):
+    """내 장바구니. 담기·수량 변경·삭제도 모두 바뀐 장바구니 전체를 돌려줌"""
+    permission_classes = [IsAuthenticated]
+
+    def cart_response(self):
+        items = list(
+            self.request.user.cart_items.select_related('product__created_by').prefetch_related('product__images'))
+        return Response({
+            'items': CartItemSerializer(items, many=True, context={'request': self.request}).data,
+            'total_price': f'{sum(item.total_price for item in items):.2f}',
+        })
+
     def get(self, request):
-        # Mock cart view response
-        return Response({
-            'message': 'Cart view endpoint - Mock implementation',
-            'cart': {
-                'items': [
-                    {'id': 1, 'name': 'Mock Cart Item 1', 'quantity': 2, 'price': 10000},
-                    {'id': 2, 'name': 'Mock Cart Item 2', 'quantity': 1, 'price': 20000},
-                ],
-                'total': 40000
-            }
-        }, status=status.HTTP_200_OK)
+        return self.cart_response()
 
 
-class CartAddView(APIView):
+class CartItemListView(CartView):
+    http_method_names = ['post', 'options']
+
     def post(self, request):
-        # Mock cart add response
-        return Response({
-            'message': 'Cart add endpoint - Mock implementation',
-            'added_item': {
-                'id': 3,
-                'name': 'New Mock Item',
-                'quantity': 1,
-                'price': 15000
-            }
-        }, status=status.HTTP_200_OK)
+        serializer = CartAddSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        product = get_object_or_404(Product, pk=serializer.validated_data['product_id'], is_active=True)
+        with transaction.atomic():
+            # 이미 담은 상품이면 수량을 더함
+            item, created = CartItem.objects.get_or_create(
+                user=request.user, product=product, defaults={'quantity': serializer.validated_data['quantity']})
+            if not created:
+                already = item.quantity
+                item.quantity += serializer.validated_data['quantity']
+                if already <= product.stock < item.quantity:
+                    raise ValidationError(
+                        {'detail': f'재고가 {product.stock}개인데 이미 {already}개를 담아 더 담을 수 없습니다.'})
+            check_problem(item)
+            item.save()
+        return self.cart_response()
 
 
-class CartRemoveView(APIView):
+class CartItemView(CartView):
+    http_method_names = ['patch', 'delete', 'options']
+
+    def patch(self, request, pk):
+        item = get_object_or_404(request.user.cart_items.select_related('product'), pk=pk)
+        serializer = CartItemSerializer(item, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        item.quantity = serializer.validated_data['quantity']
+        check_problem(item)
+        item.save()
+        return self.cart_response()
+
     def delete(self, request, pk):
-        # Mock cart remove response
-        return Response({
-            'message': f'Cart remove endpoint - Mock implementation for item {pk}',
-            'removed_item_id': pk
-        }, status=status.HTTP_200_OK)
+        get_object_or_404(request.user.cart_items, pk=pk).delete()
+        return self.cart_response()

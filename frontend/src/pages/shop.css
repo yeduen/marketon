@@ -1,0 +1,175 @@
+/* 장바구니, 주문하기, 주문 내역이 함께 쓰는 모양 */
+.shop {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--spacing-xl) var(--spacing-md);
+  --ion-color-primary: var(--primary-color);
+  --ion-color-primary-shade: var(--primary-dark);
+  --ion-color-primary-tint: var(--primary-light);
+}
+
+.shop__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+.shop h1 {
+  margin: 0;
+  font-weight: 700;
+}
+
+.shop h2 {
+  margin: var(--spacing-xl) 0 var(--spacing-sm);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+}
+
+.shop a {
+  color: var(--primary-color);
+}
+
+.shop ul {
+  margin: var(--spacing-md) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop__item {
+  display: grid;
+  grid-template-columns: 88px 1fr auto auto;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md) 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.shop .shop__photo {
+  height: 66px;
+  text-decoration: none;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-xs);
+}
+
+.shop__item > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.shop__item .shop__name {
+  display: block;
+  color: var(--text-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.shop__problem {
+  display: block;
+  color: #c62828;
+}
+
+.shop__amount {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 11rem;
+  font-weight: 700;
+}
+
+.shop__total {
+  display: flex;
+  justify-content: space-between;
+  margin: var(--spacing-lg) 0;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+}
+
+.shop__total span:last-child {
+  color: var(--primary-color);
+}
+
+.shop__line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: var(--spacing-xs) 0;
+}
+
+.shop__notice {
+  padding: 0.75rem var(--spacing-md);
+  border-radius: var(--radius-md);
+  background: #fff8e1;
+  color: #5d4300;
+}
+
+.shop__notice--done {
+  background: #e8f5e9;
+  color: var(--primary-dark);
+}
+
+.shop__empty {
+  padding: var(--spacing-2xl) 0;
+  text-align: center;
+}
+
+.shop__order {
+  margin-bottom: var(--spacing-lg);
+  padding: var(--spacing-md);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.shop__order header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-xs) var(--spacing-md);
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.shop__order small,
+.shop__item small {
+  color: var(--text-secondary);
+}
+
+.shop__status {
+  color: var(--primary-color);
+}
+
+.shop__status--cancelled {
+  color: var(--text-secondary);
+}
+
+.shop__order address {
+  margin-top: var(--spacing-sm);
+  color: var(--text-secondary);
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+
+.shop__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--spacing-xs);
+}
+
+@media (max-width: 600px) {
+  .shop__item {
+    grid-template-columns: auto 1fr;
+  }
+
+  .shop .shop__photo {
+    width: 72px;
+    height: 54px;
+  }
+
+  .shop__amount {
+    min-width: 0;
+  }
+}
