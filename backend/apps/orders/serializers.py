@@ -21,7 +21,7 @@ class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)
     status_label = serializers.SerializerMethodField()
     courier_label = serializers.CharField(source='get_courier_display', read_only=True)
-    seller = serializers.CharField(source='seller.username', default=None, read_only=True)
+    seller = serializers.CharField(source='seller.shop_label', default=None, read_only=True)
     can_cancel = serializers.SerializerMethodField()
     next_status = serializers.SerializerMethodField()
     payment_method = serializers.CharField(source='payment.method', default='', read_only=True)

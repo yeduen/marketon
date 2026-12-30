@@ -5,6 +5,7 @@ import { productsApi, type Product } from '@/api/products'
 import AddToCart from '@/components/AddToCart'
 import DeleteProductButton from '@/components/DeleteProductButton'
 import ProductImage from '@/components/ProductImage'
+import SellerCard from '@/components/SellerCard'
 import PageContent from '@/components/PageContent'
 import WebNavigation from '@/components/WebNavigation'
 import { useCategoryLook } from '@/contexts/CategoriesContext'
@@ -53,6 +54,10 @@ const ProductDetail: React.FC<{ product: Product }> = ({ product }) => {
           )}
           <h1>{product.name}</h1>
           <p className="product-detail__price title-font">{formatPrice(product.price)}</p>
+          <p className="product-detail__seller">
+            판매자 <Link to={`/sellers/${product.seller.id}`}>{product.seller.name}</Link>
+            {product.seller.region && <span> {product.seller.region}</span>}
+          </p>
           <p>배송비 {describeShipping(product)}</p>
           <p>{product.stock > 0 ? `재고 ${product.stock}개 남음` : '품절'}</p>
           <AddToCart product={product} />
@@ -61,6 +66,20 @@ const ProductDetail: React.FC<{ product: Product }> = ({ product }) => {
           <p className="product-detail__description">{product.description || '등록된 설명이 없습니다.'}</p>
         </div>
       </div>
+
+      {!!product.detail?.length && (
+        <section className="product-detail__page">
+          <h2>상세 정보</h2>
+          {product.detail.map(({ id, text, image_url }) => (image_url
+            ? <img key={id} src={image_url} alt="" loading="lazy" />
+            : <p key={id}>{text}</p>))}
+        </section>
+      )}
+
+      <section>
+        <h2>판매자</h2>
+        <SellerCard seller={product.seller} />
+      </section>
     </div>
   )
 }

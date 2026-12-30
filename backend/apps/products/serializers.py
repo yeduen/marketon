@@ -2,6 +2,7 @@ from django.db import transaction
 from django.db.models import Max
 from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
+from .detail import DetailField, save_detail
 from .models import Category, Product, ProductImage
 
 
@@ -79,6 +80,7 @@ class ProductSerializer(serializers.ModelSerializer):
     main_image = ProductImageSerializer(read_only=True)
     image_count = serializers.ReadOnlyField()
     created_by = serializers.SerializerMethodField()
+    seller = serializers.ReadOnlyField(source='created_by.shop')
     can_edit = serializers.SerializerMethodField()
     shipping_fee = serializers.ReadOnlyField(source='created_by.shipping_fee')
     free_shipping_over = serializers.ReadOnlyField(source='created_by.free_shipping_over')
@@ -87,7 +89,7 @@ class ProductSerializer(serializers.ModelSerializer):
         model = Product
         fields = [
             'id', 'name', 'description', 'price', 'category', 'stock',
-            'is_active', 'created_by', 'can_edit', 'created_at', 'updated_at',
+            'is_active', 'created_by', 'seller', 'can_edit', 'created_at', 'updated_at',
             'image_url', 'images', 'main_image', 'image_count', 'shipping_fee', 'free_shipping_over'
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
@@ -103,10 +105,18 @@ class ProductSerializer(serializers.ModelSerializer):
         return user.is_staff or obj.created_by_id == user.id
 
 
+class ProductDetailSerializer(ProductSerializer):
+    """상품 하나를 볼 때만 내려주는 상세페이지까지 포함"""
+    detail = DetailField(read_only=True)
+
+    class Meta(ProductSerializer.Meta):
+        fields = ProductSerializer.Meta.fields + ['detail']
+
+
 class ProductWriteMixin:
     """생성·수정 응답을 조회 응답과 같은 형식으로 반환 (id, 이미지 URL 포함)"""
     def to_representation(self, instance):
-        return ProductSerializer(instance, context=self.context).data
+        return ProductDetailSerializer(instance, context=self.context).data
 
     def validate_category(self, value):
         # 이미 없어진 카테고리의 상품도 다른 내용은 고칠 수 있도록, 바뀌지 않았으면 통과
@@ -119,22 +129,32 @@ class ProductWriteMixin:
 class ProductCreateSerializer(ProductWriteMixin, serializers.ModelSerializer):
     """상품 생성 시리얼라이저"""
     images = ProductImageCreateSerializer(many=True, required=False)
+    detail = DetailField(required=False)
     description = serializers.CharField(required=False, allow_blank=True)
 
     class Meta:
         model = Product
         fields = [
             'name', 'description', 'price', 'category', 'stock', 
-            'is_active', 'images'
+            'is_active', 'images', 'detail'
         ]
         extra_kwargs = {'price': {'min_value': 0}}
 
+    def validate(self, attrs):
+        user = self.context['request'].user
+        if not user.is_staff and not user.shop_name:
+            raise serializers.ValidationError({'detail': ['상점 이름을 먼저 정해주세요.']})
+        return attrs
+
+    @transaction.atomic
     def create(self, validated_data):
         images_data = validated_data.pop('images', [])
+        detail = validated_data.pop('detail', [])
         validated_data['created_by'] = self.context['request'].user
         
         # 상품 생성
         product = Product.objects.create(**validated_data)
+        save_detail(product, detail)
         
         # 이미지들 생성
         for i, image_data in enumerate(images_data):
@@ -151,23 +171,28 @@ class ProductCreateSerializer(ProductWriteMixin, serializers.ModelSerializer):
 class ProductUpdateSerializer(ProductWriteMixin, serializers.ModelSerializer):
     """상품 수정 시리얼라이저"""
     images = ProductImageCreateSerializer(many=True, required=False)
+    detail = DetailField(required=False)
     description = serializers.CharField(required=False, allow_blank=True)
 
     class Meta:
         model = Product
         fields = [
             'name', 'description', 'price', 'category', 'stock', 
-            'is_active', 'images'
+            'is_active', 'images', 'detail'
         ]
         extra_kwargs = {'price': {'min_value': 0}}
 
+    @transaction.atomic
     def update(self, instance, validated_data):
         images_data = validated_data.pop('images', None)
+        detail = validated_data.pop('detail', None)
         
         # 상품 정보 업데이트
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
         instance.save()
+        if detail is not None:
+            save_detail(instance, detail)
         
         # 이미지 업데이트 (기존 이미지 모두 삭제 후 새로 생성)
         if images_data is not None:

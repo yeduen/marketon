@@ -10,9 +10,9 @@ ITEMS_URL = '/api/carts/items/'
 class CartTests(APITestCase):
     def setUp(self):
         users = get_user_model().objects
-        self.seller = users.create_user('seller', 'seller@example.com')
+        self.seller = users.create_user('seller', 'seller@example.com', shop_name='해뜰 농장')
         self.buyer = users.create_user('buyer', 'buyer@example.com')
-        self.other = users.create_user('other', 'other@example.com')
+        self.other = users.create_user('other', 'other@example.com', shop_name='푸른 농장')
         self.potato = self.make_product('감자', 4000, 5)
         self.client.force_authenticate(self.buyer)
 
@@ -74,9 +74,9 @@ class CartTests(APITestCase):
         cart = self.add().data
         potato_id = cart['items'][1]['id']
         self.assertEqual(cart['sellers'], [
-            {'seller': 'other', 'item_ids': [cart['items'][0]['id']], 'items_price': '100000.00',
+            {'seller': '푸른 농장', 'item_ids': [cart['items'][0]['id']], 'items_price': '100000.00',
              'shipping_fee': 2500, 'free_shipping_over': None},
-            {'seller': 'seller', 'item_ids': [potato_id], 'items_price': '4000.00',
+            {'seller': '해뜰 농장', 'item_ids': [potato_id], 'items_price': '4000.00',
              'shipping_fee': 3000, 'free_shipping_over': 8000}])
         self.assertEqual((cart['shipping_fee'], cart['total_price']), (5500, '109500.00'))
 

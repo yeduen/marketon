@@ -9,6 +9,20 @@ export interface ProductImageInfo {
   is_main: boolean
 }
 
+/** 상품마다 함께 보여주는 판매자 정보 */
+export interface ProductSeller {
+  id: number
+  name: string
+  region: string
+}
+
+/** 상세페이지의 한 칸. 사진이면 image_url이 있고, 글이면 null */
+export interface DetailBlockInfo {
+  id: number
+  text: string
+  image_url: string | null
+}
+
 export interface Product {
   id: number
   name: string
@@ -21,6 +35,9 @@ export interface Product {
   is_active: boolean
   /** 등록한 사람의 아이디. 로그인하지 않으면 null */
   created_by: string | null
+  seller: ProductSeller
+  /** 상품 하나를 불러올 때만 있음 */
+  detail?: DetailBlockInfo[]
   /** 지금 로그인한 사람이 수정·삭제할 수 있는지 */
   can_edit: boolean
   /** 판매자가 정한 배송비와 무료배송 기준 */
@@ -57,6 +74,8 @@ export interface ProductListParams {
   is_active?: boolean
   /** 내가 등록한 상품만 */
   mine?: boolean
+  /** 이 판매자의 상품만 */
+  seller?: number
 }
 
 // API Functions
@@ -76,6 +95,7 @@ export const productsApi = {
       if (params?.is_active !== undefined) searchParams.append('is_active', String(params.is_active))
 
       if (params?.mine) searchParams.append('mine', 'true')
+      if (params?.seller) searchParams.append('seller', String(params.seller))
 
       const queryString = searchParams.toString()
       const url = `/products/${queryString ? `?${queryString}` : ''}`
@@ -121,7 +141,7 @@ export const productsApi = {
     try {
       const response = await httpClient.post<Product>('/products/', data, {
         headers: { 'Content-Type': 'multipart/form-data' },
-        timeout: 60000, // 이미지 업로드는 기본 10초보다 오래 걸릴 수 있음
+        timeout: 180000, // 상세페이지 사진까지 올리면 기본 10초보다 오래 걸릴 수 있음
       })
       return response.data
     } catch (error) {
@@ -136,7 +156,7 @@ export const productsApi = {
   updateWithImages: async (id: number, data: FormData): Promise<Product> => {
     const response = await httpClient.patch<Product>(`/products/${id}/`, data, {
       headers: { 'Content-Type': 'multipart/form-data' },
-      timeout: 60000,
+      timeout: 180000,
     })
     return response.data
   },

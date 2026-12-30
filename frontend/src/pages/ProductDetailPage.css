@@ -97,6 +97,40 @@
   white-space: pre-line;
 }
 
+.product-detail__seller a {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.product-detail__seller span {
+  color: var(--text-secondary);
+}
+
+/* 판매자가 만든 상세페이지. 나눠 올린 긴 사진이 끊겨 보이지 않게 사진끼리는 붙임 */
+.product-detail__page {
+  max-width: 54rem;
+  margin: 3rem auto 0;
+}
+
+.product-detail__page h2 {
+  padding-bottom: 0.75rem;
+  border-bottom: 3px solid var(--category);
+}
+
+.product-detail__page img {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.product-detail__page p {
+  margin: 1.75rem 0;
+  font-size: 1.2rem;
+  line-height: 1.8;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 .product-detail__status {
   padding: 4rem 1.5rem;
   text-align: center;

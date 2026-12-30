@@ -81,8 +81,8 @@ class PaymentTestCase(APITestCase):
     """결제까지 마친 주문이 필요한 테스트의 공통 준비"""
     def setUp(self):
         users = get_user_model().objects
-        self.seller = users.create_user('seller', 'seller@example.com', is_seller=True)
-        self.seller2 = users.create_user('seller2', 'seller2@example.com', is_seller=True)
+        self.seller = users.create_user('seller', 'seller@example.com', is_seller=True, shop_name='해뜰 농장')
+        self.seller2 = users.create_user('seller2', 'seller2@example.com', is_seller=True, shop_name='푸른 농장')
         self.buyer = users.create_user('buyer', 'buyer@example.com')
         self.other = users.create_user('other', 'other@example.com')
         self.admin = users.create_user('boss', 'boss@example.com', is_staff=True)
@@ -186,7 +186,7 @@ class PaymentTests(PaymentTestCase):
 
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual([(o['seller'], o['total_price'], o['payment_method']) for o in response.data],
-                         [('seller', '8000.00', '카드'), ('seller2', '12000.00', '카드')])
+                         [('해뜰 농장', '8000.00', '카드'), ('푸른 농장', '12000.00', '카드')])
         self.assertEqual(response.data[0]['receipt_url'], 'https://dashboard.tosspayments.com/receipt/1')
         method, path, body, key = self.toss.calls[0]
         self.assertEqual((method, path, body), ('POST', 'confirm', {

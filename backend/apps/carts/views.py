@@ -27,7 +27,7 @@ class CartView(APIView):
         return Response({
             'items': CartItemSerializer(items, many=True, context={'request': self.request}).data,
             'sellers': [{
-                'seller': group.seller.username,
+                'seller': group.seller.shop_label,
                 'item_ids': [item.id for item in group.items],
                 'items_price': f'{group.items_price:.2f}',
                 'shipping_fee': group.shipping_fee,

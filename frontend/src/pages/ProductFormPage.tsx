@@ -2,9 +2,13 @@ import React, { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { IonButton, IonSpinner } from '@ionic/react'
 import { productsApi, type Product } from '@/api/products'
+import { shopApi, type Shop } from '@/api/shop'
+import DetailEditor, { appendDetail, toBlocks } from '@/components/DetailEditor'
 import ImageUpload, { type ImageFile } from '@/components/ImageUpload'
 import ProductImage from '@/components/ProductImage'
 import SellerLayout from '@/components/SellerLayout'
+import ShopForm from '@/components/ShopForm'
+import { useAuth } from '@/contexts/AuthContext'
 import { useCategories } from '@/contexts/CategoriesContext'
 import { getErrorMessage } from '@/utils/errors'
 import './ProductFormPage.css'
@@ -23,6 +27,7 @@ const ProductForm: React.FC<{ product?: Product }> = ({ product }) => {
   })
   const [isActive, setIsActive] = useState(product?.is_active ?? true)
   const [images, setImages] = useState<ImageFile[]>([])
+  const [detail, setDetail] = useState(() => toBlocks(product?.detail))
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
@@ -54,6 +59,7 @@ const ProductForm: React.FC<{ product?: Product }> = ({ product }) => {
     const data = new FormData()
     Object.entries(form).forEach(([key, value]) => data.append(key, value))
     data.append('is_active', String(isActive))
+    appendDetail(data, detail)
     // DRF 중첩 목록 형식(images[0]image). 수정할 때 사진을 보내지 않으면 기존 사진이 그대로 남음
     images.forEach((image, index) => {
       data.append(`images[${index}]image`, image.file)
@@ -100,8 +106,8 @@ const ProductForm: React.FC<{ product?: Product }> = ({ product }) => {
         </label>
       </div>
       <label>
-        상품 설명
-        <textarea name="description" rows={6} value={form.description} onChange={handleChange} placeholder="산지, 재배 방법, 보관 방법 등을 적어주세요" />
+        짧은 설명
+        <textarea name="description" rows={3} value={form.description} onChange={handleChange} placeholder="사진 옆에 보이는 설명입니다. 산지, 용량, 보관 방법 등을 적어주세요" />
       </label>
       <label className="product-form__check">
         <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
@@ -115,6 +121,7 @@ const ProductForm: React.FC<{ product?: Product }> = ({ product }) => {
         </div>
       ) : null}
       <ImageUpload images={images} onImagesChange={setImages} disabled={saving} />
+      <DetailEditor blocks={detail} onChange={setDetail} disabled={saving} />
 
       {error && <p role="alert" className="product-form__error">{error}</p>}
 
@@ -123,6 +130,37 @@ const ProductForm: React.FC<{ product?: Product }> = ({ product }) => {
         <IonButton type="submit" disabled={saving}>{saving ? '저장 중...' : product ? '수정하기' : '등록하기'}</IonButton>
       </div>
     </form>
+  )
+}
+
+/** 새 상품 등록. 누가 파는지 보여줄 수 있도록 상점 이름부터 정하게 함 (관리자는 '마켓온'으로 보임) */
+const NewProduct: React.FC = () => {
+  const { state } = useAuth()
+  const [shop, setShop] = useState<Shop | null>(null)
+  const [failed, setFailed] = useState(false)
+
+  const load = () => {
+    setFailed(false)
+    shopApi.get().then(setShop).catch(() => setFailed(true))
+  }
+  useEffect(load, [])
+
+  if (state.user?.is_staff || shop?.shop_name) return <ProductForm />
+  if (failed) {
+    return (
+      <div className="product-form__status">
+        <p>상점 정보를 불러오지 못했습니다.</p>
+        <IonButton onClick={load}>다시 시도</IonButton>
+      </div>
+    )
+  }
+  if (!shop) return <div className="product-form__status"><IonSpinner name="crescent" /></div>
+  return (
+    <>
+      <h1>상점 이름을 먼저 정해주세요</h1>
+      <p>구매자가 누가 파는 상품인지 알 수 있어야 상품을 등록할 수 있습니다. 저장하면 바로 상품 등록으로 넘어갑니다.</p>
+      <ShopForm shop={shop} onSaved={setShop} />
+    </>
   )
 }
 
@@ -151,7 +189,7 @@ const ProductFormPage: React.FC = () => {
 
   return (
     <SellerLayout>
-      {!id && <ProductForm key="new" />}
+      {!id && <NewProduct />}
       {id && product && <ProductForm key={product.id} product={product} />}
       {id && !product && (
         <div className="product-form__status">

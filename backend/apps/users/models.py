@@ -35,8 +35,23 @@ class User(AbstractUser):
         blank=True, null=True, validators=[MinValueValidator(1), MaxValueValidator(100_000_000)],
         verbose_name="무료배송 기준 금액", help_text="상품 금액이 이 이상이면 무료배송. 비우면 항상 배송비를 받음")
     
+    # 구매자에게 보여주는 판매자 소개. 사진은 profile_image를 씀
+    shop_name = models.CharField(max_length=30, blank=True, null=True, unique=True, verbose_name="상점 이름")
+    shop_region = models.CharField(max_length=30, blank=True, verbose_name="지역", help_text="예: 전남 나주시")
+    shop_intro = models.TextField(max_length=500, blank=True, verbose_name="소개")
+    
     # Override email field to make it unique
     email = models.EmailField(unique=True)
+    
+    @property
+    def shop_label(self):
+        """구매자에게 보이는 이름. 로그인 아이디는 보여주지 않음"""
+        return self.shop_name or ('마켓온' if self.is_staff else '이름을 정하지 않은 판매자')
+    
+    @property
+    def shop(self):
+        """상품마다 함께 보여주는 판매자 정보"""
+        return {'id': self.pk, 'name': self.shop_label, 'region': self.shop_region}
     
     def shipping_fee_for(self, items_price):
         """이 판매자의 상품을 items_price만큼 살 때 내는 배송비"""

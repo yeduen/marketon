@@ -116,3 +116,14 @@ class ProductImage(models.Model):
                 is_main=True
             ).exclude(id=self.id).update(is_main=False)
         super().save(*args, **kwargs)
+
+
+class ProductDetailBlock(models.Model):
+    """상세페이지의 한 칸. 글이나 사진 하나이며 order 순서대로 보여줌"""
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='detail')
+    text = models.TextField(blank=True)
+    image = models.ImageField(upload_to='products/detail/%Y/%m/', blank=True)
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'id']

@@ -31,6 +31,8 @@ import CheckoutPage from '@/pages/CheckoutPage'
 import { PaymentFailPage, PaymentSuccessPage } from '@/pages/PaymentResultPage'
 import SellerHomePage from '@/pages/SellerHomePage'
 import SellerOrdersPage from '@/pages/SellerOrdersPage'
+import SellerPage from '@/pages/SellerPage'
+import SellerShopPage from '@/pages/SellerShopPage'
 import SellerShippingPage from '@/pages/SellerShippingPage'
 import SellerSettlementPage from '@/pages/SellerSettlementPage'
 import ComingSoonPage from '@/pages/ComingSoonPage'
@@ -72,6 +74,7 @@ const App: React.FC = () => {
           <Route path="/products" element={<ProductListPage />} />
           <Route path="/products/:id" element={<ProductDetailPage />} />
           <Route path="/categories/:name" element={<ProductListPage />} />
+          <Route path="/sellers/:id" element={<SellerPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
@@ -99,6 +102,7 @@ const App: React.FC = () => {
           <Route path="/seller/orders" element={<ProtectedRoute component={SellerOrdersPage} allow={canSell} />} />
           <Route path="/seller/products" element={<ProtectedRoute component={ProductManagePage} allow={canSell} />} />
           <Route path="/seller/products/new" element={<ProtectedRoute component={ProductFormPage} allow={canSell} />} />
+          <Route path="/seller/shop" element={<ProtectedRoute component={SellerShopPage} allow={canSell} />} />
           <Route path="/seller/shipping" element={<ProtectedRoute component={SellerShippingPage} allow={canSell} />} />
           <Route path="/seller/settlement" element={<ProtectedRoute component={SellerSettlementPage} allow={canSell} />} />
           <Route path="/orders/received" element={<MovedTo path="/seller/orders" />} />
