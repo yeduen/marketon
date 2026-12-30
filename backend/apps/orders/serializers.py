@@ -11,10 +11,15 @@ from .models import Order, OrderItem
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
+    can_review = serializers.SerializerMethodField()
+
     class Meta:
         model = OrderItem
-        fields = ['id', 'product', 'name', 'price', 'quantity']
+        fields = ['id', 'product', 'name', 'price', 'quantity', 'can_review']
         read_only_fields = fields
+
+    def get_can_review(self, obj):
+        return obj.can_be_reviewed_by(self.context['request'].user)
 
 
 class OrderSerializer(serializers.ModelSerializer):

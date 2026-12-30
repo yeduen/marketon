@@ -1,3 +1,4 @@
+import type { Page } from '@/hooks/usePagedList'
 import { httpClient } from './http'
 
 /** 서버의 Inquiry.Kind와 맞춤 */
@@ -27,14 +28,9 @@ export interface Inquiry {
   member?: string | null
 }
 
-export interface InquiryListResponse {
-  count: number
-  results: Inquiry[]
-}
-
 export const supportApi = {
   /** 내가 남긴 문의 */
-  async mine(page: number): Promise<InquiryListResponse> {
+  async mine(page: number): Promise<Page<Inquiry>> {
     return (await httpClient.get('/support/inquiries/', { params: { page } })).data
   },
 
@@ -43,7 +39,7 @@ export const supportApi = {
   },
 
   /** 모든 회원의 문의 (관리자) */
-  async all(page: number, answered: boolean): Promise<InquiryListResponse> {
+  async all(page: number, answered: boolean): Promise<Page<Inquiry>> {
     return (await httpClient.get('/support/inquiries/all/', { params: { page, answered } })).data
   },
 

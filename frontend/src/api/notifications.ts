@@ -2,7 +2,7 @@ import { httpClient } from './http'
 
 export interface Notification {
   id: number
-  kind: 'received' | 'shipped' | 'delivered' | 'cancelled' | 'refund' | 'settlement' | 'member' | 'inquiry'
+  kind: 'received' | 'shipped' | 'delivered' | 'cancelled' | 'refund' | 'settlement' | 'member' | 'inquiry' | 'review'
   title: string
   body: string
   /** 누르면 열리는 화면의 주소 */

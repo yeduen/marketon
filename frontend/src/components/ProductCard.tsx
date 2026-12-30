@@ -16,6 +16,7 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
       <span>{product.name}</span>
       <strong>{formatPrice(product.price)}</strong>
       <small>{product.seller.name}</small>
+      {product.rating !== null && <small>★ {product.rating.toFixed(1)} (후기 {product.review_count}개)</small>}
       {product.stock === 0 && <em>품절</em>}
     </Link>
   )

@@ -44,6 +44,8 @@ export interface OrderItem {
   name: string
   price: string
   quantity: number
+  /** 지금 후기를 쓸 수 있는지. 산 사람에게만 true */
+  can_review: boolean
 }
 
 export interface Order extends Tracking {

@@ -135,3 +135,10 @@ class OrderItem(models.Model):
 
     class Meta:
         ordering = ['id']
+
+    def can_be_reviewed_by(self, user):
+        """apps.reviews의 writable_items와 같은 규칙"""
+        order = self.order
+        return (order.buyer_id == user.id and order.seller_id != user.id and self.product_id is not None
+                and (order.status == Order.Status.DELIVERED or order.delivered_at is not None)
+                and getattr(self, 'review', None) is None)

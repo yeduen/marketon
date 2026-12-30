@@ -1,21 +1,20 @@
-import React from 'react'
+import type { ReactNode } from 'react'
 import { IonButton, IonSpinner } from '@ionic/react'
-import type { Inquiry } from '@/api/support'
-import type { useInquiries } from '@/hooks/useInquiries'
+import type { usePagedList } from '@/hooks/usePagedList'
 
-interface InquiryListProps {
-  list: ReturnType<typeof useInquiries>
+interface PagedListProps<T extends { id: number }> {
+  list: ReturnType<typeof usePagedList<T>>
   emptyText: string
-  render: (inquiry: Inquiry) => React.ReactNode
+  render: (item: T) => ReactNode
 }
 
-const InquiryList: React.FC<InquiryListProps> = ({ list, emptyText, render }) => (
+const PagedList = <T extends { id: number }>({ list, emptyText, render }: PagedListProps<T>) => (
   <>
     {list.items.map(render)}
     {list.status === 'loading' && <IonSpinner name="crescent" />}
     {list.status === 'error' && (
       <>
-        <p>문의를 불러오지 못했습니다.</p>
+        <p>목록을 불러오지 못했습니다.</p>
         <IonButton onClick={list.retry}>다시 시도</IonButton>
       </>
     )}
@@ -24,4 +23,4 @@ const InquiryList: React.FC<InquiryListProps> = ({ list, emptyText, render }) =>
   </>
 )
 
-export default InquiryList
+export default PagedList

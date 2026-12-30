@@ -22,6 +22,7 @@ from apps.products.models import Product
 from apps.refunds.models import RefundRequest
 from apps.settlements.models import PayoutAccount, Settlement
 from apps.settlements.rules import SEOUL
+from apps.reviews.models import Review, ReviewPhoto
 from apps.support.models import Inquiry
 from apps.upload.models import UploadedFile
 
@@ -298,6 +299,14 @@ class EraseTests(WithdrawalTestCase):
         self.assertEqual(self.buyer.consents.filter(kind__in=REQUIRED).count(), 3)
         inquiry.refresh_from_db()
         self.assertEqual((inquiry.user, inquiry.body), (self.buyer, '상했습니다.'))
+
+    def test_reviews_and_their_photos_are_erased(self):
+        order = self.sell()
+        review = Review.objects.create(
+            user=self.buyer, product=self.potato, order_item=order.items.get(), rating=5, body='맛있어요')
+        photo = Path(ReviewPhoto.objects.create(review=review, image=self.picture()).image.path)
+        self.assertEqual(self.withdraw(self.buyer).status_code, 204)
+        self.assertEqual((Review.objects.count(), photo.exists()), (0, False))
 
     def test_blocked_withdrawal_changes_nothing(self):
         self.sell('received')

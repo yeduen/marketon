@@ -1,0 +1,203 @@
+.stars {
+  position: relative;
+  display: inline-block;
+  color: #cfd6d0;
+  font-size: 1.35rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.stars::before {
+  content: '★★★★★';
+}
+
+.stars > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  color: #e39a00;
+}
+
+.review {
+  padding: 1.4rem 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.review h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.35rem;
+}
+
+.review h3 a {
+  color: inherit;
+}
+
+.review header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+}
+
+.review small {
+  color: var(--text-secondary);
+}
+
+.review p {
+  margin: 0.6rem 0 0;
+  font-size: 1.1rem;
+  line-height: 1.65;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.review .review__problem {
+  color: var(--ion-color-danger);
+}
+
+.review__photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+.review__photos img {
+  display: block;
+  width: 9rem;
+  height: 9rem;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.review__photos a:focus-visible {
+  outline: 3px solid var(--season-green);
+  outline-offset: 3px;
+}
+
+.review__reply {
+  margin-top: 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: 10px;
+  background: var(--background-light);
+}
+
+.review__buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-xs);
+  margin-top: 0.5rem;
+}
+
+.review .inquiry-form {
+  margin: 1rem 0 0;
+}
+
+.rating-input {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0 0 var(--spacing-md);
+  padding: 0;
+  border: 0;
+}
+
+.rating-input legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.inquiry-form .rating-input label {
+  position: relative;
+  margin: 0;
+  padding: 0 0.15rem;
+  color: #cfd6d0;
+  font-size: 2.6rem;
+  font-weight: 400;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.inquiry-form .rating-input .rating-input--on {
+  color: #e39a00;
+}
+
+/* 별 전체가 눌리도록 고르는 단추를 별 위에 투명하게 겹침 */
+.rating-input input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.rating-input label:focus-within {
+  border-radius: 6px;
+  outline: 3px solid var(--season-green);
+}
+
+.rating-input > span {
+  margin-left: 0.75rem;
+  font-weight: 600;
+}
+
+.review-todo {
+  margin-bottom: var(--spacing-2xl);
+}
+
+.review-todo article {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.review-todo article > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+}
+
+.review-todo a {
+  color: inherit;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.review-todo small {
+  display: block;
+  color: var(--text-secondary);
+}
+
+.reviews__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 3px solid var(--category);
+}
+
+.reviews__summary strong {
+  color: var(--category);
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.reviews__summary .stars {
+  font-size: 1.8rem;
+}
+
+.rating-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

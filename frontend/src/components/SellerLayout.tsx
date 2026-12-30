@@ -6,6 +6,7 @@ const menu = [
   { name: '주문·배송', path: '/seller/orders' },
   { name: '상품 관리', path: '/seller/products' },
   { name: '상품 등록', path: '/seller/products/new' },
+  { name: '후기', path: '/seller/reviews' },
   { name: '상점 정보', path: '/seller/shop' },
   { name: '배송비', path: '/seller/shipping' },
   { name: '정산', path: '/seller/settlement' },

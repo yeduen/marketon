@@ -33,7 +33,7 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
     def get_queryset(self):
         user = self.request.user
         orders = (Order.objects.visible_to(user).select_related('seller', 'payment', 'refund_request')
-                  .prefetch_related('items', 'refund_request__photos'))
+                  .prefetch_related('items__review', 'refund_request__photos'))
         if self.action in ('list', 'mine', 'received', 'summary'):
             wanted = self.request.query_params.get('status')
             if wanted in Order.Status.values:
