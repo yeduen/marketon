@@ -216,6 +216,10 @@ PASSWORD_RESET_TIMEOUT = 60 * 60
 
 # 인증 문자를 보내는 함수. 기본값은 문자를 보내지 않는 개발용이고 DEBUG일 때만 동작함 (apps/users/sms.py)
 SMS_SENDER = config('SMS_SENDER', default='apps.users.sms.console_sender')
+# 알리고(smartsms.aligo.in)의 API 키, 로그인 아이디, 미리 등록한 발신번호. SMS_SENDER가 aligo_sender일 때만 씀
+ALIGO_API_KEY = config('ALIGO_API_KEY', default='').strip()
+ALIGO_USER_ID = config('ALIGO_USER_ID', default='').strip()
+ALIGO_SENDER = config('ALIGO_SENDER', default='').strip()
 
 # 구글 로그인. 키가 없으면 구글 로그인만 쓸 수 없음. 주소는 구글 콘솔의 '승인된 리디렉션 URI'와 똑같아야 함
 GOOGLE_CLIENT_ID = config('GOOGLE_CLIENT_ID', default='')

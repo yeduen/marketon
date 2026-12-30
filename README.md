@@ -69,6 +69,7 @@ docker compose exec backend python manage.py createsuperuser   # 첫 관리자
 ```
 
 - `FRONTEND_URL`이 `localhost`가 아니면 실제 서버로 보고 개발용 기능(오류 상세 화면, 문자 없는 휴대폰 인증, `/admin/`, `/test`)을 모두 끕니다. `https` 주소나 `DATABASE_URL`이 없으면 켜지지 않습니다.
+- 회원가입을 받으려면 아래 '인증 문자 준비하기'를 먼저 마쳐야 합니다.
 - https 인증서는 Caddy가 스스로 받고 갱신합니다.
 - 회사 정보(`frontend/src/legal/company.ts`)는 화면에 들어가므로, 채운 뒤에 `--build`로 다시 켜야 보입니다.
 - 새 코드 적용: `git pull` 뒤 `docker compose up -d --build`. 데이터베이스 모양은 켜질 때 저절로 맞춰집니다.
@@ -88,6 +89,23 @@ docker compose exec -T backend tar -xz < photos.tar.gz
 ```
 
 **이 컴퓨터에서 미리 켜 보기**: `.env`의 `FRONTEND_URL`을 `http://marketon.localhost`로 두면 https 없이 켜집니다.
+
+### 인증 문자 준비하기 (알리고)
+회원가입에는 휴대폰 인증 문자가 꼭 필요합니다. 문을 열기 전에 [알리고](https://smartsms.aligo.in)에서 아래 순서로 준비합니다.
+
+1. 회원가입을 합니다. 사업자라면 사업자 인증도 합니다.
+2. **발신번호** 메뉴에서 문자를 보낼 번호를 등록합니다. 서류를 내야 하는 번호는 시간이 걸리므로 먼저 합니다.
+3. **문자API > 신청/인증**에서 API 키를 발급하고, **발송 서버 IP**에 서버의 고정 IP를 등록합니다. 해외 서버는 서류 심사에 영업일 2~3일이 걸립니다.
+4. 문자 요금을 충전합니다. 충전한 돈이 떨어지면 문자가 나가지 않습니다.
+5. 서버의 `.env`에 `ALIGO_API_KEY`, `ALIGO_USER_ID`, `ALIGO_SENDER`를 적고 `docker compose up -d`로 다시 켭니다.
+6. 아래 명령의 번호를 내 번호로 바꿔 실행합니다. 문자를 보내지 않고 돈도 들지 않는 시험이며, `준비됨`이 나오면 됩니다.
+
+```bash
+docker compose exec backend python manage.py shell -c "from apps.users.sms import aligo_sender; aligo_sender('01000000000', '시험', test=True); print('준비됨')"
+```
+오류가 나오면 맨 아랫줄에 이유가 있습니다. `결과 코드 -101`은 키나 아이디가 틀렸다는 뜻입니다. 나중에 문자가 안 갈 때도 `docker compose logs --tail 100 backend`에서 같은 이유를 볼 수 있습니다.
+
+> **⚠️ 발신번호는 90일 안에 다시 인증해야 합니다.** API로 문자를 보내면 알리고에 '발신번호 추가인증' 할 일이 생깁니다. 90일 안에 하지 않으면 **인증 문자가 멈춰 아무도 회원가입을 할 수 없습니다.** 알리고가 보내는 알림톡의 [발신번호 인증하기]를 누르거나, 알리고의 **발신번호 > 발신번호 추가인증**에서 합니다. 달력에 두 달마다 알림을 걸어 두는 것이 안전합니다.
 
 ## API Base URL
 - 개발 환경: `http://localhost:8000/api/`
