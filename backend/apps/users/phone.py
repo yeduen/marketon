@@ -54,6 +54,52 @@ class SmsUnavailable(APIException):
     default_detail = '지금은 인증 문자를 보낼 수 없습니다. 잠시 후 다시 시도해주세요.'
 
 
+def send_code(phone, purpose='인증번호'):
+    """인증번호를 문자로 보내고, 화면에 돌려줄 답을 만듦"""
+    if not sms.is_available():
+        raise SmsUnavailable()
+    now = timezone.now()
+    # 전화번호를 필요 이상 보관하지 않도록 하루 지난 기록은 지움
+    PhoneVerification.objects.filter(created_at__lt=now - timedelta(days=1)).delete()
+    recent = PhoneVerification.objects.filter(phone=phone)
+    if recent.filter(created_at__gt=now - RESEND_WAIT).exists():
+        raise TooManyRequests('인증번호는 1분에 한 번만 받을 수 있습니다. 잠시 후 다시 시도해주세요.')
+    if recent.count() >= MAX_CODES_PER_DAY:
+        raise TooManyRequests('이 번호로 하루에 받을 수 있는 인증번호를 모두 받았습니다. 내일 다시 시도해주세요.')
+
+    code = f'{secrets.randbelow(10 ** 6):06d}'
+    verification = PhoneVerification.objects.create(phone=phone, code_hash=hash_code(phone, code))
+    try:
+        sms.send_sms(phone, f'[마켓온] {purpose}는 {code}입니다. 3분 안에 입력해주세요.')
+    except Exception:
+        verification.delete()
+        logger.exception('인증 문자 발송 실패')
+        raise SmsUnavailable()
+
+    data = {'detail': '인증번호를 보냈습니다.'}
+    if sms.is_test_mode():
+        data['dev_code'] = code
+    return data
+
+
+def check_code(phone, code):
+    """맞으면 그 번호를 쓴 것으로 표시하고, 틀리면 ValidationError"""
+    # 가장 최근에 보낸 번호만 유효함
+    verification = PhoneVerification.objects.filter(phone=phone).order_by('-id').first()
+    if (verification is None or verification.used
+            or verification.created_at < timezone.now() - CODE_LIFETIME):
+        raise serializers.ValidationError({'code': ['인증번호를 다시 받아주세요.']})
+
+    # 맞는지 보기 전에 횟수부터 올려, 동시에 여러 번 시도해도 5번을 넘지 못하게 함
+    current = PhoneVerification.objects.filter(pk=verification.pk, used=False)
+    if not current.filter(attempts__lt=MAX_ATTEMPTS).update(attempts=F('attempts') + 1):
+        raise serializers.ValidationError({'code': ['여러 번 틀렸습니다. 인증번호를 다시 받아주세요.']})
+    if not constant_time_compare(verification.code_hash, hash_code(phone, code)):
+        raise serializers.ValidationError({'code': ['인증번호가 맞지 않습니다.']})
+    if not current.update(used=True):
+        raise serializers.ValidationError({'code': ['인증번호를 다시 받아주세요.']})
+
+
 class PhoneSerializer(serializers.Serializer):
     phone = serializers.CharField(max_length=20, error_messages={'blank': '휴대폰번호를 입력해주세요.'})
 
@@ -86,33 +132,10 @@ class SendPhoneCodeView(APIView):
         serializer = PhoneSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         phone = serializer.validated_data['phone']
-        if not sms.is_available():
-            raise SmsUnavailable()
         if get_user_model().objects.filter(phone_number=phone).exists():
             raise serializers.ValidationError({'phone': ['이미 가입된 휴대폰번호입니다.']})
 
-        now = timezone.now()
-        # 전화번호를 필요 이상 보관하지 않도록 하루 지난 기록은 지움
-        PhoneVerification.objects.filter(created_at__lt=now - timedelta(days=1)).delete()
-        recent = PhoneVerification.objects.filter(phone=phone)
-        if recent.filter(created_at__gt=now - RESEND_WAIT).exists():
-            raise TooManyRequests('인증번호는 1분에 한 번만 받을 수 있습니다. 잠시 후 다시 시도해주세요.')
-        if recent.count() >= MAX_CODES_PER_DAY:
-            raise TooManyRequests('이 번호로 하루에 받을 수 있는 인증번호를 모두 받았습니다. 내일 다시 시도해주세요.')
-
-        code = f'{secrets.randbelow(10 ** 6):06d}'
-        verification = PhoneVerification.objects.create(phone=phone, code_hash=hash_code(phone, code))
-        try:
-            sms.send_sms(phone, f'[마켓온] 인증번호는 {code}입니다. 3분 안에 입력해주세요.')
-        except Exception:
-            verification.delete()
-            logger.exception('인증 문자 발송 실패')
-            raise SmsUnavailable()
-
-        data = {'detail': '인증번호를 보냈습니다.'}
-        if sms.is_test_mode():
-            data['dev_code'] = code
-        return Response(data)
+        return Response(send_code(phone))
 
 
 class VerifyPhoneCodeView(APIView):
@@ -124,18 +147,5 @@ class VerifyPhoneCodeView(APIView):
         serializer.is_valid(raise_exception=True)
         phone, code = serializer.validated_data['phone'], serializer.validated_data['code']
 
-        # 가장 최근에 보낸 번호만 유효함
-        verification = PhoneVerification.objects.filter(phone=phone).order_by('-id').first()
-        if (verification is None or verification.used
-                or verification.created_at < timezone.now() - CODE_LIFETIME):
-            raise serializers.ValidationError({'code': ['인증번호를 다시 받아주세요.']})
-
-        # 맞는지 보기 전에 횟수부터 올려, 동시에 여러 번 시도해도 5번을 넘지 못하게 함
-        current = PhoneVerification.objects.filter(pk=verification.pk, used=False)
-        if not current.filter(attempts__lt=MAX_ATTEMPTS).update(attempts=F('attempts') + 1):
-            raise serializers.ValidationError({'code': ['여러 번 틀렸습니다. 인증번호를 다시 받아주세요.']})
-        if not constant_time_compare(verification.code_hash, hash_code(phone, code)):
-            raise serializers.ValidationError({'code': ['인증번호가 맞지 않습니다.']})
-        if not current.update(used=True):
-            raise serializers.ValidationError({'code': ['인증번호를 다시 받아주세요.']})
+        check_code(phone, code)
         return Response({'phone_token': make_phone_token(phone)})

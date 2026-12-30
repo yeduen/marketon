@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { IonButton, IonInput, IonItem, IonLabel, IonSpinner } from '@ionic/react'
 import { authApi, type PasswordChange, type Profile } from '@/api/auth'
 import AddressFields from '@/components/AddressFields'
@@ -7,6 +8,7 @@ import FieldError from '@/components/FieldError'
 import MyLayout from '@/components/MyLayout'
 import { useAuth } from '@/contexts/AuthContext'
 import { getErrorMessage } from '@/utils/errors'
+import { isAdmin } from '@/utils/roles'
 import './my.css'
 
 type FormName = 'info' | 'password' | 'marketing'
@@ -22,7 +24,7 @@ const passwordFields: { name: keyof PasswordChange; label: string; autocomplete:
 
 /** 이름, 배송지, 비밀번호를 바꾸는 화면 */
 const MyProfilePage: React.FC = () => {
-  const { updateUser } = useAuth()
+  const { state, updateUser } = useAuth()
   const [profile, setProfile] = useState<Profile | null>(null)
   const [failed, setFailed] = useState(false)
   const [password, setPassword] = useState(emptyPassword)
@@ -167,6 +169,13 @@ const MyProfilePage: React.FC = () => {
             {changed_at && <p>마켓온 광고 수신: {formatDate(changed_at)}에 {agreed ? '동의함' : '동의를 거둠'}</p>}
             {message('marketing', '저장했습니다.')}
           </section>
+
+          {!isAdmin(state.user) && (
+            <section>
+              <h2>회원 탈퇴</h2>
+              <p>무엇이 지워지고 무엇이 남는지 먼저 보여드립니다. <Link to="/my/withdraw">회원 탈퇴하기</Link></p>
+            </section>
+          )}
         </div>
       )}
     </MyLayout>

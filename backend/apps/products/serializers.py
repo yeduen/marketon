@@ -182,6 +182,11 @@ class ProductUpdateSerializer(ProductWriteMixin, serializers.ModelSerializer):
         ]
         extra_kwargs = {'price': {'min_value': 0}}
 
+    def validate_is_active(self, value):
+        if value and self.instance.created_by.withdrawn_at:
+            raise serializers.ValidationError('탈퇴한 판매자의 상품은 다시 팔 수 없습니다.')
+        return value
+
     @transaction.atomic
     def update(self, instance, validated_data):
         images_data = validated_data.pop('images', None)
