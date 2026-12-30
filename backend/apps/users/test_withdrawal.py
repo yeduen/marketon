@@ -24,6 +24,7 @@ from apps.refunds.models import RefundRequest
 from apps.settlements.models import PayoutAccount, Settlement
 from apps.settlements.rules import SEOUL
 from apps.reviews.models import Review, ReviewPhoto
+from apps.stories.models import Story, StoryBlock
 from apps.support.models import Inquiry
 from apps.upload.models import UploadedFile
 from apps.wishes.models import Wish
@@ -315,6 +316,12 @@ class EraseTests(WithdrawalTestCase):
         photo = Path(ReviewPhoto.objects.create(review=review, image=self.picture()).image.path)
         self.assertEqual(self.withdraw(self.buyer).status_code, 204)
         self.assertEqual((Review.objects.count(), photo.exists()), (0, False))
+
+    def test_stories_and_their_photos_are_erased(self):
+        story = Story.objects.create(seller=self.seller, title='배꽃')
+        photo = Path(StoryBlock.objects.create(story=story, image=self.picture()).image.path)
+        self.assertEqual(self.withdraw(self.seller).status_code, 204)
+        self.assertEqual((Story.objects.count(), photo.exists()), (0, False))
 
     def test_blocked_withdrawal_changes_nothing(self):
         self.sell('received')

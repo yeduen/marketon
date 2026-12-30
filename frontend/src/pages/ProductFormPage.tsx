@@ -2,13 +2,11 @@ import React, { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { IonButton, IonSpinner } from '@ionic/react'
 import { productsApi, type Product } from '@/api/products'
-import { shopApi, type Shop } from '@/api/shop'
 import DetailEditor, { appendDetail, toBlocks } from '@/components/DetailEditor'
 import ImageUpload, { type ImageFile } from '@/components/ImageUpload'
 import ProductImage from '@/components/ProductImage'
 import SellerLayout from '@/components/SellerLayout'
-import ShopForm from '@/components/ShopForm'
-import { useAuth } from '@/contexts/AuthContext'
+import ShopNameFirst from '@/components/ShopNameFirst'
 import { useCategories } from '@/contexts/CategoriesContext'
 import { getErrorMessage } from '@/utils/errors'
 import './ProductFormPage.css'
@@ -133,37 +131,6 @@ const ProductForm: React.FC<{ product?: Product }> = ({ product }) => {
   )
 }
 
-/** 새 상품 등록. 누가 파는지 보여줄 수 있도록 상점 이름부터 정하게 함 (관리자는 '마켓온'으로 보임) */
-const NewProduct: React.FC = () => {
-  const { state } = useAuth()
-  const [shop, setShop] = useState<Shop | null>(null)
-  const [failed, setFailed] = useState(false)
-
-  const load = () => {
-    setFailed(false)
-    shopApi.get().then(setShop).catch(() => setFailed(true))
-  }
-  useEffect(load, [])
-
-  if (state.user?.is_staff || shop?.shop_name) return <ProductForm />
-  if (failed) {
-    return (
-      <div className="product-form__status">
-        <p>상점 정보를 불러오지 못했습니다.</p>
-        <IonButton onClick={load}>다시 시도</IonButton>
-      </div>
-    )
-  }
-  if (!shop) return <div className="product-form__status"><IonSpinner name="crescent" /></div>
-  return (
-    <>
-      <h1>상점 이름을 먼저 정해주세요</h1>
-      <p>구매자가 누가 파는 상품인지 알 수 있어야 상품을 등록할 수 있습니다. 저장하면 바로 상품 등록으로 넘어갑니다.</p>
-      <ShopForm shop={shop} onSaved={setShop} />
-    </>
-  )
-}
-
 // 상품 등록(/seller/products/new?category=)과 수정(/products/:id/edit)이 함께 쓰는 화면
 const ProductFormPage: React.FC = () => {
   const { id } = useParams()
@@ -189,7 +156,11 @@ const ProductFormPage: React.FC = () => {
 
   return (
     <SellerLayout>
-      {!id && <NewProduct />}
+      {!id && (
+        <ShopNameFirst reason="구매자가 누가 파는 상품인지 알 수 있어야 상품을 등록할 수 있습니다. 저장하면 바로 상품 등록으로 넘어갑니다.">
+          <ProductForm />
+        </ShopNameFirst>
+      )}
       {id && product && <ProductForm key={product.id} product={product} />}
       {id && !product && (
         <div className="product-form__status">

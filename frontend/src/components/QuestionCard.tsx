@@ -2,9 +2,8 @@ import React, { type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { questionsApi, type Question } from '@/api/questions'
 import DeleteButton from '@/components/DeleteButton'
+import { formatDate } from '@/utils/format'
 import './Review.css'
-
-const formatDate = (value: string) => new Date(value).toLocaleDateString('ko-KR', { dateStyle: 'medium' })
 
 interface QuestionCardProps {
   question: Question

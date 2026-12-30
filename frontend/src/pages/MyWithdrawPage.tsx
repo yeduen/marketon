@@ -113,6 +113,7 @@ const WithdrawForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
                 <li>장바구니, 찜한 상품, 알림</li>
                 <li>내가 쓴 상품 후기와 사진, 상품 문의</li>
                 {isSeller && <li>상점 이름, 지역, 소개, 사진</li>}
+                {isSeller && <li>농부스토리에 쓴 글과 사진</li>}
                 {isSeller && <li>정산 계좌</li>}
               </ul>
             </div>

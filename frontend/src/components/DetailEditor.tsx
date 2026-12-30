@@ -20,16 +20,18 @@ export type DetailBlock = { key: string } & (
 let lastKey = 0
 const newKey = () => `block-${lastKey += 1}`
 
+export const newText = (): DetailBlock => ({ key: newKey(), text: '' })
+
 export const toBlocks = (saved: DetailBlockInfo[] = []): DetailBlock[] => saved.map(({ id, text, image_url }) => (
   image_url ? { key: newKey(), id, url: image_url } : { key: newKey(), text }))
 
-/** 서버가 받는 모양으로 바꿔 넣음: 순서는 detail에, 새 사진 파일은 detail_0 같은 이름으로 따로 */
-export const appendDetail = (data: FormData, blocks: DetailBlock[]) => {
-  data.append('detail', JSON.stringify(blocks.map((block, index) => {
+/** 서버가 받는 모양으로 바꿔 넣음: 순서는 name에, 새 사진 파일은 detail_0 같은 이름으로 따로 */
+export const appendDetail = (data: FormData, blocks: DetailBlock[], name = 'detail') => {
+  data.append(name, JSON.stringify(blocks.map((block, index) => {
     if ('text' in block) return { text: block.text }
     if ('id' in block) return { id: block.id }
-    data.append(`detail_${index}`, block.file)
-    return { file: `detail_${index}` }
+    data.append(`${name}_${index}`, block.file)
+    return { file: `${name}_${index}` }
   })))
 }
 
@@ -37,10 +39,20 @@ interface DetailEditorProps {
   blocks: DetailBlock[]
   onChange: (blocks: DetailBlock[]) => void
   disabled?: boolean
+  title?: string
+  hint?: string
+  placeholder?: string
 }
 
-/** 상품 등록에서 상세페이지를 만드는 부분. 글과 사진을 위에서부터 쌓음 */
-const DetailEditor: React.FC<DetailEditorProps> = ({ blocks, onChange, disabled }) => {
+/** 상품의 상세페이지와 농부스토리의 본문을 만드는 부분. 글과 사진을 위에서부터 쌓음 */
+const DetailEditor: React.FC<DetailEditorProps> = ({
+  blocks,
+  onChange,
+  disabled,
+  title = '상세페이지',
+  hint = '상품 화면 아래쪽에 크게 보입니다. 글과 사진을 넣은 순서대로 이어서 보여줍니다.',
+  placeholder = '예: 새벽에 거둔 감자를 그날 바로 보내드립니다.',
+}) => {
   const fileInput = useRef<HTMLInputElement>(null)
   const [problem, setProblem] = useState('')
   const room = MAX_BLOCKS - blocks.length
@@ -72,8 +84,8 @@ const DetailEditor: React.FC<DetailEditorProps> = ({ blocks, onChange, disabled 
 
   return (
     <fieldset className="detail-editor" disabled={disabled}>
-      <legend>상세페이지</legend>
-      <p>상품 화면 아래쪽에 크게 보입니다. 글과 사진을 넣은 순서대로 이어서 보여줍니다.</p>
+      <legend>{title}</legend>
+      <p>{hint}</p>
       <ol>
         {blocks.map((block, index) => {
           const name = `${index + 1}번째 ${'text' in block ? '글' : '사진'}`
@@ -98,7 +110,7 @@ const DetailEditor: React.FC<DetailEditorProps> = ({ blocks, onChange, disabled 
                   maxLength={MAX_TEXT}
                   value={block.text}
                   onChange={event => onChange(blocks.map(item => (item.key === block.key ? { key: item.key, text: event.target.value } : item)))}
-                  placeholder="예: 새벽에 거둔 감자를 그날 바로 보내드립니다."
+                  placeholder={placeholder}
                 />
               ) : (
                 <img src={block.url} alt={name} />
@@ -109,14 +121,14 @@ const DetailEditor: React.FC<DetailEditorProps> = ({ blocks, onChange, disabled 
       </ol>
       {problem && <p role="alert" className="product-form__error">{problem}</p>}
       <div className="detail-editor__add">
-        <IonButton type="button" fill="outline" disabled={disabled || room <= 0} onClick={() => onChange([...blocks, { key: newKey(), text: '' }])}>
+        <IonButton type="button" fill="outline" disabled={disabled || room <= 0} onClick={() => onChange([...blocks, newText()])}>
           <IonIcon icon={textIcon} slot="start" />글 넣기
         </IonButton>
         <IonButton type="button" fill="outline" disabled={disabled || room <= 0} onClick={() => fileInput.current?.click()}>
           <IonIcon icon={imageIcon} slot="start" />사진 넣기
         </IonButton>
       </div>
-      <input ref={fileInput} type="file" accept={PHOTO_TYPES.join(',')} multiple hidden aria-label="상세페이지 사진" onChange={addPhotos} />
+      <input ref={fileInput} type="file" accept={PHOTO_TYPES.join(',')} multiple hidden aria-label={`${title} 사진`} onChange={addPhotos} />
     </fieldset>
   )
 }

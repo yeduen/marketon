@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { IonButton, IonPage, IonSpinner } from '@ionic/react'
 import { productsApi, type Product } from '@/api/products'
 import AddToCart from '@/components/AddToCart'
+import DetailBlocks from '@/components/DetailBlocks'
 import DeleteProductButton from '@/components/DeleteProductButton'
 import ProductImage from '@/components/ProductImage'
 import ProductQuestions from '@/components/ProductQuestions'
@@ -80,9 +81,7 @@ const ProductDetail: React.FC<{ product: Product; onChanged: () => void }> = ({ 
       {!!product.detail?.length && (
         <section className="product-detail__page">
           <h2>상세 정보</h2>
-          {product.detail.map(({ id, text, image_url }) => (image_url
-            ? <img key={id} src={image_url} alt="" loading="lazy" />
-            : <p key={id}>{text}</p>))}
+          <DetailBlocks blocks={product.detail} />
         </section>
       )}
 

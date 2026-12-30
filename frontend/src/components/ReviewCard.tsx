@@ -3,9 +3,8 @@ import { Link } from 'react-router-dom'
 import { reviewsApi, type Review } from '@/api/reviews'
 import DeleteButton from '@/components/DeleteButton'
 import Stars from '@/components/Stars'
+import { formatDate } from '@/utils/format'
 import './Review.css'
-
-const formatDate = (value: string) => new Date(value).toLocaleDateString('ko-KR', { dateStyle: 'medium' })
 
 interface ReviewCardProps {
   review: Review
