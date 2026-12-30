@@ -151,8 +151,8 @@ const App: React.FC = () => {
           <Route path="/wishlist" element={<MovedTo path="/my/wishes" />} />
           
           {/* API Test Routes */}
-          <Route path="/test" element={<TestApiPage />} />
-          <Route path="/test/products" element={<TestProductsPage />} />
+          {import.meta.env.DEV && <Route path="/test" element={<TestApiPage />} />}
+          {import.meta.env.DEV && <Route path="/test/products" element={<TestProductsPage />} />}
           
           {/* Catch all - redirect to home */}
           <Route path="*" element={<Navigate to="/" replace />} />

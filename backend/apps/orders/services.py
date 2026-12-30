@@ -36,7 +36,8 @@ def place_orders(payment):
     if deleted != len(items):
         raise ValidationError({'detail': CART_CHANGED})
 
-    for item in items:
+    # 상품 순서를 맞춰야, 같은 상품들을 동시에 주문해도 서로 기다리다 실패하지 않음
+    for item in sorted(items, key=lambda item: item.product_id):
         # 다른 사람이 먼저 사 갔을 수 있으므로, 재고가 남아 있을 때만 줄임
         if not Product.objects.filter(
                 pk=item.product_id, is_active=True, stock__gte=item.quantity,
@@ -54,16 +55,18 @@ def place_orders(payment):
             for item in group.items])
 
 
-def restore_stock(order):
-    for item in order.items.all():
+def restore_stock(*orders):
+    items = [item for order in orders for item in order.items.all() if item.product_id]
+    for item in sorted(items, key=lambda item: item.product_id):
         Product.objects.filter(pk=item.product_id).update(stock=F('stock') + item.quantity)
 
 
 @transaction.atomic
 def undo_orders(payment):
     """결제되지 않은 주문을 없던 일로 하고 장바구니를 되살림"""
-    for order in payment.orders.prefetch_related('items'):
-        restore_stock(order)
+    orders = payment.orders.prefetch_related('items')
+    restore_stock(*orders)
+    for order in orders:
         for item in order.items.all():
             if payment.buyer and item.product_id:
                 # 그 사이 같은 상품을 다시 담았으면 새로 담은 수량을 따름

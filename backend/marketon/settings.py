@@ -12,8 +12,11 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from datetime import timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from decouple import config
+import dj_database_url
+from decouple import Csv, config
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -26,17 +29,37 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Read from the environment or backend/.env (see .env.example)
 SECRET_KEY = config('SECRET_KEY')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# 사이트 주소. 메일에 넣는 링크의 앞부분이고, 개발용인지 실제 서버인지도 이 주소로 정함
+FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:5173').rstrip('/')
+SITE = urlsplit(FRONTEND_URL)
+IS_LOCAL = SITE.hostname in ('localhost', '127.0.0.1')
+IS_HTTPS = SITE.scheme == 'https'
 
-ALLOWED_HOSTS = []
+# 켜 두면 오류 화면에 설정이 보이고, 문자 없이도 휴대폰 인증이 되므로 실제 서버에서는 반드시 꺼짐
+DEBUG = IS_LOCAL
 
-# Frontend dev servers allowed to call the API from the browser
-CORS_ALLOWED_ORIGINS = [
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
-    'http://localhost:3000',
-]
+if IS_LOCAL:
+    ALLOWED_HOSTS = []
+    # Frontend dev servers allowed to call the API from the browser
+    CORS_ALLOWED_ORIGINS = [
+        'http://localhost:5173',
+        'http://127.0.0.1:5173',
+        'http://localhost:3000',
+    ]
+else:
+    # 이름이 .localhost로 끝나는 주소는 이 컴퓨터에서 실제 서버처럼 켜 볼 때 씀
+    if not IS_HTTPS and not (SITE.hostname or '').endswith('.localhost'):
+        raise ImproperlyConfigured('FRONTEND_URL은 https:// 로 시작하는 사이트 주소여야 합니다.')
+    ALLOWED_HOSTS = config('ALLOWED_HOSTS', default=SITE.hostname, cast=Csv())
+    CORS_ALLOWED_ORIGINS = [f'{SITE.scheme}://{SITE.netloc}']
+    # 앞에 있는 웹 서버(Caddy)가 https로 받은 요청임을 알려줌. 그 서버를 거치지 않고는 들어올 수 없어야 함
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = IS_HTTPS
+    # 하루 동안은 https로만 열리게 함. 주소를 바꿀 일이 없어지면 늘려도 됨
+    SECURE_HSTS_SECONDS = 60 * 60 * 24 if IS_HTTPS else 0
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_PRELOAD = False
+    # 이 주소 하나에만 적용하므로, 하위 주소까지 묶으라는 권고는 따르지 않음
+    SILENCED_SYSTEM_CHECKS = ['security.W005', 'security.W021']
 
 
 # Application definition
@@ -106,12 +129,24 @@ WSGI_APPLICATION = 'marketon.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+DATABASE_URL = config('DATABASE_URL', default='')
+
+if DATABASE_URL:
+    DATABASES = {'default': dj_database_url.parse(DATABASE_URL, conn_max_age=600, conn_health_checks=True)}
+elif IS_LOCAL:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
     }
-}
+else:
+    raise ImproperlyConfigured('DATABASE_URL에 PostgreSQL 주소를 적어야 합니다.')
+
+if not IS_LOCAL:
+    # 메일과 문자를 너무 자주 보내지 않게 세는 곳. 프로그램이 여러 개 떠도 함께 세도록 데이터베이스에 둠
+    # (처음 한 번 python manage.py createcachetable)
+    CACHES = {'default': {'BACKEND': 'django.core.cache.backends.db.DatabaseCache', 'LOCATION': 'django_cache'}}
 
 
 # Password validation
@@ -152,7 +187,12 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ],
+    # 요청한 사람의 주소는 바로 앞의 웹 서버가 알려준 것만 믿음
+    'NUM_PROXIES': 0 if IS_LOCAL else 1,
 }
+if not IS_LOCAL:
+    # 주소를 브라우저로 열었을 때 나오는 개발용 화면을 끔
+    REST_FRAMEWORK['DEFAULT_RENDERER_CLASSES'] = ['rest_framework.renderers.JSONRenderer']
 
 SIMPLE_JWT = {
     # The frontend refreshes every 14 minutes (AuthContext.tsx)
@@ -161,9 +201,6 @@ SIMPLE_JWT = {
     # 비밀번호가 바뀌면 그 전에 한 로그인을 모두 끊음
     'CHECK_REVOKE_TOKEN': True,
 }
-
-# 메일에 넣는 링크의 앞부분 (사이트 주소)
-FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:5173').rstrip('/')
 
 # 비밀번호 찾기 메일. EMAIL_HOST가 없으면 보내지 않고 백엔드 터미널에 출력하며, DEBUG일 때만 동작함 (apps/users/password_reset.py)
 EMAIL_HOST = config('EMAIL_HOST', default='')
@@ -183,12 +220,12 @@ SMS_SENDER = config('SMS_SENDER', default='apps.users.sms.console_sender')
 # 구글 로그인. 키가 없으면 구글 로그인만 쓸 수 없음. 주소는 구글 콘솔의 '승인된 리디렉션 URI'와 똑같아야 함
 GOOGLE_CLIENT_ID = config('GOOGLE_CLIENT_ID', default='')
 GOOGLE_CLIENT_SECRET = config('GOOGLE_CLIENT_SECRET', default='')
-GOOGLE_REDIRECT_URI = config('GOOGLE_REDIRECT_URI', default='http://localhost:5173/auth/google/callback')
+GOOGLE_REDIRECT_URI = config('GOOGLE_REDIRECT_URI', default=f'{FRONTEND_URL}/auth/google/callback')
 
 # 카카오 로그인. 주소는 카카오 콘솔의 '카카오 로그인 리다이렉트 URI'와 똑같아야 함
 KAKAO_REST_API_KEY = config('KAKAO_REST_API_KEY', default='')
 KAKAO_CLIENT_SECRET = config('KAKAO_CLIENT_SECRET', default='')
-KAKAO_REDIRECT_URI = config('KAKAO_REDIRECT_URI', default='http://localhost:5173/auth/kakao/callback')
+KAKAO_REDIRECT_URI = config('KAKAO_REDIRECT_URI', default=f'{FRONTEND_URL}/auth/kakao/callback')
 
 # 토스페이먼츠의 'API 개별 연동 키'. 키가 없으면 주문할 수 없음. test_로 시작하는 키로는 돈이 나가지 않음
 TOSS_CLIENT_KEY = config('TOSS_CLIENT_KEY', default='')
@@ -199,15 +236,21 @@ TOSS_SECRET_KEY = config('TOSS_SECRET_KEY', default='')
 
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-STATICFILES_DIRS = [
-    BASE_DIR / 'static',
-]
 
 # Media files (User uploads)
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 # 주소로 바로 열 수 없고, 볼 수 있는 사람인지 확인한 뒤에만 보여주는 파일 (환불 신청 사진)
 PRIVATE_MEDIA_ROOT = BASE_DIR / 'private_media'
+
+# 오류를 화면(서버 기록)에 남김. 따로 정하지 않으면 DEBUG가 꺼졌을 때 아무 데도 남지 않음
+if not IS_LOCAL:
+    LOGGING = {
+        'version': 1,
+        'disable_existing_loggers': False,
+        'handlers': {'server': {'class': 'logging.StreamHandler'}},
+        'root': {'handlers': ['server'], 'level': 'WARNING'},
+    }
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

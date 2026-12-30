@@ -20,7 +20,6 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
     path('api/auth/', include('apps.users.urls')),
     path('api/products/', include('apps.products.urls')),
     path('api/categories/', include('apps.products.category_urls')),
@@ -37,8 +36,15 @@ urlpatterns = [
     path('api/events/', include('apps.events.urls')),
     path('api/carts/', include('apps.carts.urls')),
     path('api/addresses/', include('apps.addresses.urls')),
-    path('api/upload/', include('apps.upload.urls')),
 ]
+
+# 개발할 때만 쓰는 화면. 실제 서버에서는 닫음.
+# admin/은 마켓온의 관리자 페이지와 주소가 겹치고, upload/는 회원이면 아무 파일이나 올릴 수 있음
+if settings.IS_LOCAL:
+    urlpatterns += [
+        path('admin/', admin.site.urls),
+        path('api/upload/', include('apps.upload.urls')),
+    ]
 
 # Serve media files in development
 if settings.DEBUG:
