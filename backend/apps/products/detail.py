@@ -1,9 +1,11 @@
-"""상품의 상세페이지와 농부스토리의 본문: 판매자가 순서대로 쌓은 글과 사진"""
+"""상품의 상세페이지, 농부스토리와 이벤트의 본문: 순서대로 쌓은 글과 사진"""
+from django.db import transaction
 from rest_framework import serializers
 
 from .models import ProductDetailBlock
 
 MAX_BLOCKS = 30
+EXCERPT_LENGTH = 120
 MAX_TEXT = 5000
 MAX_PHOTO_SIZE = 10 * 1024 * 1024
 PHOTO_FORMATS = ('JPEG', 'PNG', 'GIF', 'WEBP')
@@ -80,3 +82,37 @@ def save_blocks(saved, blocks):
         setattr(block, saved.field.name, saved.instance)
         block.order = order
         block.save()
+
+
+class BodySummarySerializer(serializers.ModelSerializer):
+    """제목과 body가 있는 글을 목록에 보여줌. 첫 사진이 표지이고 첫 글이 미리 보기"""
+    title = serializers.CharField(max_length=60, error_messages={
+        'required': '제목을 적어주세요.', 'blank': '제목을 적어주세요.', 'max_length': '제목은 60자까지 쓸 수 있습니다.'})
+    cover = serializers.SerializerMethodField()
+    excerpt = serializers.SerializerMethodField()
+
+    def get_cover(self, post):
+        image = next((block.image for block in post.body.all() if block.image), None)
+        return self.context['request'].build_absolute_uri(image.url) if image else None
+
+    def get_excerpt(self, post):
+        text = ' '.join(next((block.text for block in post.body.all() if block.text), '').split())
+        return text if len(text) <= EXCERPT_LENGTH else text[:EXCERPT_LENGTH].rstrip() + '…'
+
+
+class BodyWriteMixin:
+    """글을 저장할 때 body의 칸들도 함께 저장함"""
+    @transaction.atomic
+    def create(self, validated_data):
+        blocks = validated_data.pop('body')
+        post = super().create(validated_data)
+        save_blocks(post.body, blocks)
+        return post
+
+    @transaction.atomic
+    def update(self, post, validated_data):
+        blocks = validated_data.pop('body', None)
+        post = super().update(post, validated_data)
+        if blocks is not None:
+            save_blocks(post.body, blocks)
+        return post

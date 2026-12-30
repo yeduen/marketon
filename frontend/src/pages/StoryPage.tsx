@@ -11,7 +11,7 @@ import SellerCard from '@/components/SellerCard'
 import WebNavigation from '@/components/WebNavigation'
 import { seasonStyle } from '@/utils/color'
 import { formatDate } from '@/utils/format'
-import '@/components/Story.css'
+import '@/components/Post.css'
 import './ProductListPage.css'
 
 const PRODUCTS_SHOWN = 5
@@ -32,7 +32,7 @@ const StoryView: React.FC<{ story: Story }> = ({ story }) => {
 
   return (
     <article>
-      <header className="story__band" style={seasonStyle(story.id)}>
+      <header className="post__band" style={seasonStyle(story.id)}>
         <div>
           <h1>{story.title}</h1>
           <p>
@@ -42,9 +42,9 @@ const StoryView: React.FC<{ story: Story }> = ({ story }) => {
           <p>{formatDate(story.created_at)}</p>
         </div>
       </header>
-      <div className="story__body">
+      <div className="post__body">
         {(story.can_edit || story.can_delete) && (
-          <div className="story__manage">
+          <div className="post__manage">
             {story.can_edit && <IonButton size="small" fill="outline" onClick={() => navigate(`/seller/stories/${story.id}/edit`)}>고치기</IonButton>}
             <DeleteButton
               name="이야기"
@@ -58,7 +58,7 @@ const StoryView: React.FC<{ story: Story }> = ({ story }) => {
         )}
         <DetailBlocks blocks={story.body} />
       </div>
-      <div className="story__after">
+      <div className="post__after">
         <h2>이야기를 쓴 농부</h2>
         <SellerCard seller={seller} />
         {products.length > 0 && (

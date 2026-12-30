@@ -96,6 +96,7 @@ const AdminPage: React.FC = () => {
             <IonButton color="light" onClick={() => navigate('/admin/settlements')}>판매자 정산</IonButton>
             <IonButton color="light" onClick={() => navigate('/seller/orders?status=refund')}>환불 신청</IonButton>
             <IonButton color="light" onClick={() => navigate('/admin/inquiries')}>1:1 문의</IonButton>
+            <IonButton color="light" onClick={() => navigate('/admin/events')}>이벤트</IonButton>
           </header>
 
           <section>

@@ -9,7 +9,7 @@ import SellerLayout from '@/components/SellerLayout'
 import { usePagedList } from '@/hooks/usePagedList'
 import { seasonStyle } from '@/utils/color'
 import { formatDate } from '@/utils/format'
-import '@/components/Story.css'
+import '@/components/Post.css'
 import './ProductManagePage.css'
 
 /** 내가 쓴 농부스토리 */
@@ -29,17 +29,17 @@ const SellerStoriesPage: React.FC = () => {
       <PagedList
         list={list}
         emptyText="아직 쓴 이야기가 없습니다."
-        wrap={items => <ul className="seller-stories">{items}</ul>}
+        wrap={items => <ul className="post-rows">{items}</ul>}
         render={story => (
           <li key={story.id} style={seasonStyle(story.id)}>
             {story.cover
-              ? <img className="seller-stories__cover" src={story.cover} alt="" />
-              : <span className="seller-stories__cover" aria-hidden="true" />}
+              ? <img className="post-rows__cover" src={story.cover} alt="" />
+              : <span className="post-rows__cover" aria-hidden="true" />}
             <div>
               <Link to={`/farmers/${story.id}`}>{story.title}</Link>
               <small>{formatDate(story.created_at)}</small>
             </div>
-            <span className="story__manage">
+            <span className="post__manage">
               <IonButton size="small" fill="outline" onClick={() => navigate(`/seller/stories/${story.id}/edit`)}>고치기</IonButton>
               <DeleteButton
                 name="이야기"

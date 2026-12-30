@@ -43,8 +43,11 @@ import SellerShippingPage from '@/pages/SellerShippingPage'
 import SellerQuestionsPage from '@/pages/SellerQuestionsPage'
 import SellerReviewsPage from '@/pages/SellerReviewsPage'
 import SellerSettlementPage from '@/pages/SellerSettlementPage'
-import ComingSoonPage from '@/pages/ComingSoonPage'
 import AdminPage from '@/pages/AdminPage'
+import AdminEventsPage from '@/pages/AdminEventsPage'
+import EventFormPage from '@/pages/EventFormPage'
+import EventPage from '@/pages/EventPage'
+import EventsPage from '@/pages/EventsPage'
 import AdminInquiriesPage from '@/pages/AdminInquiriesPage'
 import AdminSettlementPage from '@/pages/AdminSettlementPage'
 import MyHomePage from '@/pages/MyHomePage'
@@ -101,10 +104,15 @@ const App: React.FC = () => {
           <Route path="/checkout/success" element={<ProtectedRoute component={PaymentSuccessPage} />} />
           <Route path="/checkout/fail" element={<ProtectedRoute component={PaymentFailPage} />} />
           <Route path="/admin" element={<ProtectedRoute component={AdminPage} allow={isAdmin} />} />
+          <Route path="/admin/events" element={<ProtectedRoute component={AdminEventsPage} allow={isAdmin} />} />
+          <Route path="/admin/events/new" element={<ProtectedRoute component={EventFormPage} allow={isAdmin} />} />
+          <Route path="/admin/events/:id/edit" element={<ProtectedRoute component={EventFormPage} allow={isAdmin} />} />
           <Route path="/admin/inquiries" element={<ProtectedRoute component={AdminInquiriesPage} allow={isAdmin} />} />
           <Route path="/admin/settlements" element={<ProtectedRoute component={AdminSettlementPage} allow={isAdmin} />} />
           <Route path="/products/:id/edit" element={<ProtectedRoute component={ProductFormPage} />} />
 
+          <Route path="/events" element={<EventsPage />} />
+          <Route path="/events/:id" element={<EventPage />} />
           <Route path="/farmers" element={<StoriesPage />} />
           <Route path="/farmers/:id" element={<StoryPage />} />
 
@@ -139,9 +147,8 @@ const App: React.FC = () => {
           <Route path="/products/manage" element={<MovedTo path="/seller/products" />} />
           <Route path="/products/new" element={<MovedTo path="/seller/products/new" />} />
 
-          {/* 아직 옮기지 않은 화면 */}
+          {/* 예전 주소 */}
           <Route path="/wishlist" element={<MovedTo path="/my/wishes" />} />
-          <Route path="/events" element={<ComingSoonPage title="이벤트" />} />
           
           {/* API Test Routes */}
           <Route path="/test" element={<TestApiPage />} />

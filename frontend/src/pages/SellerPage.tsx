@@ -62,7 +62,7 @@ const SellerShop: React.FC<{ id: number }> = ({ id }) => {
         {seller && stories.length > 0 && (
           <section>
             <h2>농부스토리</h2>
-            <ul className="stories">
+            <ul className="posts">
               {stories.slice(0, STORIES_SHOWN).map(story => <li key={story.id}><StoryCard story={story} /></li>)}
             </ul>
             {stories.length > STORIES_SHOWN && <p><Link to={`/farmers?seller=${id}`}>{seller.name}의 이야기 모두 보기</Link></p>}

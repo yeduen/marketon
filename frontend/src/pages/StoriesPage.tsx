@@ -31,7 +31,7 @@ const StoriesPage: React.FC = () => {
           <PagedList
             list={list}
             emptyText="아직 올라온 이야기가 없습니다."
-            wrap={items => <ul className="stories stories--lead">{items}</ul>}
+            wrap={items => <ul className="posts posts--lead">{items}</ul>}
             render={story => <li key={story.id}><StoryCard story={story} /></li>}
           />
         </div>
