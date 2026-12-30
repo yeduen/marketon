@@ -35,6 +35,9 @@ class StoryViewSet(viewsets.ModelViewSet):
     def get_serializer_class(self):
         return StorySerializer if self.action == 'list' else StoryDetailSerializer
 
+    def perform_create(self, serializer):
+        serializer.save(seller=self.request.user)
+
     def get_queryset(self):
         stories = Story.objects.public().select_related('seller').prefetch_related('body')
         if self.request.query_params.get('mine') == 'true':
