@@ -5,7 +5,9 @@ import { productsApi, type Product } from '@/api/products'
 import AddToCart from '@/components/AddToCart'
 import DeleteProductButton from '@/components/DeleteProductButton'
 import ProductImage from '@/components/ProductImage'
+import ProductReviews from '@/components/ProductReviews'
 import SellerCard from '@/components/SellerCard'
+import Stars from '@/components/Stars'
 import PageContent from '@/components/PageContent'
 import WebNavigation from '@/components/WebNavigation'
 import { useCategoryLook } from '@/contexts/CategoriesContext'
@@ -13,7 +15,7 @@ import { categoryStyle } from '@/utils/color'
 import { describeShipping, formatPrice } from '@/utils/format'
 import './ProductDetailPage.css'
 
-const ProductDetail: React.FC<{ product: Product }> = ({ product }) => {
+const ProductDetail: React.FC<{ product: Product; onChanged: () => void }> = ({ product, onChanged }) => {
   const navigate = useNavigate()
   const images = product.images || []
   const { color } = useCategoryLook(product.category)
@@ -53,6 +55,11 @@ const ProductDetail: React.FC<{ product: Product }> = ({ product }) => {
             </div>
           )}
           <h1>{product.name}</h1>
+          {product.rating !== null && (
+            <button type="button" className="rating-link" onClick={() => document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' })}>
+              <Stars rating={product.rating} /> {product.rating.toFixed(1)}, 후기 {product.review_count}개 보기
+            </button>
+          )}
           <p className="product-detail__price title-font">{formatPrice(product.price)}</p>
           <p className="product-detail__seller">
             판매자 <Link to={`/sellers/${product.seller.id}`}>{product.seller.name}</Link>
@@ -75,6 +82,8 @@ const ProductDetail: React.FC<{ product: Product }> = ({ product }) => {
             : <p key={id}>{text}</p>))}
         </section>
       )}
+
+      <ProductReviews product={product} onChanged={onChanged} />
 
       <section>
         <h2>판매자</h2>
@@ -109,7 +118,11 @@ const ProductDetailPage: React.FC = () => {
       <WebNavigation />
       <PageContent>
         {product ? (
-          <ProductDetail key={product.id} product={product} />
+          <ProductDetail
+            key={product.id}
+            product={product}
+            onChanged={() => { productsApi.detail(product.id).then(setProduct).catch(() => {}) }}
+          />
         ) : (
           <div className="product-detail__status">
             {error ? (

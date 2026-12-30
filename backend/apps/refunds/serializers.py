@@ -1,10 +1,7 @@
 from rest_framework import serializers
 
 from .models import RefundRequest
-from .photos import redraw
-
-MAX_PHOTOS = 3
-MAX_PHOTO_BYTES = 10 * 1024 * 1024
+from .photos import clean_photos
 
 
 class RefundRequestSerializer(serializers.ModelSerializer):
@@ -35,14 +32,7 @@ class RefundCreateSerializer(serializers.Serializer):
     photos = serializers.ListField(child=serializers.FileField(), required=False, default=list)
 
     def validate_photos(self, uploads):
-        if len(uploads) > MAX_PHOTOS:
-            raise serializers.ValidationError(f'사진은 {MAX_PHOTOS}장까지 올릴 수 있습니다.')
-        if any(upload.size > MAX_PHOTO_BYTES for upload in uploads):
-            raise serializers.ValidationError('사진 한 장은 10MB까지 올릴 수 있습니다.')
-        try:
-            return [redraw(upload) for upload in uploads]
-        except ValueError:
-            raise serializers.ValidationError('열 수 없는 사진입니다. JPG나 PNG 사진을 올려주세요.')
+        return clean_photos(uploads)
 
     def validate(self, attrs):
         if not attrs['photos'] and attrs['reason'] != RefundRequest.Reason.MISSING:

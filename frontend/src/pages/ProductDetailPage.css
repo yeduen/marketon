@@ -131,6 +131,10 @@
   overflow-wrap: anywhere;
 }
 
+.reviews {
+  margin-top: 3rem;
+}
+
 .product-detail__status {
   padding: 4rem 1.5rem;
   text-align: center;

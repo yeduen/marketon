@@ -43,6 +43,9 @@ export interface Product {
   /** 판매자가 정한 배송비와 무료배송 기준 */
   shipping_fee: number
   free_shipping_over: number | null
+  /** 후기의 평균 별점. 후기가 없으면 null */
+  rating: number | null
+  review_count: number
   created_at: string
   updated_at: string
 }

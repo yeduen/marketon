@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { IonButton } from '@ionic/react'
 import { MAX_REFUND_PHOTOS, refundReasons, type RefundReason } from '@/api/refunds'
+import PhotoPicker from '@/components/PhotoPicker'
 
 interface RefundFormProps {
   busy: boolean
@@ -13,22 +14,7 @@ const RefundForm: React.FC<RefundFormProps> = ({ busy, onSubmit, onCancel }) => 
   const [reason, setReason] = useState<RefundReason | ''>('')
   const [detail, setDetail] = useState('')
   const [photos, setPhotos] = useState<File[]>([])
-  const [previews, setPreviews] = useState<string[]>([])
   const [error, setError] = useState('')
-
-  useEffect(() => {
-    const urls = photos.map(photo => URL.createObjectURL(photo))
-    setPreviews(urls)
-    return () => urls.forEach(url => URL.revokeObjectURL(url))
-  }, [photos])
-
-  const addPhotos = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const added = [...photos, ...Array.from(event.target.files || [])]
-    // 같은 사진을 지웠다가 다시 고를 수 있게 비움
-    event.target.value = ''
-    setError(added.length > MAX_REFUND_PHOTOS ? `사진은 ${MAX_REFUND_PHOTOS}장까지 올릴 수 있습니다.` : '')
-    setPhotos(added.slice(0, MAX_REFUND_PHOTOS))
-  }
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault()
@@ -68,27 +54,7 @@ const RefundForm: React.FC<RefundFormProps> = ({ busy, onSubmit, onCancel }) => 
       </label>
       {reason !== 'missing' && (
         <div>
-          <div className="shop__photos">
-            {photos.map((photo, index) => (
-              <figure key={previews[index] || index}>
-                <img src={previews[index]} alt={`올릴 사진 ${index + 1}`} />
-                <button
-                  type="button"
-                  disabled={busy}
-                  aria-label={`사진 ${index + 1} 빼기`}
-                  onClick={() => setPhotos(photos.filter(other => other !== photo))}
-                >
-                  빼기
-                </button>
-              </figure>
-            ))}
-            {photos.length < MAX_REFUND_PHOTOS && (
-              <label className="shop__add-photo">
-                사진 추가
-                <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={busy} onChange={addPhotos} />
-              </label>
-            )}
-          </div>
+          <PhotoPicker photos={photos} max={MAX_REFUND_PHOTOS} disabled={busy} onChange={setPhotos} onProblem={setError} />
           <small>{MAX_REFUND_PHOTOS}장까지 올릴 수 있고, 판매자와 관리자만 볼 수 있습니다.</small>
         </div>
       )}

@@ -116,3 +116,18 @@ def inquiry_asked(inquiry):
 
 def inquiry_answered(inquiry, actor):
     notify([inquiry.user], Kind.INQUIRY, '문의에 답변했습니다', f'{inquiry.get_kind_display()} 문의', '/my/inquiries', actor)
+
+
+def review_written(review):
+    notify([review.product.created_by], Kind.REVIEW, '새 후기가 달렸습니다',
+           f'{review.order_item.name[:80]} · 별점 {review.rating}점', '/seller/reviews', review.user)
+
+
+def review_replied(review, actor):
+    notify([review.user], Kind.REVIEW, '판매자가 후기에 답했습니다', review.order_item.name[:80], '/my/reviews', actor)
+
+
+def review_removed(review, actor):
+    """쓴 사람이 직접 지웠으면 알리지 않음"""
+    notify([review.user], Kind.REVIEW, '관리자가 후기를 지웠습니다',
+           f'{review.order_item.name[:80]} · 이유가 궁금하면 1:1 문의로 알려주세요.', '/my/inquiries', actor)

@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     'apps.refunds',
     'apps.notifications',
     'apps.support',
+    'apps.reviews',
     'apps.carts',
     'apps.addresses',
     'apps.upload',

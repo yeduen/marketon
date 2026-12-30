@@ -290,10 +290,11 @@
   font-size: var(--font-size-sm);
 }
 
-.shop__add-photo {
+.shop__photos .shop__add-photo {
   position: relative;
   display: grid;
   place-items: center;
+  margin: 0;
   box-sizing: border-box;
   width: 120px;
   height: 90px;
@@ -308,7 +309,7 @@
   outline: 2px solid var(--primary-color);
 }
 
-.shop .shop__add-photo input {
+.shop__photos .shop__add-photo input {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -330,4 +331,9 @@
   .shop__amount {
     min-width: 0;
   }
+}
+
+.shop__review {
+  margin-left: 0.5rem;
+  font-weight: 700;
 }

@@ -84,13 +84,17 @@ class ProductSerializer(serializers.ModelSerializer):
     can_edit = serializers.SerializerMethodField()
     shipping_fee = serializers.ReadOnlyField(source='created_by.shipping_fee')
     free_shipping_over = serializers.ReadOnlyField(source='created_by.free_shipping_over')
+    # 후기의 평균 별점과 개수. 상품 화면과 목록에서만 셈
+    rating = serializers.FloatField(read_only=True, default=None)
+    review_count = serializers.IntegerField(read_only=True, default=0)
 
     class Meta:
         model = Product
         fields = [
             'id', 'name', 'description', 'price', 'category', 'stock',
             'is_active', 'created_by', 'seller', 'can_edit', 'created_at', 'updated_at',
-            'image_url', 'images', 'main_image', 'image_count', 'shipping_fee', 'free_shipping_over'
+            'image_url', 'images', 'main_image', 'image_count', 'shipping_fee', 'free_shipping_over',
+            'rating', 'review_count'
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
 

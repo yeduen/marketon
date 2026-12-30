@@ -37,10 +37,11 @@ const groups: { title: string; status: string; questions: [string, ReactNode][] 
     ],
   },
   {
-    title: '회원 정보',
+    title: '후기와 회원 정보',
     status: 'delivered',
     questions: [
       ['비밀번호를 잊어버렸어요.', <><Link to="/password/forgot">비밀번호 찾기</Link>에 가입한 이메일을 적으시면 새로 정할 수 있는 링크를 보내드립니다. 구글이나 카카오로 가입하셨다면 그 버튼으로 로그인해주세요.</>],
+      ['상품 후기는 누가 쓸 수 있나요?', <>상품을 배송받은 구매자가 산 상품마다 한 번 쓸 수 있습니다. 마이페이지의 <Link to="/my/reviews">내 후기</Link>에서 쓰고 고칠 수 있습니다.</>],
       ['주소를 바꾸고 싶어요.', <>마이페이지의 <Link to="/my/profile">내 정보</Link>에서 바꿀 수 있습니다. 이미 한 주문의 배송지는 바뀌지 않습니다.</>],
       ['탈퇴하고 싶어요.', <><Link to="/my/withdraw">회원 탈퇴</Link>에서 할 수 있습니다. 배송, 환불, 정산이 끝나지 않은 거래가 있으면 끝난 뒤에 할 수 있습니다.</>],
     ],

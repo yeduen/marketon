@@ -50,7 +50,9 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, received, onChange }) => {
       <ul>
         {order.items.map((item) => (
           <li key={item.id} className="shop__line">
-            <span>{item.product ? <Link to={`/products/${item.product}`}>{item.name}</Link> : item.name} {item.quantity}개</span>
+            <span>{item.product ? <Link to={`/products/${item.product}`}>{item.name}</Link> : item.name} {item.quantity}개
+              {item.can_review && <> <Link to={`/my/reviews?item=${item.id}`} className="shop__review">후기 쓰기</Link></>}
+            </span>
             <span>{formatPrice(Number(item.price) * item.quantity)}</span>
           </li>
         ))}

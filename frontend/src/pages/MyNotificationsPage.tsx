@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { IonButton, IonIcon, IonSpinner } from '@ionic/react'
-import { arrowUndo, basket, car, card, chatbubble, checkmark, close, person } from 'ionicons/icons'
+import { arrowUndo, basket, car, card, chatbubble, checkmark, close, person, star } from 'ionicons/icons'
 import { notificationsApi, type Notification } from '@/api/notifications'
 import MyLayout from '@/components/MyLayout'
 import { useNotifications } from '@/contexts/NotificationsContext'
@@ -17,6 +17,7 @@ const looks: Record<Notification['kind'], { icon: string; status: string }> = {
   settlement: { icon: card, status: 'preparing' },
   member: { icon: person, status: 'sold_out' },
   inquiry: { icon: chatbubble, status: 'delivered' },
+  review: { icon: star, status: 'preparing' },
 }
 
 const formatTime = (value: string) => new Date(value).toLocaleString('ko-KR', {

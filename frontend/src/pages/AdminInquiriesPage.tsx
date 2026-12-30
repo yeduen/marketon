@@ -3,80 +3,47 @@ import { Link } from 'react-router-dom'
 import { IonButton, IonPage } from '@ionic/react'
 import { supportApi, type Inquiry } from '@/api/support'
 import InquiryCard from '@/components/InquiryCard'
-import InquiryList from '@/components/InquiryList'
+import PagedList from '@/components/PagedList'
 import PageContent from '@/components/PageContent'
+import ReplyForm from '@/components/ReplyForm'
 import WebNavigation from '@/components/WebNavigation'
-import { useInquiries } from '@/hooks/useInquiries'
-import { getErrorMessage } from '@/utils/errors'
+import { usePagedList } from '@/hooks/usePagedList'
 import '@/components/SideMenuLayout.css'
 import './settlement.css'
 
 /** 답변을 쓰거나 고치는 칸 */
-const AnswerForm: React.FC<{ inquiry: Inquiry; onAnswered: (inquiry: Inquiry) => void }> = ({ inquiry, onAnswered }) => {
+const Answer: React.FC<{ inquiry: Inquiry; onAnswered: (inquiry: Inquiry) => void }> = ({ inquiry, onAnswered }) => {
   const [open, setOpen] = useState(!inquiry.answered_at)
-  const [answer, setAnswer] = useState(inquiry.answer)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
 
-  if (!open) {
-    return (
-      <div className="inquiry-form__buttons">
-        <IonButton size="small" fill="clear" onClick={() => setOpen(true)}>답변 고치기</IonButton>
-      </div>
-    )
-  }
-
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault()
-    if (busy) return
-    if (!answer.trim()) {
-      setError('답변을 적어주세요.')
-      return
-    }
-    setBusy(true)
-    setError('')
-    try {
-      onAnswered(await supportApi.answer(inquiry.id, answer))
-      setOpen(false)
-    } catch (err) {
-      setError(getErrorMessage(err))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <form className="inquiry-form" onSubmit={submit} noValidate>
-      <label>
-        답변
-        <textarea rows={4} maxLength={2000} value={answer} disabled={busy} onChange={(e) => { setAnswer(e.target.value); setError('') }} />
-      </label>
-      {error && <p role="alert">{error}</p>}
-      <div className="inquiry-form__buttons">
-        {inquiry.answered_at && (
-          <IonButton size="small" type="button" fill="clear" color="medium" disabled={busy} onClick={() => { setAnswer(inquiry.answer); setError(''); setOpen(false) }}>
-            닫기
-          </IonButton>
-        )}
-        <IonButton size="small" type="submit" disabled={busy}>{busy ? '보내는 중...' : '답변 보내기'}</IonButton>
-      </div>
-    </form>
+  return open ? (
+    <ReplyForm
+      label="답변"
+      text={inquiry.answer}
+      maxLength={2000}
+      submitLabel="답변 보내기"
+      onCancel={inquiry.answered_at ? () => setOpen(false) : undefined}
+      onSubmit={async (text) => {
+        onAnswered(await supportApi.answer(inquiry.id, text))
+        setOpen(false)
+      }}
+    />
+  ) : (
+    <div className="inquiry-form__buttons">
+      <IonButton size="small" fill="clear" onClick={() => setOpen(true)}>답변 고치기</IonButton>
+    </div>
   )
 }
 
 const Inquiries: React.FC<{ answered: boolean }> = ({ answered }) => {
-  const list = useInquiries(useCallback((page: number) => supportApi.all(page, answered), [answered]))
+  const list = usePagedList(useCallback((page: number) => supportApi.all(page, answered), [answered]))
 
   return (
-    <InquiryList
+    <PagedList
       list={list}
       emptyText={answered ? '아직 답변한 문의가 없습니다.' : '답변을 기다리는 문의가 없습니다.'}
       render={inquiry => (
         <InquiryCard key={inquiry.id} inquiry={inquiry} orderPath="/seller/orders">
-          <AnswerForm
-            inquiry={inquiry}
-            onAnswered={saved => list.setItems(prev => prev.map(item => (item.id === saved.id ? saved : item)))}
-          />
+          <Answer inquiry={inquiry} onAnswered={list.replace} />
         </InquiryCard>
       )}
     />

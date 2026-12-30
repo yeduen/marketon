@@ -95,7 +95,8 @@ class ProductViewSet(viewsets.ModelViewSet):
         if ordering not in self.ordering_choices:
             ordering = '-created_at'
         
-        return queryset.order_by(ordering, '-id').select_related('created_by').prefetch_related('images')
+        return (queryset.annotate(rating=models.Avg('reviews__rating'), review_count=models.Count('reviews'))
+                .order_by(ordering, '-id').select_related('created_by').prefetch_related('images'))
 
     @action(detail=True, methods=['post'], url_path='reorder-images')
     def reorder_images(self, request, pk=None):
