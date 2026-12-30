@@ -5,6 +5,7 @@ const menu = [
   { name: '한눈에 보기', path: '/my' },
   { name: '주문 내역', path: '/my/orders' },
   { name: '알림', path: '/my/notifications' },
+  { name: '1:1 문의', path: '/my/inquiries' },
   { name: '내 정보', path: '/my/profile' },
 ]
 

@@ -1,0 +1,68 @@
+.support {
+  max-width: 56.25rem;
+  margin: 0 auto;
+  padding: var(--spacing-lg) var(--spacing-md) var(--spacing-2xl);
+}
+
+.support h2 {
+  margin: var(--spacing-xl) 0 var(--spacing-sm);
+  color: var(--status);
+  font-size: 1.8rem;
+}
+
+.support details {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.support section > details:first-of-type {
+  border-top: 3px solid var(--status);
+}
+
+.support summary {
+  padding: 1rem 0.25rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.support summary::marker {
+  color: var(--status);
+}
+
+.support summary:focus-visible {
+  outline: 3px solid var(--status);
+  outline-offset: -3px;
+}
+
+.support details p {
+  margin: 0;
+  padding: 0 0.25rem 1.25rem 1.5rem;
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+
+.support details a {
+  color: var(--primary-color);
+}
+
+.support__ask {
+  margin-top: var(--spacing-2xl);
+  padding: 1.75rem;
+  border-radius: 14px;
+  background: var(--background-light);
+  text-align: center;
+}
+
+.support__ask h2 {
+  margin-top: 0;
+  color: inherit;
+}
+
+.support__ask p {
+  margin: 0.35rem 0;
+  font-size: 1.1rem;
+}
+
+.support__ask ion-button {
+  margin-top: var(--spacing-md);
+}

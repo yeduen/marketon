@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { IonAlert, IonButton } from '@ionic/react'
 import { ordersApi, type Order } from '@/api/orders'
 import { refundsApi } from '@/api/refunds'
@@ -17,6 +17,7 @@ interface OrderCardProps {
 }
 
 const OrderCard: React.FC<OrderCardProps> = ({ order, received, onChange }) => {
+  const navigate = useNavigate()
   const [asking, setAsking] = useState<'cancel' | 'next' | 'tracking' | 'refund' | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -111,6 +112,9 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, received, onChange }) => {
         <div className="shop__buttons">
           {order.can_cancel && (
             <IonButton size="small" fill="clear" color="danger" disabled={busy} onClick={() => setAsking('cancel')}>주문 취소</IonButton>
+          )}
+          {!received && (
+            <IonButton size="small" fill="clear" disabled={busy} onClick={() => navigate(`/my/inquiries?order=${order.order_number}`)}>문의하기</IonButton>
           )}
           {!received && order.can_request_refund && (
             <IonButton size="small" fill="outline" disabled={busy} onClick={() => setAsking('refund')}>환불 신청</IonButton>

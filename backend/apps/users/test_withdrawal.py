@@ -22,6 +22,7 @@ from apps.products.models import Product
 from apps.refunds.models import RefundRequest
 from apps.settlements.models import PayoutAccount, Settlement
 from apps.settlements.rules import SEOUL
+from apps.support.models import Inquiry
 from apps.upload.models import UploadedFile
 
 from .consent import LEGAL_VERSION, REQUIRED, record
@@ -283,6 +284,7 @@ class EraseTests(WithdrawalTestCase):
         request = RefundRequest.objects.create(order=order, reason='damaged', detail='상했습니다.', status='rejected')
         paid = self.settle(order)
         record(self.buyer, *REQUIRED)
+        inquiry = Inquiry.objects.create(user=self.buyer, kind='refund', body='상했습니다.')
 
         for user in (self.buyer, self.seller):
             self.assertEqual(self.withdraw(user).status_code, 204)
@@ -294,6 +296,8 @@ class EraseTests(WithdrawalTestCase):
         paid.refresh_from_db()
         self.assertEqual((paid.seller, paid.holder), (self.seller, '김판매'))
         self.assertEqual(self.buyer.consents.filter(kind__in=REQUIRED).count(), 3)
+        inquiry.refresh_from_db()
+        self.assertEqual((inquiry.user, inquiry.body), (self.buyer, '상했습니다.'))
 
     def test_blocked_withdrawal_changes_nothing(self):
         self.sell('received')

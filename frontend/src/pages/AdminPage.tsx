@@ -95,6 +95,7 @@ const AdminPage: React.FC = () => {
             <p>{state.user?.first_name || state.user?.username}님, 환영합니다.</p>
             <IonButton color="light" onClick={() => navigate('/admin/settlements')}>판매자 정산</IonButton>
             <IonButton color="light" onClick={() => navigate('/seller/orders?status=refund')}>환불 신청</IonButton>
+            <IonButton color="light" onClick={() => navigate('/admin/inquiries')}>1:1 문의</IonButton>
           </header>
 
           <section>

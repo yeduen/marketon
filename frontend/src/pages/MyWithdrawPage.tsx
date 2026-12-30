@@ -120,6 +120,7 @@ const WithdrawForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
               <ul>
                 <li>주문과 결제 기록 (받는 분 이름, 연락처, 주소 포함)</li>
                 <li>환불 신청과 사진</li>
+                <li>1:1 문의와 답변</li>
                 <li>약관에 동의한 기록</li>
                 {isSeller && <li>정산받은 기록 (은행, 예금주, 계좌 끝 네 자리)</li>}
                 {isSeller && <li>올린 상품 (더는 팔리지 않고 구매자에게 보이지 않음)</li>}
