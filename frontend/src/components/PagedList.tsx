@@ -6,11 +6,13 @@ interface PagedListProps<T extends { id: number }> {
   list: ReturnType<typeof usePagedList<T>>
   emptyText: string
   render: (item: T) => ReactNode
+  /** 항목들을 감쌀 틀. 격자로 늘어놓을 때 씀 */
+  wrap?: (items: ReactNode) => ReactNode
 }
 
-const PagedList = <T extends { id: number }>({ list, emptyText, render }: PagedListProps<T>) => (
+const PagedList = <T extends { id: number }>({ list, emptyText, render, wrap = items => items }: PagedListProps<T>) => (
   <>
-    {list.items.map(render)}
+    {list.items.length > 0 && wrap(list.items.map(render))}
     {list.status === 'loading' && <IonSpinner name="crescent" />}
     {list.status === 'error' && (
       <>

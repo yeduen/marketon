@@ -26,6 +26,7 @@ from apps.settlements.rules import SEOUL
 from apps.reviews.models import Review, ReviewPhoto
 from apps.support.models import Inquiry
 from apps.upload.models import UploadedFile
+from apps.wishes.models import Wish
 
 from .consent import LEGAL_VERSION, REQUIRED, record
 from .models import PhoneVerification
@@ -301,10 +302,11 @@ class EraseTests(WithdrawalTestCase):
         inquiry.refresh_from_db()
         self.assertEqual((inquiry.user, inquiry.body), (self.buyer, '상했습니다.'))
 
-    def test_product_questions_are_erased(self):
+    def test_product_questions_and_wishes_are_erased(self):
+        Wish.objects.create(user=self.buyer, product=self.potato)
         Question.objects.create(user=self.buyer, product=self.potato, body='언제 오나요?')
         self.assertEqual(self.withdraw(self.buyer).status_code, 204)
-        self.assertEqual(Question.objects.count(), 0)
+        self.assertEqual((Question.objects.count(), Wish.objects.count()), (0, 0))
 
     def test_reviews_and_their_photos_are_erased(self):
         order = self.sell()

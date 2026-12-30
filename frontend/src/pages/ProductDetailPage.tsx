@@ -9,6 +9,7 @@ import ProductQuestions from '@/components/ProductQuestions'
 import ProductReviews from '@/components/ProductReviews'
 import SellerCard from '@/components/SellerCard'
 import Stars from '@/components/Stars'
+import WishButton from '@/components/WishButton'
 import PageContent from '@/components/PageContent'
 import WebNavigation from '@/components/WebNavigation'
 import { useCategoryLook } from '@/contexts/CategoriesContext'
@@ -69,6 +70,7 @@ const ProductDetail: React.FC<{ product: Product; onChanged: () => void }> = ({ 
           <p>배송비 {describeShipping(product)}</p>
           <p>{product.stock > 0 ? `재고 ${product.stock}개 남음` : '품절'}</p>
           <AddToCart product={product} />
+          {product.is_active && <WishButton product={product} wide />}
 
           <h2>상품 설명</h2>
           <p className="product-detail__description">{product.description || '등록된 설명이 없습니다.'}</p>

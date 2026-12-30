@@ -8,6 +8,7 @@ import { CartProvider } from '@/contexts/CartContext'
 import { CategoriesProvider } from '@/contexts/CategoriesContext'
 import { LoginModalProvider } from '@/contexts/LoginModalContext'
 import { NotificationsProvider } from '@/contexts/NotificationsContext'
+import { WishesProvider } from '@/contexts/WishesContext'
 
 // Components
 import { ProtectedRoute } from '@/components/ProtectedRoute'
@@ -49,6 +50,7 @@ import MyNotificationsPage from '@/pages/MyNotificationsPage'
 import MyProfilePage from '@/pages/MyProfilePage'
 import MyQuestionsPage from '@/pages/MyQuestionsPage'
 import MyReviewsPage from '@/pages/MyReviewsPage'
+import MyWishesPage from '@/pages/MyWishesPage'
 import MyWithdrawPage from '@/pages/MyWithdrawPage'
 import TestApiPage from '@/pages/TestApiPage'
 import TestProductsPage from '@/pages/TestProductsPage'
@@ -69,6 +71,7 @@ const App: React.FC = () => {
         <CategoriesProvider>
         <CartProvider>
         <NotificationsProvider>
+        <WishesProvider>
         <LoginModalProvider>
         <Routes>
           {/* Public Routes */}
@@ -104,6 +107,7 @@ const App: React.FC = () => {
           <Route path="/my/notifications" element={<ProtectedRoute component={MyNotificationsPage} />} />
           <Route path="/my/inquiries" element={<ProtectedRoute component={MyInquiriesPage} />} />
           <Route path="/my/questions" element={<ProtectedRoute component={MyQuestionsPage} />} />
+          <Route path="/my/wishes" element={<ProtectedRoute component={MyWishesPage} />} />
           <Route path="/my/reviews" element={<ProtectedRoute component={MyReviewsPage} />} />
           <Route path="/my/profile" element={<ProtectedRoute component={MyProfilePage} />} />
           <Route path="/my/withdraw" element={<MyWithdrawPage />} />
@@ -126,7 +130,7 @@ const App: React.FC = () => {
           <Route path="/products/new" element={<MovedTo path="/seller/products/new" />} />
 
           {/* 아직 옮기지 않은 화면 */}
-          <Route path="/wishlist" element={<ComingSoonPage title="찜한 상품" />} />
+          <Route path="/wishlist" element={<MovedTo path="/my/wishes" />} />
           <Route path="/farmers" element={<ComingSoonPage title="농부스토리" />} />
           <Route path="/events" element={<ComingSoonPage title="이벤트" />} />
           
@@ -139,6 +143,7 @@ const App: React.FC = () => {
         </Routes>
         <ConsentDialog />
         </LoginModalProvider>
+        </WishesProvider>
         </NotificationsProvider>
         </CartProvider>
         </CategoriesProvider>
