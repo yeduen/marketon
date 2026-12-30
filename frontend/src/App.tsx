@@ -11,6 +11,7 @@ import { NotificationsProvider } from '@/contexts/NotificationsContext'
 
 // Components
 import { ProtectedRoute } from '@/components/ProtectedRoute'
+import ConsentDialog from '@/components/ConsentDialog'
 
 // Pages
 import HomePage from '@/pages/HomePage'
@@ -19,6 +20,8 @@ import SocialCallbackPage from '@/pages/SocialCallbackPage'
 import ForgotPasswordPage from '@/pages/ForgotPasswordPage'
 import ResetPasswordPage from '@/pages/ResetPasswordPage'
 import AboutPage from '@/pages/AboutPage'
+import TermsPage from '@/pages/TermsPage'
+import PrivacyPage from '@/pages/PrivacyPage'
 import ProductListPage from '@/pages/ProductListPage'
 import ProductDetailPage from '@/pages/ProductDetailPage'
 import ProductFormPage from '@/pages/ProductFormPage'
@@ -70,6 +73,8 @@ const App: React.FC = () => {
           <Route path="/products/:id" element={<ProductDetailPage />} />
           <Route path="/categories/:name" element={<ProductListPage />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
           
           {/* Protected Routes */}
           <Route path="/cart" element={<ProtectedRoute component={CartPage} />} />
@@ -113,6 +118,7 @@ const App: React.FC = () => {
           {/* Catch all - redirect to home */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        <ConsentDialog />
         </LoginModalProvider>
         </NotificationsProvider>
         </CartProvider>

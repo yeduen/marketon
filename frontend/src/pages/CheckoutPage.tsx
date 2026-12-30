@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
-import { IonButton, IonContent, IonInput, IonItem, IonLabel, IonPage, IonSpinner } from '@ionic/react'
+import { IonButton, IonInput, IonItem, IonLabel, IonPage, IonSpinner } from '@ionic/react'
 import { authApi } from '@/api/auth'
 import { paymentsApi, type PaymentRequest } from '@/api/payments'
 import AddressFields from '@/components/AddressFields'
+import { ConsentCheck } from '@/components/ConsentFields'
 import FieldError from '@/components/FieldError'
+import PageContent from '@/components/PageContent'
 import WebNavigation from '@/components/WebNavigation'
 import { useCart } from '@/contexts/CartContext'
 import { getErrorMessage } from '@/utils/errors'
@@ -15,13 +17,14 @@ import './shop.css'
 type Shipping = Omit<PaymentRequest, 'expected_total'>
 type Errors = Partial<Record<keyof Shipping, string>>
 
-const emptyShipping: Shipping = { recipient: '', phone: '', postal_code: '', address: '', address_detail: '', memo: '' }
+const emptyShipping: Shipping = { recipient: '', phone: '', postal_code: '', address: '', address_detail: '', memo: '', agree_sharing: false }
 
 const validate = (form: Shipping): Errors => {
   const errors: Errors = {}
   if (!form.recipient.trim()) errors.recipient = '받는 분 이름을 입력해주세요.'
   if (!/^01[016789]\d{7,8}$/.test(form.phone.replace(/[\s-]/g, ''))) errors.phone = '휴대폰번호를 정확히 입력해주세요.'
   if (!/^\d{5}$/.test(form.postal_code) || !form.address.trim()) errors.address = '주소 찾기로 주소를 입력해주세요.'
+  if (!form.agree_sharing) errors.agree_sharing = '판매자에게 배송 정보를 제공하는 데 동의해주세요.'
   return errors
 }
 
@@ -102,7 +105,7 @@ const CheckoutPage: React.FC = () => {
   return (
     <IonPage>
       <WebNavigation />
-      <IonContent>
+      <PageContent>
         <div className="shop">
           <div className="shop__title">
             <h1>주문하기</h1>
@@ -176,6 +179,28 @@ const CheckoutPage: React.FC = () => {
               </IonItem>
               <FieldError message={errors.memo} />
 
+              <h2>개인정보 제공 동의</h2>
+              <ConsentCheck
+                label="판매자에게 배송 정보 제공"
+                required
+                checked={form.agree_sharing}
+                onChange={agree_sharing => change({ agree_sharing })}
+                error={errors.agree_sharing}
+                disabled={busy}
+              >
+                <dl>
+                  <dt>받는 곳</dt>
+                  <dd>주문한 상품의 판매자: {cart.sellers.map(({ seller }) => seller).join(', ')}</dd>
+                  <dt>제공하는 정보</dt>
+                  <dd>받는 분 이름, 휴대폰번호, 주소, 배송 메모, 주문한 상품</dd>
+                  <dt>쓰는 곳</dt>
+                  <dd>배송, 상담, 취소와 환불</dd>
+                  <dt>보관하는 기간</dt>
+                  <dd>배송과 환불이 끝날 때까지. 법에서 정한 기간이 있으면 그 기간</dd>
+                </dl>
+                <p>동의하지 않을 수 있지만, 판매자가 직접 보내는 상품이라 동의하지 않으면 주문할 수 없습니다.</p>
+              </ConsentCheck>
+
               <p className="shop__total"><span>합계</span><span>{formatPrice(cart.total_price)}</span></p>
               <p className="shop__notice">결제하기를 누르면 토스페이먼츠 결제창이 열립니다. 카드와 간편결제를 쓸 수 있습니다.</p>
               {formError && <p className="shop__problem" role="alert">{formError}</p>}
@@ -185,7 +210,7 @@ const CheckoutPage: React.FC = () => {
             </form>
           )}
         </div>
-      </IonContent>
+      </PageContent>
     </IonPage>
   )
 }

@@ -1,32 +1,43 @@
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from rest_framework import serializers
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.notifications import events
 
+from .consent import ConsentSerializer, marketing, needs_consent
 from .phone import read_phone_token
 
 
 class UserSerializer(serializers.ModelSerializer):
+    needs_consent = serializers.SerializerMethodField()
+
     class Meta:
         model = get_user_model()
         fields = ['id', 'username', 'email', 'first_name', 'last_name', 'profile_image', 'is_staff', 'is_seller',
-                  'seller_requested']
+                  'seller_requested', 'needs_consent']
         read_only_fields = fields
+
+    def get_needs_consent(self, user) -> bool:
+        return needs_consent(user)
 
 
 class ProfileSerializer(UserSerializer):
     """본인에게만 보이는 정보. 주문할 때 배송지를 미리 채우는 데 씀"""
     # 구글·카카오로 가입한 사람은 비밀번호가 없음
     has_password = serializers.BooleanField(source='has_usable_password', read_only=True)
+    marketing = serializers.SerializerMethodField()
 
     class Meta(UserSerializer.Meta):
         fields = UserSerializer.Meta.fields + [
-            'phone_number', 'postal_code', 'address', 'address_detail', 'has_password']
+            'phone_number', 'postal_code', 'address', 'address_detail', 'has_password', 'marketing']
         read_only_fields = fields
+
+    def get_marketing(self, user):
+        return marketing(user)
 
 
 class ProfileUpdateSerializer(serializers.ModelSerializer):
@@ -118,7 +129,7 @@ class PasswordChangeSerializer(NewPasswordSerializer):
         return attrs
 
 
-class MemberInfoSerializer(serializers.Serializer):
+class MemberInfoSerializer(ConsentSerializer):
     """아이디로 가입하든 구글로 가입하든 똑같이 받는 정보"""
     member_type = serializers.ChoiceField(choices=['buyer', 'seller'])
     phone_token = serializers.CharField()
@@ -135,12 +146,15 @@ class MemberInfoSerializer(serializers.Serializer):
             raise serializers.ValidationError('이미 가입된 휴대폰번호입니다.')
         return phone
 
+    @transaction.atomic
     def create_member(self, validated_data, **account):
+        consents = {name: validated_data.pop(name) for name in ConsentSerializer().fields}
         # 판매자로 가입해도 관리자가 승인하기 전에는 상품을 등록할 수 없음
         member = get_user_model().objects.create_user(
             phone_number=validated_data.pop('phone_token'),
             seller_requested=validated_data.pop('member_type') == 'seller',
             **validated_data, **account)
+        self.record_for(member, consents)
         if member.seller_requested:
             events.seller_applied(member)
         return member

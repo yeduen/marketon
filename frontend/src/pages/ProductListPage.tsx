@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { IonButton, IonContent, IonPage, IonSpinner } from '@ionic/react'
+import { IonButton, IonPage, IonSpinner } from '@ionic/react'
 import { productsApi, type Product } from '@/api/products'
 import ProductCard from '@/components/ProductCard'
+import PageContent from '@/components/PageContent'
 import WebNavigation from '@/components/WebNavigation'
 import { useCategories } from '@/contexts/CategoriesContext'
 import { categoryStyle } from '@/utils/color'
@@ -62,7 +63,7 @@ const ProductListPage: React.FC = () => {
     <IonPage>
       <WebNavigation />
 
-      <IonContent>
+      <PageContent>
         <header className="page-banner" style={look && categoryStyle(look.color)}>
           {look && <span className="season-circle" aria-hidden="true">{look.emoji || '🌱'}</span>}
           <div>
@@ -116,7 +117,7 @@ const ProductListPage: React.FC = () => {
             )}
           </div>
         </div>
-      </IonContent>
+      </PageContent>
     </IonPage>
   )
 }

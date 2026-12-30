@@ -1,6 +1,7 @@
 import React, { type ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
-import { IonContent, IonPage } from '@ionic/react'
+import { IonPage } from '@ionic/react'
+import PageContent from '@/components/PageContent'
 import WebNavigation from '@/components/WebNavigation'
 import './SideMenuLayout.css'
 
@@ -14,7 +15,7 @@ interface SideMenuLayoutProps {
 const SideMenuLayout: React.FC<SideMenuLayoutProps> = ({ title, menu, children }) => (
   <IonPage>
     <WebNavigation />
-    <IonContent>
+    <PageContent>
       <div className="seller">
         <nav className="seller__menu" aria-label={title}>
           <strong>{title}</strong>
@@ -22,7 +23,7 @@ const SideMenuLayout: React.FC<SideMenuLayoutProps> = ({ title, menu, children }
         </nav>
         <div className="seller__main">{children}</div>
       </div>
-    </IonContent>
+    </PageContent>
   </IonPage>
 )
 

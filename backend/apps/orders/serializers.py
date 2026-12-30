@@ -4,6 +4,7 @@ from rest_framework import serializers
 
 from apps.refunds.models import RefundRequest
 from apps.refunds.serializers import RefundRequestSerializer
+from apps.users.consent import SharingSerializer
 from apps.users.phone import PhoneSerializer
 
 from .models import Order, OrderItem
@@ -66,7 +67,7 @@ class OrderSerializer(serializers.ModelSerializer):
         return {'value': following.value, 'label': following.label}
 
 
-class OrderCreateSerializer(PhoneSerializer):
+class OrderCreateSerializer(SharingSerializer, PhoneSerializer):
     recipient = serializers.CharField(max_length=50)
     postal_code = serializers.RegexField(
         r'^[0-9]{5}\Z', error_messages={'invalid': '우편번호는 숫자 5자리입니다.'})

@@ -53,6 +53,26 @@ class User(AbstractUser):
         return self.username
 
 
+class Consent(models.Model):
+    """약관·개인정보 동의 기록. 고치거나 지우지 않고 바뀔 때마다 새로 남기며, 종류마다 마지막 것이 지금 상태임"""
+    class Kind(models.TextChoices):
+        AGE = 'age', '만 14세 이상'
+        TERMS = 'terms', '이용약관'
+        PRIVACY = 'privacy', '개인정보 수집·이용'
+        MARKETING = 'marketing', '광고 수신'
+        SHARING = 'sharing', '판매자에게 배송 정보 제공'
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='consents')
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    # 그때 본 약관의 시행일
+    version = models.CharField(max_length=10)
+    agreed = models.BooleanField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['id']
+
+
 class PhoneVerification(models.Model):
     """문자로 보낸 인증번호. 번호 자체는 저장하지 않고 해시만 저장하며, 하루가 지나면 지움"""
     phone = models.CharField(max_length=15, db_index=True)

@@ -13,6 +13,7 @@ urlpatterns = [
     path('phone/send/', phone.SendPhoneCodeView.as_view(), name='phone_send'),
     path('phone/verify/', phone.VerifyPhoneCodeView.as_view(), name='phone_verify'),
     path('profile/', views.ProfileView.as_view(), name='profile'),
+    path('consents/', views.ConsentView.as_view(), name='consents'),
     path('password/', views.PasswordView.as_view(), name='password'),
     path('password/reset/', password_reset.PasswordResetView.as_view(), name='password_reset'),
     path('password/reset/confirm/', password_reset.PasswordResetConfirmView.as_view(), name='password_reset_confirm'),

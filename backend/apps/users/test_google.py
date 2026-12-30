@@ -10,6 +10,7 @@ from rest_framework.test import APITestCase
 
 from .phone import make_phone_token
 from .social import make_signup_token
+from .test_consent import AGREED
 
 GOOGLE_URL = '/api/auth/google/'
 REGISTER_URL = '/api/auth/google/register/'
@@ -129,7 +130,7 @@ class GoogleRegisterTests(APITestCase):
         return self.client.post(REGISTER_URL, {
             'signup_token': make_signup_token('google', PERSON),
             'member_type': 'buyer', 'phone_token': make_phone_token(PHONE),
-            'postal_code': '58217', 'address': '전남 나주시 시청길 22', 'address_detail': '101호', **changes},
+            'postal_code': '58217', 'address': '전남 나주시 시청길 22', 'address_detail': '101호', **AGREED, **changes},
             format='json')
 
     def test_creates_the_user_and_logs_in(self):

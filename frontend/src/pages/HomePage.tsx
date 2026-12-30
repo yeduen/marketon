@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { IonContent, IonPage } from '@ionic/react'
+import { IonPage } from '@ionic/react'
 import { productsApi, type Product } from '@/api/products'
 import ProductCard from '@/components/ProductCard'
+import PageContent from '@/components/PageContent'
 import WebNavigation from '@/components/WebNavigation'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCategories } from '@/contexts/CategoriesContext'
@@ -39,7 +40,7 @@ const HomePage: React.FC = () => {
     <IonPage>
       <WebNavigation />
 
-      <IonContent>
+      <PageContent>
         <div className="home">
           {!(categoriesStatus === 'error' || (categoriesStatus === 'ready' && categories.length === 0)) && (
             <nav className="home-bands" aria-label="카테고리">
@@ -101,7 +102,7 @@ const HomePage: React.FC = () => {
             )}
           </section>
         </div>
-      </IonContent>
+      </PageContent>
     </IonPage>
   )
 }

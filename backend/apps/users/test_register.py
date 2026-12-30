@@ -5,6 +5,7 @@ from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase
 
 from .phone import make_phone_token
+from .test_consent import AGREED
 
 REGISTER_URL = '/api/auth/register/'
 PASSWORD = 'green-Farm-2027'
@@ -17,7 +18,7 @@ class RegisterTests(APITestCase):
             'username': 'newbie', 'email': 'newbie@example.com',
             'password': PASSWORD, 'password_confirm': PASSWORD,
             'member_type': 'buyer', 'phone_token': make_phone_token(PHONE),
-            'postal_code': '58217', 'address': '전남 나주시 시청길 22', 'address_detail': '101호', **changes}, format='json')
+            'postal_code': '58217', 'address': '전남 나주시 시청길 22', 'address_detail': '101호', **AGREED, **changes}, format='json')
 
     def assert_rejected(self, field, **changes):
         response = self.register(**changes)
@@ -107,7 +108,7 @@ class RegisterTests(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.assertCountEqual(response.data, [
             'member_type', 'username', 'email', 'password', 'password_confirm',
-            'phone_token', 'postal_code', 'address'])
+            'phone_token', 'postal_code', 'address', *AGREED])
 
     def test_an_expired_token_does_not_block_registration(self):
         self.client.credentials(HTTP_AUTHORIZATION='Bearer broken')

@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { IonButton, IonInput, IonItem, IonLabel, IonText } from '@ionic/react'
 import { authApi, type RegisterRequest, type SocialProvider, type SocialSignup } from '@/api/auth'
 import AddressFields from '@/components/AddressFields'
+import ConsentFields, { emptyConsents, validateConsents } from '@/components/ConsentFields'
 import FieldError from '@/components/FieldError'
 import PhoneVerifyField from '@/components/PhoneVerifyField'
 import { useAuth } from '@/contexts/AuthContext'
@@ -21,6 +22,7 @@ const emptyForm: RegisterRequest = {
   postal_code: '',
   address: '',
   address_detail: '',
+  ...emptyConsents,
 }
 
 const memberTypes = [
@@ -46,7 +48,7 @@ const validateAccount = (form: RegisterRequest): Errors => {
 }
 
 const validateMember = (form: RegisterRequest): Errors => {
-  const errors: Errors = {}
+  const errors: Errors = validateConsents(form)
   if (!form.phone_token) errors.phone_token = '휴대폰번호를 인증해주세요.'
   if (!/^\d{5}$/.test(form.postal_code) || !form.address.trim()) errors.address = '주소 찾기로 주소를 입력해주세요.'
   return errors
@@ -96,9 +98,9 @@ const RegisterPanel: React.FC<RegisterPanelProps> = ({ memberType = 'buyer', soc
 
     try {
       if (social) {
-        const { member_type, phone_token, postal_code, address, address_detail } = form
+        const { username, password, password_confirm, email, ...rest } = form
         await signIn(() => authApi.socialRegister(social.provider, {
-          signup_token: social.signup_token, email: social.email || form.email.trim(), member_type, phone_token, postal_code, address, address_detail }))
+          signup_token: social.signup_token, email: social.email || email.trim(), ...rest }))
       } else {
         await register({ ...form, email: form.email.trim() })
       }
@@ -113,7 +115,7 @@ const RegisterPanel: React.FC<RegisterPanelProps> = ({ memberType = 'buyer', soc
       // 증표가 만료되었으면 휴대폰 인증부터 다시
       if (fromServer.phone_token) setForm(prev => ({ ...prev, phone_token: '' }))
       setErrors(fromServer)
-      setFormError(Array.isArray(data.signup_token) ? data.signup_token.join(' ') : Object.keys(fromServer).length > 0 ? '입력한 내용을 다시 확인해주세요.' : getErrorMessage(error))
+      setFormError(Array.isArray(data.signup_token ?? data.legal_version) ? (data.signup_token ?? data.legal_version).join(' ') : Object.keys(fromServer).length > 0 ? '입력한 내용을 다시 확인해주세요.' : getErrorMessage(error))
     }
   }
 
@@ -165,6 +167,8 @@ const RegisterPanel: React.FC<RegisterPanelProps> = ({ memberType = 'buyer', soc
       />
 
       <AddressFields value={form} onChange={change} errors={errors} disabled={state.isLoading} />
+
+      <ConsentFields value={form} onChange={change} errors={errors} disabled={state.isLoading} />
 
       {formError && (
         <IonText color="danger">

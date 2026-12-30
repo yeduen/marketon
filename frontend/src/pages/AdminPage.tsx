@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { IonAlert, IonButton, IonContent, IonIcon, IonModal, IonPage, IonSpinner } from '@ionic/react'
+import { IonAlert, IonButton, IonIcon, IonModal, IonPage, IonSpinner } from '@ionic/react'
 import { add, close } from 'ionicons/icons'
 import { categoriesApi, type Category, type CategoryInput } from '@/api/categories'
 import SellerManager from '@/components/SellerManager'
+import PageContent from '@/components/PageContent'
 import WebNavigation from '@/components/WebNavigation'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCategories } from '@/contexts/CategoriesContext'
@@ -87,7 +88,7 @@ const AdminPage: React.FC = () => {
     <IonPage>
       <WebNavigation />
 
-      <IonContent>
+      <PageContent>
         <div className="admin-page">
           <header className="admin-page__header">
             <h1>관리자 페이지</h1>
@@ -228,7 +229,7 @@ const AdminPage: React.FC = () => {
           buttons={['확인']}
           onDidDismiss={() => setMessage('')}
         />
-      </IonContent>
+      </PageContent>
     </IonPage>
   )
 }

@@ -9,6 +9,8 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenViewBase
 
+from .consent import ConsentSerializer, MarketingSerializer, marketing, record
+from .models import Consent
 from .serializers import (
     LoginSerializer, MemberSerializer, PasswordChangeSerializer, ProfileSerializer, ProfileUpdateSerializer,
     RefreshSerializer, RegisterSerializer, ShippingSerializer, UserSerializer
@@ -65,6 +67,25 @@ class ProfileView(APIView):
             serializer.is_valid(raise_exception=True)
         serializer.save()
         return self.get(request)
+
+
+class ConsentView(APIView):
+    """동의받기 전에 가입했거나 약관이 바뀐 회원의 동의(POST)와 광고 수신 바꾸기(PATCH)"""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = ConsentSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.record_for(request.user, serializer.validated_data)
+        return Response(UserSerializer(request.user, context={'request': request}).data)
+
+    def patch(self, request):
+        serializer = MarketingSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        agreed = serializer.validated_data['agree_marketing']
+        if marketing(request.user)['agreed'] != agreed:
+            record(request.user, Consent.Kind.MARKETING, agreed=agreed)
+        return Response(marketing(request.user))
 
 
 class PasswordView(APIView):

@@ -10,6 +10,7 @@ from rest_framework.test import APITestCase
 from apps.carts.models import CartItem
 from apps.orders.models import Order
 from apps.products.models import Product
+from apps.users.consent import LEGAL_VERSION
 
 from .models import Payment
 
@@ -19,6 +20,9 @@ ORDERS_URL = '/api/orders/'
 SHIPPING = {
     'recipient': '김구매', 'phone': '010-1234-5678', 'postal_code': '58217',
     'address': '전남 나주시 시청길 22', 'address_detail': '101호', 'memo': '문 앞에'}
+
+
+AGREED = {'agree_sharing': True, 'legal_version': LEGAL_VERSION}
 
 
 class FakeToss:
@@ -101,7 +105,7 @@ class PaymentTestCase(APITestCase):
         return Product.objects.get(pk=product.pk).stock
 
     def prepare(self, total, **changes):
-        return self.client.post(PAYMENTS_URL, {**SHIPPING, 'expected_total': total, **changes}, format='json')
+        return self.client.post(PAYMENTS_URL, {**SHIPPING, **AGREED, 'expected_total': total, **changes}, format='json')
 
     def confirm(self, prepared, **changes):
         """결제창에서 카드 인증을 마치고 돌아온 뒤의 요청"""
@@ -115,6 +119,20 @@ class PaymentTestCase(APITestCase):
 
 
 class PaymentTests(PaymentTestCase):
+    def test_must_agree_to_give_the_seller_the_address_every_time(self):
+        self.put(self.potato, 1)
+
+        for changes, field in (({'agree_sharing': False}, 'agree_sharing'), ({'legal_version': 'old'}, 'legal_version')):
+            response = self.prepare(4000, **changes)
+            self.assertEqual((response.status_code, list(response.data)), (400, [field]))
+        self.assertFalse(self.buyer.consents.exists())
+
+        for _ in range(2):
+            self.assertEqual(self.prepare(4000).status_code, 201)
+        self.assertEqual(
+            list(self.buyer.consents.values_list('kind', 'version', 'agreed')), [('sharing', LEGAL_VERSION, True)] * 2)
+        self.assertEqual(Payment.objects.first().shipping.keys(), SHIPPING.keys())
+
     def assert_not_ordered(self, potatoes=2):
         self.assertFalse(Order.objects.exists())
         self.assertEqual(self.stock(self.potato), 5)
