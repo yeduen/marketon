@@ -11,7 +11,7 @@ from .models import Category, Product, ProductImage
 from .permissions import CanCreateProduct, IsAdminOrReadOnly, IsOwnerOrAdminOrReadOnly
 from .serializers import (
     CategorySerializer,
-    ProductSerializer, ProductCreateSerializer, ProductUpdateSerializer,
+    ProductSerializer, ProductDetailSerializer, ProductCreateSerializer, ProductUpdateSerializer,
     ProductImageSerializer, ProductImageUpdateSerializer, ProductImageReorderSerializer
 )
 
@@ -54,6 +54,8 @@ class ProductViewSet(viewsets.ModelViewSet):
             return ProductCreateSerializer
         elif self.action in ['update', 'partial_update']:
             return ProductUpdateSerializer
+        elif self.action == 'retrieve':
+            return ProductDetailSerializer
         return ProductSerializer
 
     def get_queryset(self):
@@ -67,6 +69,11 @@ class ProductViewSet(viewsets.ModelViewSet):
         # 내가 등록한 상품만
         if self.request.query_params.get('mine') == 'true':
             queryset = queryset.filter(created_by=user.id)
+        
+        # 한 판매자의 상품만
+        seller = self.request.query_params.get('seller')
+        if seller:
+            queryset = queryset.filter(created_by=seller) if seller.isdecimal() else queryset.none()
         
         # 검색 필터
         search = self.request.query_params.get('search', None)

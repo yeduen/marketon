@@ -1,3 +1,4 @@
+import { LEGAL_VERSION } from '@/legal/version'
 import { httpClient } from './http'
 
 // Types
@@ -6,7 +7,21 @@ export interface LoginRequest {
   password: string
 }
 
-export interface RegisterRequest {
+/** 가입할 때 받는 동의. 광고 수신만 선택임 */
+export interface Consents {
+  agree_age: boolean
+  agree_terms: boolean
+  agree_privacy: boolean
+  agree_marketing: boolean
+}
+
+/** 광고 수신 동의의 지금 상태와 마지막으로 바꾼 때 */
+export interface Marketing {
+  agreed: boolean
+  changed_at: string | null
+}
+
+export interface RegisterRequest extends Consents {
   member_type: 'buyer' | 'seller'
   username: string
   email: string
@@ -30,7 +45,7 @@ export interface SocialSignup {
 }
 
 export type SocialRegisterRequest = { signup_token: string; email?: string } & Pick<
-  RegisterRequest, 'member_type' | 'phone_token' | 'postal_code' | 'address' | 'address_detail'>
+  RegisterRequest, 'member_type' | 'phone_token' | 'postal_code' | 'address' | 'address_detail' | keyof Consents>
 
 export interface AuthResponse {
   token: string
@@ -40,6 +55,8 @@ export interface AuthResponse {
     username: string
     email: string
     first_name?: string
+    /** 지금 약관에 아직 동의하지 않은 회원 */
+    needs_consent?: boolean
   }
 }
 
@@ -55,6 +72,7 @@ export interface Profile {
   address_detail: string
   /** 구글·카카오로 가입했으면 false */
   has_password: boolean
+  marketing: Marketing
 }
 
 export interface PasswordChange {
@@ -108,7 +126,7 @@ export const authApi = {
    * User registration (가입하면 바로 로그인됨). 오류는 칸별로 보여주도록 그대로 넘김
    */
   async register(userData: RegisterRequest): Promise<AuthResponse> {
-    const response = await httpClient.post('/auth/register/', userData, { skipLoginRedirect: true })
+    const response = await httpClient.post('/auth/register/', { ...userData, legal_version: LEGAL_VERSION }, { skipLoginRedirect: true })
     return response.data
   },
 
@@ -122,7 +140,16 @@ export const authApi = {
   },
 
   async socialRegister(provider: SocialProvider, data: SocialRegisterRequest): Promise<AuthResponse> {
-    return (await httpClient.post(`/auth/${provider}/register/`, data, { skipLoginRedirect: true })).data
+    return (await httpClient.post(`/auth/${provider}/register/`, { ...data, legal_version: LEGAL_VERSION }, { skipLoginRedirect: true })).data
+  },
+
+  /** 동의받기 전에 가입했거나 약관이 바뀐 회원의 동의 */
+  async agree(consents: Consents): Promise<AuthResponse['user']> {
+    return (await httpClient.post('/auth/consents/', { ...consents, legal_version: LEGAL_VERSION })).data
+  },
+
+  async setMarketing(agreed: boolean): Promise<Marketing> {
+    return (await httpClient.patch('/auth/consents/', { agree_marketing: agreed })).data
   },
 
   /** 인증번호 문자 보내기. dev_code는 문자를 보내지 않는 개발용 서버만 알려줌 */

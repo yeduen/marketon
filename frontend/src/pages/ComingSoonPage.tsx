@@ -1,6 +1,7 @@
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
-import { IonButton, IonContent, IonPage } from '@ionic/react'
+import { IonButton, IonPage } from '@ionic/react'
+import PageContent from '@/components/PageContent'
 import WebNavigation from '@/components/WebNavigation'
 
 interface ComingSoonPageProps {
@@ -14,7 +15,7 @@ const ComingSoonPage: React.FC<ComingSoonPageProps> = ({ title }) => {
   return (
     <IonPage>
       <WebNavigation />
-      <IonContent>
+      <PageContent>
         <header className="page-banner">
           <span className="season-circle" aria-hidden="true">🌱</span>
           <div>
@@ -25,7 +26,7 @@ const ComingSoonPage: React.FC<ComingSoonPageProps> = ({ title }) => {
         <div className="ion-padding ion-text-center">
           <IonButton onClick={() => navigate('/')}>홈으로</IonButton>
         </div>
-      </IonContent>
+      </PageContent>
     </IonPage>
   )
 }

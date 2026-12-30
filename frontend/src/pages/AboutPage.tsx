@@ -1,7 +1,8 @@
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
-import { IonButton, IonContent, IonIcon, IonPage } from '@ionic/react'
+import { IonButton, IonIcon, IonPage } from '@ionic/react'
 import { arrowForward } from 'ionicons/icons'
+import PageContent from '@/components/PageContent'
 import WebNavigation from '@/components/WebNavigation'
 import './AboutPage.css'
 
@@ -56,7 +57,7 @@ const AboutPage: React.FC = () => {
     <IonPage>
       <WebNavigation />
 
-      <IonContent>
+      <PageContent>
         <header className="about-header">
           <h1>🌱 MarketOn 소개</h1>
           <p>{'10살부터 농사 현장을 지켜온 농가의 아들이 만드는\n농수산물 직거래 플랫폼입니다'}</p>
@@ -147,7 +148,7 @@ const AboutPage: React.FC = () => {
             <IonIcon icon={arrowForward} slot="end" />
           </IonButton>
         </section>
-      </IonContent>
+      </PageContent>
     </IonPage>
   )
 }

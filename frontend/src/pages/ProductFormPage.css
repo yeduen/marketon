@@ -73,6 +73,18 @@
   margin-inline: 0;
 }
 
+.product-form__photos {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.product-form__photos + p {
+  margin: 0.25rem 0 0;
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
+
 .product-form__error {
   color: var(--ion-color-danger);
 }

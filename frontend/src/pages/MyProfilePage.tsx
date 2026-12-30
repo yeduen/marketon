@@ -2,11 +2,16 @@ import React, { useEffect, useState } from 'react'
 import { IonButton, IonInput, IonItem, IonLabel, IonSpinner } from '@ionic/react'
 import { authApi, type PasswordChange, type Profile } from '@/api/auth'
 import AddressFields from '@/components/AddressFields'
+import { ConsentCheck } from '@/components/ConsentFields'
 import FieldError from '@/components/FieldError'
 import MyLayout from '@/components/MyLayout'
 import { useAuth } from '@/contexts/AuthContext'
 import { getErrorMessage } from '@/utils/errors'
 import './my.css'
+
+type FormName = 'info' | 'password' | 'marketing'
+
+const formatDate = (value: string) => new Date(value).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })
 
 const emptyPassword: PasswordChange = { current_password: '', password: '', password_confirm: '' }
 const passwordFields: { name: keyof PasswordChange; label: string; autocomplete: 'current-password' | 'new-password' }[] = [
@@ -23,7 +28,7 @@ const MyProfilePage: React.FC = () => {
   const [password, setPassword] = useState(emptyPassword)
   const [busy, setBusy] = useState(false)
   // 어느 칸의 결과인지 구분해서 그 버튼 옆에 보여줌
-  const [result, setResult] = useState<{ form: 'info' | 'password'; error?: string } | null>(null)
+  const [result, setResult] = useState<{ form: FormName; error?: string } | null>(null)
 
   const load = () => {
     setFailed(false)
@@ -36,7 +41,7 @@ const MyProfilePage: React.FC = () => {
     setProfile(prev => prev && { ...prev, ...values })
   }
 
-  const submit = async (form: 'info' | 'password', action: () => Promise<void>) => {
+  const submit = async (form: FormName, action: () => Promise<void>) => {
     if (busy) return
     setBusy(true)
     setResult(null)
@@ -77,7 +82,13 @@ const MyProfilePage: React.FC = () => {
     })
   }
 
-  const message = (form: 'info' | 'password', done: string) => result?.form === form && (
+  const saveMarketing = (agreed: boolean) => submit('marketing', async () => {
+    const marketing = await authApi.setMarketing(agreed)
+    setProfile(prev => prev && { ...prev, marketing })
+  })
+
+  const { agreed, changed_at } = profile?.marketing ?? { agreed: false, changed_at: null }
+  const message = (form: FormName, done: string) => result?.form === form && (
     result.error ? <FieldError message={result.error} /> : <p className="my-done" role="status">{done}</p>
   )
 
@@ -149,6 +160,13 @@ const MyProfilePage: React.FC = () => {
               <p>구글이나 카카오로 로그인하는 계정이라 마켓온 비밀번호가 없습니다.</p>
             </section>
           )}
+
+          <section>
+            <h2>광고 수신</h2>
+            <ConsentCheck label="할인, 이벤트, 새 상품 소식 받기" checked={agreed} onChange={saveMarketing} disabled={busy} />
+            {changed_at && <p>마켓온 광고 수신: {formatDate(changed_at)}에 {agreed ? '동의함' : '동의를 거둠'}</p>}
+            {message('marketing', '저장했습니다.')}
+          </section>
         </div>
       )}
     </MyLayout>

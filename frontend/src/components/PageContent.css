@@ -1,0 +1,59 @@
+.page-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+/* 내용이 짧아도 회사 정보가 화면 맨 아래에 놓이게 함 */
+.page-content__main {
+  flex: 1 0 auto;
+}
+
+.site-footer {
+  margin-top: var(--spacing-2xl);
+  padding: var(--spacing-xl) var(--spacing-md);
+  background: var(--background-light);
+}
+
+.site-footer > div {
+  max-width: var(--page-width);
+  margin: 0 auto;
+}
+
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm) var(--spacing-lg);
+}
+
+.site-footer a {
+  padding: var(--spacing-xs) 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-lg);
+}
+
+.site-footer dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs) var(--spacing-lg);
+  margin: var(--spacing-md) 0;
+}
+
+.site-footer dl > div {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.site-footer dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.site-footer :is(dt, p) {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.company-blank {
+  color: #b3261e;
+}

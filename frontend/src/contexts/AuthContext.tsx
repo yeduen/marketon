@@ -13,6 +13,8 @@ export interface User {
   is_seller?: boolean
   /** 판매자로 가입하고 관리자 승인을 기다리는 중 */
   seller_requested?: boolean
+  /** 지금 약관에 아직 동의하지 않은 회원 */
+  needs_consent?: boolean
 }
 
 export interface AuthState {

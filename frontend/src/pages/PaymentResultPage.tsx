@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { IonButton, IonContent, IonPage, IonSpinner } from '@ionic/react'
+import { IonButton, IonPage, IonSpinner } from '@ionic/react'
 import { paymentsApi } from '@/api/payments'
+import PageContent from '@/components/PageContent'
 import WebNavigation from '@/components/WebNavigation'
 import { useCart } from '@/contexts/CartContext'
 import { getErrorMessage } from '@/utils/errors'
@@ -46,7 +47,7 @@ export const PaymentSuccessPage: React.FC = () => {
   return (
     <IonPage>
       <WebNavigation />
-      <IonContent>
+      <PageContent>
         <div className="shop">
           {result.state === 'checking' ? (
             <div className="shop__empty" role="status">
@@ -69,7 +70,7 @@ export const PaymentSuccessPage: React.FC = () => {
             </div>
           )}
         </div>
-      </IonContent>
+      </PageContent>
     </IonPage>
   )
 }

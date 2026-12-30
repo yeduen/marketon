@@ -3,12 +3,15 @@ from django.utils import translation
 from rest_framework import generics, status
 from rest_framework.filters import SearchFilter
 from rest_framework.pagination import PageNumberPagination
-from rest_framework.permissions import AllowAny, BasePermission, IsAdminUser, IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenViewBase
 
+from .consent import ConsentSerializer, MarketingSerializer, marketing, record
+from .models import Consent
+from .permissions import IsSellerOrAdmin
 from .serializers import (
     LoginSerializer, MemberSerializer, PasswordChangeSerializer, ProfileSerializer, ProfileUpdateSerializer,
     RefreshSerializer, RegisterSerializer, ShippingSerializer, UserSerializer
@@ -67,6 +70,25 @@ class ProfileView(APIView):
         return self.get(request)
 
 
+class ConsentView(APIView):
+    """동의받기 전에 가입했거나 약관이 바뀐 회원의 동의(POST)와 광고 수신 바꾸기(PATCH)"""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = ConsentSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.record_for(request.user, serializer.validated_data)
+        return Response(UserSerializer(request.user, context={'request': request}).data)
+
+    def patch(self, request):
+        serializer = MarketingSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        agreed = serializer.validated_data['agree_marketing']
+        if marketing(request.user)['agreed'] != agreed:
+            record(request.user, Consent.Kind.MARKETING, agreed=agreed)
+        return Response(marketing(request.user))
+
+
 class PasswordView(APIView):
     """비밀번호 바꾸기. 다른 기기의 로그인은 끊기고, 이 기기는 새로 받은 토큰으로 이어짐"""
     permission_classes = [IsAuthenticated]
@@ -78,14 +100,6 @@ class PasswordView(APIView):
         request.user.set_password(serializer.validated_data['password'])
         request.user.save(update_fields=['password'])
         return login_response(request, request.user, status.HTTP_200_OK)
-
-
-class IsSellerOrAdmin(BasePermission):
-    message = '입점한 판매자와 관리자만 쓸 수 있습니다.'
-
-    def has_permission(self, request, view):
-        user = request.user
-        return user.is_authenticated and (user.is_seller or user.is_staff)
 
 
 class ShippingView(generics.RetrieveUpdateAPIView):

@@ -63,7 +63,8 @@ class PublicProductTests(APITestCase):
     def test_anonymous_user_does_not_see_the_sellers_login_id(self):
         response = self.client.get(f'{PRODUCTS_URL}{self.cheap.id}/')
 
-        self.assertNotIn('seller', response.content.decode())
+        self.assertIsNone(response.data['created_by'])
+        self.assertNotIn('seller', response.data['seller']['name'])
 
     def test_anonymous_user_cannot_write(self):
         detail = f'{PRODUCTS_URL}{self.cheap.id}/'
@@ -148,7 +149,7 @@ class ProductOwnerTests(APITestCase):
         self.assertEqual(response.data['detail'], '상품을 등록한 사람과 관리자만 수정하거나 삭제할 수 있습니다.')
 
     def test_other_seller_can_still_view_and_add_products(self):
-        other = self.add_user('other', is_seller=True)
+        other = self.add_user('other', is_seller=True, shop_name='옆 농장')
         self.client.force_authenticate(other)
 
         self.assertEqual(self.client.get(self.detail).status_code, 200)
@@ -204,7 +205,7 @@ class ProductWriteTests(APITestCase):
         media_settings.enable()
         self.addCleanup(media_settings.disable)
         self.client.force_authenticate(get_user_model().objects.create_user(
-            username='seller', email='seller@example.com', password='test-pass-123', is_seller=True))
+            username='seller', email='seller@example.com', password='test-pass-123', is_seller=True, shop_name='해뜰 농장'))
 
     def create_product(self):
         """Send the same multipart fields as TestProductsPage.tsx, second image as main."""

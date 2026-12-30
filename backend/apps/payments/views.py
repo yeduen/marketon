@@ -12,6 +12,8 @@ from rest_framework.views import APIView
 
 from apps.orders.serializers import OrderCreateSerializer, OrderSerializer
 from apps.orders.services import check_cart
+from apps.users.consent import record
+from apps.users.models import Consent
 
 from . import toss
 from .models import Payment
@@ -39,6 +41,7 @@ class PaymentView(APIView):
         with translation.override('ko'):
             serializer.is_valid(raise_exception=True)
         shipping = dict(serializer.validated_data)
+        del shipping['agree_sharing'], shipping['legal_version']
         amount = shipping.pop('expected_total')
         items = check_cart(request.user, amount)
         if amount < MIN_AMOUNT or amount != int(amount):
@@ -46,6 +49,7 @@ class PaymentView(APIView):
 
         request.user.payments.filter(
             status=Payment.Status.READY, created_at__lt=timezone.now() - ABANDONED_AFTER).delete()
+        record(request.user, Consent.Kind.SHARING)
         payment = Payment.objects.create(buyer=request.user, amount=int(amount), shipping=shipping)
         name = items[0].product.name[:80]
         return Response({

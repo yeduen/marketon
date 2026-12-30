@@ -14,7 +14,7 @@ def add_user(name, **extra):
 
 class SellerProductTests(APITestCase):
     def setUp(self):
-        self.seller = add_user('seller', is_seller=True)
+        self.seller = add_user('seller', is_seller=True, shop_name='해뜰 농장')
         self.member = add_user('member')
         self.admin = add_user('boss', is_staff=True)
 

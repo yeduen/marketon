@@ -43,7 +43,7 @@ class OrderTests(PaymentTestCase):
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(
             [(o['seller'], o['total_price'], o['items'][0]['name'], o['items'][0]['quantity']) for o in response.data],
-            [('seller', '8000.00', '감자', 2), ('seller2', '12000.00', '포도', 1)])
+            [('해뜰 농장', '8000.00', '감자', 2), ('푸른 농장', '12000.00', '포도', 1)])
         self.assertEqual(response.data[0]['phone'], '01012345678')
         self.assertEqual(response.data[0]['status_label'], '주문 접수')
         self.assertEqual((self.stock(self.potato), self.stock(self.grape)), (3, 2))

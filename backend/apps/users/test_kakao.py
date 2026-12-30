@@ -7,6 +7,7 @@ from rest_framework.test import APITestCase
 
 from .phone import make_phone_token
 from .social import make_signup_token
+from .test_consent import AGREED
 
 KAKAO_URL = '/api/auth/kakao/'
 REGISTER_URL = '/api/auth/kakao/register/'
@@ -89,7 +90,7 @@ class KakaoRegisterTests(APITestCase):
         return self.client.post(REGISTER_URL, {
             'signup_token': make_signup_token('kakao', PERSON), 'email': 'new@example.com',
             'member_type': 'buyer', 'phone_token': make_phone_token(PHONE),
-            'postal_code': '58217', 'address': '전남 나주시 시청길 22', **changes}, format='json')
+            'postal_code': '58217', 'address': '전남 나주시 시청길 22', **AGREED, **changes}, format='json')
 
     def test_creates_the_user_and_logs_in(self):
         response = self.register()

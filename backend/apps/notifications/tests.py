@@ -10,6 +10,7 @@ from apps.payments.tests import ORDERS_URL, PaymentTestCase
 from apps.settlements.rules import SEOUL
 from apps.settlements.tests import ACCOUNT, ACCOUNT_URL
 from apps.users.phone import make_phone_token
+from apps.users.test_consent import AGREED
 
 from .events import notify
 from .models import Notification
@@ -139,7 +140,7 @@ class EventTests(PaymentTestCase):
                 'member_type': kind, 'username': f'new_{kind}', 'email': f'new{number}@example.com',
                 'password': 'green-Farm-2027', 'password_confirm': 'green-Farm-2027',
                 'phone_token': make_phone_token(f'0109999000{number}'),
-                'postal_code': '58217', 'address': '전남 나주시 시청길 22', 'address_detail': ''})
+                'postal_code': '58217', 'address': '전남 나주시 시청길 22', 'address_detail': '', **AGREED})
         self.assertEqual(self.told(), [('boss', '판매자 신청이 들어왔습니다')])
         Notification.objects.all().delete()
 

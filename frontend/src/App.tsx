@@ -11,6 +11,7 @@ import { NotificationsProvider } from '@/contexts/NotificationsContext'
 
 // Components
 import { ProtectedRoute } from '@/components/ProtectedRoute'
+import ConsentDialog from '@/components/ConsentDialog'
 
 // Pages
 import HomePage from '@/pages/HomePage'
@@ -19,6 +20,8 @@ import SocialCallbackPage from '@/pages/SocialCallbackPage'
 import ForgotPasswordPage from '@/pages/ForgotPasswordPage'
 import ResetPasswordPage from '@/pages/ResetPasswordPage'
 import AboutPage from '@/pages/AboutPage'
+import TermsPage from '@/pages/TermsPage'
+import PrivacyPage from '@/pages/PrivacyPage'
 import ProductListPage from '@/pages/ProductListPage'
 import ProductDetailPage from '@/pages/ProductDetailPage'
 import ProductFormPage from '@/pages/ProductFormPage'
@@ -28,6 +31,8 @@ import CheckoutPage from '@/pages/CheckoutPage'
 import { PaymentFailPage, PaymentSuccessPage } from '@/pages/PaymentResultPage'
 import SellerHomePage from '@/pages/SellerHomePage'
 import SellerOrdersPage from '@/pages/SellerOrdersPage'
+import SellerPage from '@/pages/SellerPage'
+import SellerShopPage from '@/pages/SellerShopPage'
 import SellerShippingPage from '@/pages/SellerShippingPage'
 import SellerSettlementPage from '@/pages/SellerSettlementPage'
 import ComingSoonPage from '@/pages/ComingSoonPage'
@@ -69,7 +74,10 @@ const App: React.FC = () => {
           <Route path="/products" element={<ProductListPage />} />
           <Route path="/products/:id" element={<ProductDetailPage />} />
           <Route path="/categories/:name" element={<ProductListPage />} />
+          <Route path="/sellers/:id" element={<SellerPage />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
           
           {/* Protected Routes */}
           <Route path="/cart" element={<ProtectedRoute component={CartPage} />} />
@@ -94,6 +102,7 @@ const App: React.FC = () => {
           <Route path="/seller/orders" element={<ProtectedRoute component={SellerOrdersPage} allow={canSell} />} />
           <Route path="/seller/products" element={<ProtectedRoute component={ProductManagePage} allow={canSell} />} />
           <Route path="/seller/products/new" element={<ProtectedRoute component={ProductFormPage} allow={canSell} />} />
+          <Route path="/seller/shop" element={<ProtectedRoute component={SellerShopPage} allow={canSell} />} />
           <Route path="/seller/shipping" element={<ProtectedRoute component={SellerShippingPage} allow={canSell} />} />
           <Route path="/seller/settlement" element={<ProtectedRoute component={SellerSettlementPage} allow={canSell} />} />
           <Route path="/orders/received" element={<MovedTo path="/seller/orders" />} />
@@ -113,6 +122,7 @@ const App: React.FC = () => {
           {/* Catch all - redirect to home */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        <ConsentDialog />
         </LoginModalProvider>
         </NotificationsProvider>
         </CartProvider>

@@ -1,0 +1,61 @@
+.legal {
+  max-width: 50rem;
+  margin: 0 auto;
+  padding: var(--spacing-xl) var(--spacing-md);
+  font-size: 1.1rem;
+  line-height: 1.75;
+}
+
+.legal h1 {
+  margin: 0;
+}
+
+.legal h2 {
+  margin: var(--spacing-2xl) 0 var(--spacing-sm);
+  font-size: 1.5rem;
+}
+
+.legal p {
+  margin: var(--spacing-sm) 0;
+}
+
+.legal :is(ol, ul) {
+  margin: var(--spacing-sm) 0;
+  padding-left: 1.6rem;
+}
+
+.legal li {
+  margin: 0.35rem 0;
+}
+
+.legal a {
+  color: var(--primary-color);
+}
+
+.legal__draft {
+  padding: var(--spacing-md);
+  border-radius: var(--radius-lg);
+  background: #fdeceb;
+  color: #8c1d18;
+}
+
+.legal__table {
+  overflow-x: auto;
+}
+
+.legal table {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+}
+
+.legal :is(th, td) {
+  padding: 0.7rem;
+  border: 1px solid var(--border-color);
+  text-align: left;
+  vertical-align: top;
+}
+
+.legal thead th {
+  background: var(--background-light);
+}

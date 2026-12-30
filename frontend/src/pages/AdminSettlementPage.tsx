@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { IonAlert, IonButton, IonContent, IonPage, IonSpinner } from '@ionic/react'
+import { IonAlert, IonButton, IonPage, IonSpinner } from '@ionic/react'
 import { settlementsApi, type DueSeller, type DueSettlements } from '@/api/settlements'
 import AmountLines from '@/components/AmountLines'
 import PaidList from '@/components/PaidList'
+import PageContent from '@/components/PageContent'
 import WebNavigation from '@/components/WebNavigation'
 import { getErrorMessage } from '@/utils/errors'
 import { formatPrice } from '@/utils/format'
@@ -49,7 +50,7 @@ const AdminSettlementPage: React.FC = () => {
   return (
     <IonPage>
       <WebNavigation />
-      <IonContent>
+      <PageContent>
         <div className="settlement settlement--admin">
           <header>
             <h1>판매자 정산</h1>
@@ -125,7 +126,7 @@ const AdminSettlementPage: React.FC = () => {
             }}
           />
         )}
-      </IonContent>
+      </PageContent>
     </IonPage>
   )
 }

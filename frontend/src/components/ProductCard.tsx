@@ -15,6 +15,7 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
       <ProductImage product={product} />
       <span>{product.name}</span>
       <strong>{formatPrice(product.price)}</strong>
+      <small>{product.seller.name}</small>
       {product.stock === 0 && <em>품절</em>}
     </Link>
   )

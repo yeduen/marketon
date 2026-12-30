@@ -4,7 +4,6 @@ import {
   IonIcon,
   IonInput,
   IonItem,
-  IonLabel,
   IonCard,
   IonCardContent,
   IonToast,
@@ -321,10 +320,8 @@ function ImageUpload({
       <IonCard>
         <IonCardContent>
           <div style={{ marginBottom: '16px' }}>
-            <IonLabel>
-              <h3>상품 이미지</h3>
-              <p>최대 {maxImages}개까지 업로드 가능 ({remainingSlots}개 남음)</p>
-            </IonLabel>
+            <h2 className="product-form__photos">상품 사진</h2>
+            <p>상품 목록과 상품 화면 맨 위에 보입니다. {maxImages}장까지 넣을 수 있습니다 ({remainingSlots}장 남음).</p>
           </div>
 
           {/* 파일 업로드 영역 */}
@@ -347,7 +344,7 @@ function ImageUpload({
                 style={{ fontSize: '48px', color: '#666', marginBottom: '8px' }}
               />
               <p style={{ margin: '8px 0', color: '#666' }}>
-                클릭하여 이미지 선택 또는 드래그 앤 드롭
+                눌러서 사진 고르기
               </p>
               <p style={{ fontSize: '12px', color: '#999' }}>
                 지원 형식: JPG, PNG, GIF (최대 5MB)

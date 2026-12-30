@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { IonButton, IonContent, IonPage, IonSpinner } from '@ionic/react'
+import { IonButton, IonPage, IonSpinner } from '@ionic/react'
 import type { CartSeller } from '@/api/carts'
 import ProductImage from '@/components/ProductImage'
 import QuantityStepper from '@/components/QuantityStepper'
+import PageContent from '@/components/PageContent'
 import WebNavigation from '@/components/WebNavigation'
 import { useCart } from '@/contexts/CartContext'
 import { getErrorMessage } from '@/utils/errors'
@@ -46,7 +47,7 @@ const CartPage: React.FC = () => {
   return (
     <IonPage>
       <WebNavigation />
-      <IonContent>
+      <PageContent>
         <div className="shop">
           <div className="shop__title">
             <h1>장바구니</h1>
@@ -110,7 +111,7 @@ const CartPage: React.FC = () => {
             </>
           )}
         </div>
-      </IonContent>
+      </PageContent>
     </IonPage>
   )
 }
