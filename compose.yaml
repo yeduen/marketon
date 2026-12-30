@@ -1,0 +1,50 @@
+# 실제 서버에서 켜는 방법: docker compose up -d --build (README의 '실제 서버에 올리기' 참고)
+name: marketon
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: marketon
+      POSTGRES_DB: marketon
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?.env에 DB_PASSWORD를 적어주세요}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U marketon
+      interval: 5s
+      retries: 12
+
+  backend:
+    build: backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://marketon:${DB_PASSWORD}@db:5432/marketon
+    volumes:
+      - media:/app/media
+      - private_media:/app/private_media
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: frontend
+    restart: unless-stopped
+    environment:
+      FRONTEND_URL: ${FRONTEND_URL:?.env에 FRONTEND_URL을 적어주세요}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - media:/srv/media:ro
+      - caddy:/data
+    depends_on:
+      - backend
+
+volumes:
+  db:
+  media:
+  private_media:
+  caddy:

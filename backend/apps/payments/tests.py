@@ -1,9 +1,12 @@
+import re
 from datetime import timedelta
 from unittest.mock import Mock, patch
 
 import requests
 from django.contrib.auth import get_user_model
+from django.db import connection
 from django.test import override_settings
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
@@ -239,6 +242,18 @@ class PaymentTests(PaymentTestCase):
         self.assert_not_ordered()
         self.assertEqual(self.confirm(prepared).status_code, 400)
         self.assertEqual(self.order(8000).status_code, 200)
+
+    def test_stock_always_changes_in_the_same_order(self):
+        # 같은 상품들을 서로 다른 순서로 담은 두 사람이 동시에 주문하면, PostgreSQL에서는 서로 기다리다 한쪽이 실패함
+        self.put(self.grape, 1)
+        self.put(self.potato, 1)
+        self.toss.troubles = [(400, 'REJECT_CARD_PAYMENT')]
+        with CaptureQueriesContext(connection) as queries:
+            self.assertEqual(self.order(16000).status_code, 400)
+        changed = [int(re.search(r'"id" = (\d+)', query['sql'])[1]) for query in queries
+                   if query['sql'].startswith('UPDATE "products_product"')]
+        first, second = sorted([self.potato.pk, self.grape.pk])
+        self.assertEqual(changed, [first, second] * 2)
 
     def test_a_refusal_keeps_what_was_put_in_the_cart_meanwhile(self):
         self.put(self.potato, 2)
