@@ -40,12 +40,17 @@ class User(AbstractUser):
     shop_region = models.CharField(max_length=30, blank=True, verbose_name="지역", help_text="예: 전남 나주시")
     shop_intro = models.TextField(max_length=500, blank=True, verbose_name="소개")
     
+    # 탈퇴한 때. 거래 기록이 누구의 것인지 이어지도록 행은 남기고 개인정보만 지움 (withdrawal.py)
+    withdrawn_at = models.DateTimeField(blank=True, null=True, editable=False, verbose_name="탈퇴한 때")
+    
     # Override email field to make it unique
     email = models.EmailField(unique=True)
     
     @property
     def shop_label(self):
         """구매자에게 보이는 이름. 로그인 아이디는 보여주지 않음"""
+        if self.withdrawn_at:
+            return '탈퇴한 판매자'
         return self.shop_name or ('마켓온' if self.is_staff else '이름을 정하지 않은 판매자')
     
     @property

@@ -42,6 +42,7 @@ import MyHomePage from '@/pages/MyHomePage'
 import MyOrdersPage from '@/pages/MyOrdersPage'
 import MyNotificationsPage from '@/pages/MyNotificationsPage'
 import MyProfilePage from '@/pages/MyProfilePage'
+import MyWithdrawPage from '@/pages/MyWithdrawPage'
 import TestApiPage from '@/pages/TestApiPage'
 import TestProductsPage from '@/pages/TestProductsPage'
 
@@ -93,6 +94,7 @@ const App: React.FC = () => {
           <Route path="/my/orders" element={<ProtectedRoute component={MyOrdersPage} />} />
           <Route path="/my/notifications" element={<ProtectedRoute component={MyNotificationsPage} />} />
           <Route path="/my/profile" element={<ProtectedRoute component={MyProfilePage} />} />
+          <Route path="/my/withdraw" element={<MyWithdrawPage />} />
           <Route path="/dashboard" element={<MovedTo path="/my" />} />
           <Route path="/orders" element={<MovedTo path="/my/orders" />} />
           <Route path="/profile" element={<MovedTo path="/my/profile" />} />

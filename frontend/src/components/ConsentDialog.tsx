@@ -1,10 +1,11 @@
 import React, { useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { IonButton, IonModal, IonText } from '@ionic/react'
 import { authApi } from '@/api/auth'
 import ConsentFields, { emptyConsents, validateConsents } from '@/components/ConsentFields'
 import { useAuth } from '@/contexts/AuthContext'
 import { getErrorMessage } from '@/utils/errors'
+import { isAdmin } from '@/utils/roles'
 import '@/theme/dialog.css'
 
 /** 동의받기 전에 가입했거나 약관이 바뀐 회원에게 한 번 띄우는 창. 동의하거나 로그아웃해야 닫힘 */
@@ -16,8 +17,8 @@ const ConsentDialog: React.FC = () => {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  // 약관을 읽으러 연 탭은 가리지 않음
-  const isReading = pathname === '/terms' || pathname === '/privacy'
+  // 약관을 읽으러 연 탭과, 동의하지 않는 회원이 가는 탈퇴 화면은 가리지 않음
+  const isHidden = ['/terms', '/privacy', '/my/withdraw'].includes(pathname)
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -40,7 +41,7 @@ const ConsentDialog: React.FC = () => {
   return (
     <IonModal
       className="dialog-modal"
-      isOpen={!!state.user?.needs_consent && !isReading}
+      isOpen={!!state.user?.needs_consent && !isHidden}
       backdropDismiss={false}
       keyboardClose={false}
       aria-label="약관 동의"
@@ -65,6 +66,7 @@ const ConsentDialog: React.FC = () => {
           {busy ? '저장하는 중...' : '동의하고 계속하기'}
         </IonButton>
         <IonButton expand="block" fill="clear" disabled={busy} onClick={logout}>동의하지 않고 로그아웃</IonButton>
+        {!isAdmin(state.user) && <p className="ion-text-center"><Link to="/my/withdraw">동의하지 않고 회원 탈퇴</Link></p>}
       </form>
     </IonModal>
   )

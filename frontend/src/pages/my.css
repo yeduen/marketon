@@ -95,6 +95,81 @@
   margin-top: var(--spacing-md);
 }
 
+.my-profile a {
+  color: var(--primary-color);
+}
+
+/* 지우는 것과 남기는 것을 나란히 붙여 비교하게 함 */
+.withdraw__split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: var(--spacing-lg) 0;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.withdraw__split > div {
+  padding: 1.4rem;
+  background: var(--season-brown);
+  color: white;
+}
+
+.withdraw__split > div + div {
+  background: var(--season-green);
+}
+
+.my-profile .withdraw__split h2 {
+  margin: 0 0 var(--spacing-sm);
+}
+
+.withdraw__split ul,
+.withdraw__notes {
+  margin: 0;
+  padding-left: 1.3rem;
+}
+
+.withdraw__split li,
+.withdraw__notes li {
+  margin: 0.35rem 0;
+  font-size: 1.1rem;
+}
+
+.withdraw__phone {
+  white-space: nowrap;
+}
+
+.withdraw__blocked {
+  margin: var(--spacing-lg) 0;
+  padding: 1.4rem;
+  border-radius: 14px;
+  background: #fdeceb;
+}
+
+.my-profile .withdraw__blocked h2 {
+  margin-top: 0;
+}
+
+.my-profile .withdraw__blocked :is(p, li) {
+  color: #8c1d18;
+  font-size: 1.1rem;
+}
+
+.withdraw__blocked li {
+  margin: var(--spacing-sm) 0;
+}
+
+.withdraw__blocked a {
+  color: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .withdraw__split {
+    grid-template-columns: 1fr;
+  }
+}
+
 .my-news__head {
   display: flex;
   align-items: center;

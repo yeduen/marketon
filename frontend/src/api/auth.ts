@@ -81,6 +81,16 @@ export interface PasswordChange {
   password_confirm: string
 }
 
+/** 탈퇴할 수 있는지와 본인 확인 방법 */
+export interface Withdrawal {
+  /** 구글·카카오 회원은 비밀번호가 없어 휴대폰으로 확인함. null이면 고객센터에서만 할 수 있음 */
+  method: 'password' | 'phone' | null
+  /** 가운데를 가린 번호 */
+  phone: string
+  /** 탈퇴하기 전에 끝내야 하는 거래 */
+  blockers: { message: string; link: string }[]
+}
+
 export interface RefreshRequest {
   refresh_token: string
 }
@@ -222,6 +232,20 @@ export const authApi = {
 
   async resetPassword(data: { uid: string; token: string; password: string; password_confirm: string }): Promise<void> {
     await httpClient.post('/auth/password/reset/confirm/', data, { skipLoginRedirect: true })
+  },
+
+  async getWithdrawal(): Promise<Withdrawal> {
+    return (await httpClient.get('/auth/withdrawal/')).data
+  },
+
+  /** 가입할 때 인증한 휴대폰으로 탈퇴 인증번호를 보냄 */
+  async sendWithdrawalCode(): Promise<{ detail: string; dev_code?: string }> {
+    return (await httpClient.post('/auth/withdrawal/code/')).data
+  },
+
+  /** 되돌릴 수 없음 */
+  async withdraw(proof: { password: string } | { code: string }): Promise<void> {
+    await httpClient.post('/auth/withdrawal/', proof)
   },
 
   /**

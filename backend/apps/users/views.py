@@ -122,7 +122,7 @@ class MemberPagination(PageNumberPagination):
 
 class MemberListView(generics.ListAPIView):
     """회원 목록 (관리자만). 판매자 신청이 먼저 나옴. ?search= 로 아이디·이메일 검색"""
-    queryset = get_user_model().objects.order_by('-seller_requested', '-id')
+    queryset = get_user_model().objects.filter(withdrawn_at=None).order_by('-seller_requested', '-id')
     serializer_class = MemberSerializer
     permission_classes = [IsAdminUser]
     pagination_class = MemberPagination
@@ -132,7 +132,7 @@ class MemberListView(generics.ListAPIView):
 
 class MemberDetailView(generics.UpdateAPIView):
     """판매자 지정·해제와 신청 거절 (관리자만)"""
-    queryset = get_user_model().objects.all()
+    queryset = get_user_model().objects.filter(withdrawn_at=None)
     serializer_class = MemberSerializer
     permission_classes = [IsAdminUser]
     http_method_names = ['patch', 'options']
