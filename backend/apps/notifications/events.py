@@ -108,3 +108,11 @@ def seller_applied(user):
 def seller_approved(user, actor):
     notify([user], Kind.MEMBER, '판매자로 승인되었습니다',
            '이제 판매자 센터에서 상품을 등록할 수 있습니다.', '/seller', actor)
+
+
+def inquiry_asked(inquiry):
+    notify(admins(), Kind.INQUIRY, '새 문의가 들어왔습니다', inquiry.get_kind_display(), '/admin/inquiries', inquiry.user)
+
+
+def inquiry_answered(inquiry, actor):
+    notify([inquiry.user], Kind.INQUIRY, '문의에 답변했습니다', f'{inquiry.get_kind_display()} 문의', '/my/inquiries', actor)

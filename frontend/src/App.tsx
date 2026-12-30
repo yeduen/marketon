@@ -20,6 +20,7 @@ import SocialCallbackPage from '@/pages/SocialCallbackPage'
 import ForgotPasswordPage from '@/pages/ForgotPasswordPage'
 import ResetPasswordPage from '@/pages/ResetPasswordPage'
 import AboutPage from '@/pages/AboutPage'
+import SupportPage from '@/pages/SupportPage'
 import TermsPage from '@/pages/TermsPage'
 import PrivacyPage from '@/pages/PrivacyPage'
 import ProductListPage from '@/pages/ProductListPage'
@@ -37,9 +38,11 @@ import SellerShippingPage from '@/pages/SellerShippingPage'
 import SellerSettlementPage from '@/pages/SellerSettlementPage'
 import ComingSoonPage from '@/pages/ComingSoonPage'
 import AdminPage from '@/pages/AdminPage'
+import AdminInquiriesPage from '@/pages/AdminInquiriesPage'
 import AdminSettlementPage from '@/pages/AdminSettlementPage'
 import MyHomePage from '@/pages/MyHomePage'
 import MyOrdersPage from '@/pages/MyOrdersPage'
+import MyInquiriesPage from '@/pages/MyInquiriesPage'
 import MyNotificationsPage from '@/pages/MyNotificationsPage'
 import MyProfilePage from '@/pages/MyProfilePage'
 import MyWithdrawPage from '@/pages/MyWithdrawPage'
@@ -77,6 +80,7 @@ const App: React.FC = () => {
           <Route path="/categories/:name" element={<ProductListPage />} />
           <Route path="/sellers/:id" element={<SellerPage />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/support" element={<SupportPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           
@@ -86,6 +90,7 @@ const App: React.FC = () => {
           <Route path="/checkout/success" element={<ProtectedRoute component={PaymentSuccessPage} />} />
           <Route path="/checkout/fail" element={<ProtectedRoute component={PaymentFailPage} />} />
           <Route path="/admin" element={<ProtectedRoute component={AdminPage} allow={isAdmin} />} />
+          <Route path="/admin/inquiries" element={<ProtectedRoute component={AdminInquiriesPage} allow={isAdmin} />} />
           <Route path="/admin/settlements" element={<ProtectedRoute component={AdminSettlementPage} allow={isAdmin} />} />
           <Route path="/products/:id/edit" element={<ProtectedRoute component={ProductFormPage} />} />
 
@@ -93,6 +98,7 @@ const App: React.FC = () => {
           <Route path="/my" element={<ProtectedRoute component={MyHomePage} />} />
           <Route path="/my/orders" element={<ProtectedRoute component={MyOrdersPage} />} />
           <Route path="/my/notifications" element={<ProtectedRoute component={MyNotificationsPage} />} />
+          <Route path="/my/inquiries" element={<ProtectedRoute component={MyInquiriesPage} />} />
           <Route path="/my/profile" element={<ProtectedRoute component={MyProfilePage} />} />
           <Route path="/my/withdraw" element={<MyWithdrawPage />} />
           <Route path="/dashboard" element={<MovedTo path="/my" />} />
@@ -115,7 +121,6 @@ const App: React.FC = () => {
           <Route path="/wishlist" element={<ComingSoonPage title="찜한 상품" />} />
           <Route path="/farmers" element={<ComingSoonPage title="농부스토리" />} />
           <Route path="/events" element={<ComingSoonPage title="이벤트" />} />
-          <Route path="/support" element={<ComingSoonPage title="고객지원" />} />
           
           {/* API Test Routes */}
           <Route path="/test" element={<TestApiPage />} />
