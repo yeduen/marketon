@@ -8,7 +8,7 @@ from .models import Review, writable_items
 
 class ReviewSerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(source='order_item.name')
-    writer = serializers.SerializerMethodField()
+    writer = serializers.CharField(source='user.masked_name')
     photos = serializers.SerializerMethodField()
     can_edit = serializers.SerializerMethodField()
     can_delete = serializers.SerializerMethodField()
@@ -19,10 +19,6 @@ class ReviewSerializer(serializers.ModelSerializer):
         fields = ['id', 'product', 'product_name', 'writer', 'rating', 'body', 'photos', 'reply', 'replied_at',
                   'created_at', 'can_edit', 'can_delete', 'can_reply']
         read_only_fields = fields
-
-    def get_writer(self, obj):
-        """로그인할 때 쓰는 아이디라 앞의 두 글자만 보여줌"""
-        return obj.user.username[:2] + '***'
 
     def get_photos(self, obj):
         return [self.context['request'].build_absolute_uri(photo.image.url) for photo in obj.photos.all()]

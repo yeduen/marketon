@@ -19,6 +19,7 @@ from apps.orders.models import Order
 from apps.payments.models import Payment
 from apps.payments.tests import PaymentTestCase
 from apps.products.models import Product
+from apps.questions.models import Question
 from apps.refunds.models import RefundRequest
 from apps.settlements.models import PayoutAccount, Settlement
 from apps.settlements.rules import SEOUL
@@ -299,6 +300,11 @@ class EraseTests(WithdrawalTestCase):
         self.assertEqual(self.buyer.consents.filter(kind__in=REQUIRED).count(), 3)
         inquiry.refresh_from_db()
         self.assertEqual((inquiry.user, inquiry.body), (self.buyer, '상했습니다.'))
+
+    def test_product_questions_are_erased(self):
+        Question.objects.create(user=self.buyer, product=self.potato, body='언제 오나요?')
+        self.assertEqual(self.withdraw(self.buyer).status_code, 204)
+        self.assertEqual(Question.objects.count(), 0)
 
     def test_reviews_and_their_photos_are_erased(self):
         order = self.sell()

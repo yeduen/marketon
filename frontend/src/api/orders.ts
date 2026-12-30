@@ -34,8 +34,8 @@ export interface Tracking {
 /** 단계별 주문 수와 확인 중인 환불 신청 수 */
 export type OrderCounts = Record<OrderFilter, number>
 
-/** 판매자에게는 품절된 상품 수도 있음 */
-export type OrderSummary = OrderCounts & { sold_out: number }
+/** 판매자에게는 품절된 상품과 답변을 기다리는 상품 문의의 수도 있음 */
+export type OrderSummary = OrderCounts & { sold_out: number; questions: number }
 
 export interface OrderItem {
   id: number

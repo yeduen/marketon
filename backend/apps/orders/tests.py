@@ -183,7 +183,7 @@ class OrderTests(PaymentTestCase):
                 self.client.force_authenticate(user)
                 self.assertEqual(self.client.get(SUMMARY_URL).data, {
                     'received': received, 'preparing': preparing, 'shipped': 0, 'delivered': 0, 'cancelled': 0, 'refund': 0,
-                    'sold_out': sold_out})
+                    'sold_out': sold_out, 'questions': 0})
 
     def test_buyer_sees_their_own_orders_by_status(self):
         order = self.make_order(1)

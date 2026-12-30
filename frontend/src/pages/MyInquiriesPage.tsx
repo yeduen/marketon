@@ -14,7 +14,7 @@ const MyInquiriesPage: React.FC = () => {
   return (
     <MyLayout>
       <h1>1:1 문의</h1>
-      <p>먼저 <Link to="/support">자주 묻는 질문</Link>을 보시면 바로 해결될 수도 있습니다. 문의와 답변은 나와 마켓온만 볼 수 있습니다.</p>
+      <p>먼저 <Link to="/support">자주 묻는 질문</Link>을 보시면 바로 해결될 수도 있습니다. 상품이 궁금하면 상품 화면에서 판매자에게 물어보세요. 문의와 답변은 나와 마켓온만 볼 수 있습니다.</p>
       <InquiryForm onAsked={list.reload} />
       <h2>내가 남긴 문의</h2>
       <PagedList

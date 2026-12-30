@@ -18,6 +18,7 @@ const looks: Record<Notification['kind'], { icon: string; status: string }> = {
   member: { icon: person, status: 'sold_out' },
   inquiry: { icon: chatbubble, status: 'delivered' },
   review: { icon: star, status: 'preparing' },
+  question: { icon: chatbubble, status: 'received' },
 }
 
 const formatTime = (value: string) => new Date(value).toLocaleString('ko-KR', {

@@ -35,6 +35,7 @@ import SellerOrdersPage from '@/pages/SellerOrdersPage'
 import SellerPage from '@/pages/SellerPage'
 import SellerShopPage from '@/pages/SellerShopPage'
 import SellerShippingPage from '@/pages/SellerShippingPage'
+import SellerQuestionsPage from '@/pages/SellerQuestionsPage'
 import SellerReviewsPage from '@/pages/SellerReviewsPage'
 import SellerSettlementPage from '@/pages/SellerSettlementPage'
 import ComingSoonPage from '@/pages/ComingSoonPage'
@@ -46,6 +47,7 @@ import MyOrdersPage from '@/pages/MyOrdersPage'
 import MyInquiriesPage from '@/pages/MyInquiriesPage'
 import MyNotificationsPage from '@/pages/MyNotificationsPage'
 import MyProfilePage from '@/pages/MyProfilePage'
+import MyQuestionsPage from '@/pages/MyQuestionsPage'
 import MyReviewsPage from '@/pages/MyReviewsPage'
 import MyWithdrawPage from '@/pages/MyWithdrawPage'
 import TestApiPage from '@/pages/TestApiPage'
@@ -101,6 +103,7 @@ const App: React.FC = () => {
           <Route path="/my/orders" element={<ProtectedRoute component={MyOrdersPage} />} />
           <Route path="/my/notifications" element={<ProtectedRoute component={MyNotificationsPage} />} />
           <Route path="/my/inquiries" element={<ProtectedRoute component={MyInquiriesPage} />} />
+          <Route path="/my/questions" element={<ProtectedRoute component={MyQuestionsPage} />} />
           <Route path="/my/reviews" element={<ProtectedRoute component={MyReviewsPage} />} />
           <Route path="/my/profile" element={<ProtectedRoute component={MyProfilePage} />} />
           <Route path="/my/withdraw" element={<MyWithdrawPage />} />
@@ -113,6 +116,7 @@ const App: React.FC = () => {
           <Route path="/seller/orders" element={<ProtectedRoute component={SellerOrdersPage} allow={canSell} />} />
           <Route path="/seller/products" element={<ProtectedRoute component={ProductManagePage} allow={canSell} />} />
           <Route path="/seller/products/new" element={<ProtectedRoute component={ProductFormPage} allow={canSell} />} />
+          <Route path="/seller/questions" element={<ProtectedRoute component={SellerQuestionsPage} allow={canSell} />} />
           <Route path="/seller/reviews" element={<ProtectedRoute component={SellerReviewsPage} allow={canSell} />} />
           <Route path="/seller/shop" element={<ProtectedRoute component={SellerShopPage} allow={canSell} />} />
           <Route path="/seller/shipping" element={<ProtectedRoute component={SellerShippingPage} allow={canSell} />} />

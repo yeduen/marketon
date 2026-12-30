@@ -5,6 +5,7 @@ import { productsApi, type Product } from '@/api/products'
 import AddToCart from '@/components/AddToCart'
 import DeleteProductButton from '@/components/DeleteProductButton'
 import ProductImage from '@/components/ProductImage'
+import ProductQuestions from '@/components/ProductQuestions'
 import ProductReviews from '@/components/ProductReviews'
 import SellerCard from '@/components/SellerCard'
 import Stars from '@/components/Stars'
@@ -84,6 +85,8 @@ const ProductDetail: React.FC<{ product: Product; onChanged: () => void }> = ({ 
       )}
 
       <ProductReviews product={product} onChanged={onChanged} />
+
+      <ProductQuestions product={product} />
 
       <section>
         <h2>판매자</h2>

@@ -14,6 +14,7 @@ class Notification(models.Model):
         MEMBER = 'member', '회원'
         INQUIRY = 'inquiry', '문의'
         REVIEW = 'review', '후기'
+        QUESTION = 'question', '상품 문의'
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='notifications')
     kind = models.CharField(max_length=10, choices=Kind.choices)

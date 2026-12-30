@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     'apps.notifications',
     'apps.support',
     'apps.reviews',
+    'apps.questions',
     'apps.carts',
     'apps.addresses',
     'apps.upload',

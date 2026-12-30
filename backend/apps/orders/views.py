@@ -11,6 +11,7 @@ from rest_framework.response import Response
 from apps.notifications import events
 from apps.payments.services import refund, settle_pending
 from apps.products.models import Product
+from apps.questions.models import Question
 
 from .models import Order
 from .serializers import OrderSerializer, OrderStatusSerializer, TrackingSerializer
@@ -74,7 +75,8 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
         products = Product.objects.filter(is_active=True, stock=0)
         if not request.user.is_staff:
             products = products.filter(created_by=request.user)
-        return Response({**counts, 'sold_out': products.count()})
+        questions = Question.objects.received_by(request.user).waiting()
+        return Response({**counts, 'sold_out': products.count(), 'questions': questions.count()})
 
     def change_status(self, order, new_status, **fields):
         # 그 사이 다른 사람이 먼저 바꿨으면 덮어쓰지 않음

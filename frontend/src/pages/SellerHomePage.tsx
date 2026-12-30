@@ -4,12 +4,13 @@ import { IonButton, IonSpinner } from '@ionic/react'
 import { ordersApi, type OrderSummary } from '@/api/orders'
 import SellerLayout from '@/components/SellerLayout'
 
-const todos: { key: keyof OrderSummary; title: string; hint: string; path: string }[] = [
+const todos: { key: keyof OrderSummary; title: string; hint: string; path: string; status?: string; unit?: string }[] = [
   { key: 'received', title: '새로 들어온 주문', hint: '확인하고 상품 준비를 시작해주세요.', path: '/seller/orders?status=received' },
   { key: 'preparing', title: '보낼 주문', hint: '보낸 뒤 송장번호를 등록해주세요.', path: '/seller/orders?status=preparing' },
   { key: 'shipped', title: '배송 중인 주문', hint: '도착하면 배송 완료로 바꿔주세요.', path: '/seller/orders?status=shipped' },
   { key: 'refund', title: '환불 신청', hint: '사진을 확인하고 환불하거나 의견을 남겨주세요.', path: '/seller/orders?status=refund' },
-  { key: 'sold_out', title: '품절된 상품', hint: '재고를 채우면 다시 팔 수 있습니다.', path: '/seller/products' },
+  { key: 'questions', title: '상품 문의', hint: '구매자가 답변을 기다리고 있습니다.', path: '/seller/questions', status: 'delivered' },
+  { key: 'sold_out', title: '품절된 상품', hint: '재고를 채우면 다시 팔 수 있습니다.', path: '/seller/products', unit: '개' },
 ]
 
 /** 판매자 센터 첫 화면. 지금 처리할 일을 순서대로 보여줌 */
@@ -35,11 +36,11 @@ const SellerHomePage: React.FC = () => {
       {!failed && !summary && <IonSpinner name="crescent" />}
       {!failed && summary && (
         <ul className="seller__todo">
-          {todos.map(({ key, title, hint, path }) => (
+          {todos.map(({ key, title, hint, path, status = key, unit = '건' }) => (
             <li key={key}>
-              <Link to={path} className={`status--${key}${summary[key] > 0 ? ' seller__waiting' : ''}`}>
+              <Link to={path} className={`status--${status}${summary[key] > 0 ? ' seller__waiting' : ''}`}>
                 <div><span>{title}</span><small>{hint}</small></div>
-                <strong>{summary[key]}{key === 'sold_out' ? '개' : '건'}</strong>
+                <strong>{summary[key]}{unit}</strong>
               </Link>
             </li>
           ))}
