@@ -12,6 +12,40 @@
   min-width: 0;
 }
 
+.product-card-box {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+
+/* 링크 안에 버튼을 넣을 수 없어서 카드 위에 겹쳐 둠 */
+.wish {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  color: white;
+  font-size: 1.9rem;
+  cursor: pointer;
+}
+
+.wish:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -3px;
+}
+
+.wish-wide {
+  min-height: 3rem;
+  margin-top: 0.75rem;
+  font-size: 1.15rem;
+}
+
 .product-card {
   position: relative;
   display: flex;

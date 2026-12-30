@@ -110,7 +110,7 @@ const WithdrawForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
                 <li>아이디, 비밀번호, 이름</li>
                 <li>이메일, 휴대폰번호, 주소</li>
                 <li>구글·카카오 로그인 연결</li>
-                <li>장바구니와 알림</li>
+                <li>장바구니, 찜한 상품, 알림</li>
                 <li>내가 쓴 상품 후기와 사진, 상품 문의</li>
                 {isSeller && <li>상점 이름, 지역, 소개, 사진</li>}
                 {isSeller && <li>정산 계좌</li>}

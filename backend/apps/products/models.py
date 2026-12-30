@@ -29,6 +29,13 @@ class Category(models.Model):
         return self.name
 
 
+class ProductQuerySet(models.QuerySet):
+    def for_cards(self):
+        """ProductSerializer에 필요한 후기 별점, 판매자, 사진을 한 번에 가져옴"""
+        return (self.annotate(rating=models.Avg('reviews__rating'), review_count=models.Count('reviews'))
+                .select_related('created_by').prefetch_related('images'))
+
+
 class Product(models.Model):
     """
     상품 모델
@@ -48,6 +55,8 @@ class Product(models.Model):
     created_by = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name="생성자")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="생성일")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="수정일")
+
+    objects = ProductQuerySet.as_manager()
 
     class Meta:
         db_table = 'products_product'

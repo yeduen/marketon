@@ -5,6 +5,7 @@ import { ordersApi, type OrderCounts, type OrderStatus } from '@/api/orders'
 import MyLayout from '@/components/MyLayout'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCart } from '@/contexts/CartContext'
+import { useWishes } from '@/contexts/WishesContext'
 import './my.css'
 
 const steps: { status: OrderStatus; label: string }[] = [
@@ -18,6 +19,7 @@ const steps: { status: OrderStatus; label: string }[] = [
 const MyHomePage: React.FC = () => {
   const { state: { user } } = useAuth()
   const { cart } = useCart()
+  const { wished } = useWishes()
   const [counts, setCounts] = useState<OrderCounts | null>(null)
   const [failed, setFailed] = useState(false)
 
@@ -31,6 +33,7 @@ const MyHomePage: React.FC = () => {
     { title: '환불 신청', hint: '판매자나 관리자가 확인하고 있는 신청입니다.', path: '/my/orders?status=refund', status: 'refund', count: counts.refund, unit: '건' },
     { title: '취소·환불', hint: '취소했거나 전액 환불된 주문입니다.', path: '/my/orders?status=cancelled', status: 'cancelled', count: counts.cancelled, unit: '건' },
     { title: '장바구니', hint: '담아 두고 아직 주문하지 않은 상품입니다.', path: '/cart', status: 'received', count: cart?.items.length ?? 0, unit: '개' },
+    { title: '찜한 상품', hint: '하트를 눌러 모아 둔 상품입니다.', path: '/my/wishes', status: 'refund', count: wished?.size ?? 0, unit: '개' },
   ]
 
   return (
