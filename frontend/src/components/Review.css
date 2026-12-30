@@ -51,7 +51,7 @@
   overflow-wrap: anywhere;
 }
 
-.review .review__problem {
+.review__problem {
   color: var(--ion-color-danger);
 }
 
@@ -200,4 +200,41 @@
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
+}
+
+.question__state {
+  padding: 0.2rem 0.75rem;
+  border-radius: 1rem;
+  background: var(--status);
+  color: white;
+  font-size: 0.95rem;
+}
+
+.review .question__hidden {
+  color: var(--text-secondary);
+}
+
+.inquiry-form .question__secret {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 400;
+}
+
+.question__secret input {
+  flex: none;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin: 0;
+  accent-color: var(--season-green);
+}
+
+.questions > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 3px solid var(--category);
 }

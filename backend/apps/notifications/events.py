@@ -131,3 +131,18 @@ def review_removed(review, actor):
     """쓴 사람이 직접 지웠으면 알리지 않음"""
     notify([review.user], Kind.REVIEW, '관리자가 후기를 지웠습니다',
            f'{review.order_item.name[:80]} · 이유가 궁금하면 1:1 문의로 알려주세요.', '/my/inquiries', actor)
+
+
+def question_asked(question):
+    notify([question.product.created_by], Kind.QUESTION, '새 상품 문의가 들어왔습니다', question.product.name[:80],
+           '/seller/questions', question.user)
+
+
+def question_answered(question, actor):
+    notify([question.user], Kind.QUESTION, '판매자가 상품 문의에 답했습니다', question.product.name[:80], '/my/questions', actor)
+
+
+def question_removed(question, actor):
+    """쓴 사람이 직접 지웠으면 알리지 않음"""
+    notify([question.user], Kind.QUESTION, '관리자가 상품 문의를 지웠습니다',
+           f'{question.product.name[:80]} · 이유가 궁금하면 1:1 문의로 알려주세요.', '/my/inquiries', actor)

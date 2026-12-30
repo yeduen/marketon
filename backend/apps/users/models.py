@@ -54,6 +54,11 @@ class User(AbstractUser):
         return self.shop_name or ('마켓온' if self.is_staff else '이름을 정하지 않은 판매자')
     
     @property
+    def masked_name(self):
+        """후기와 상품 문의를 쓴 사람. 로그인할 때 쓰는 아이디라 앞의 두 글자만 보여줌"""
+        return self.username[:2] + '***'
+    
+    @property
     def shop(self):
         """상품마다 함께 보여주는 판매자 정보"""
         return {'id': self.pk, 'name': self.shop_label, 'region': self.shop_region}
