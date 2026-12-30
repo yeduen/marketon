@@ -2,7 +2,7 @@ from django.db import transaction
 from django.db.models import Max
 from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
-from .detail import DetailField, save_detail
+from .detail import DetailField, save_blocks
 from .models import Category, Product, ProductImage
 
 
@@ -158,7 +158,7 @@ class ProductCreateSerializer(ProductWriteMixin, serializers.ModelSerializer):
         
         # 상품 생성
         product = Product.objects.create(**validated_data)
-        save_detail(product, detail)
+        save_blocks(product.detail, detail)
         
         # 이미지들 생성
         for i, image_data in enumerate(images_data):
@@ -201,7 +201,7 @@ class ProductUpdateSerializer(ProductWriteMixin, serializers.ModelSerializer):
             setattr(instance, attr, value)
         instance.save()
         if detail is not None:
-            save_detail(instance, detail)
+            save_blocks(instance.detail, detail)
         
         # 이미지 업데이트 (기존 이미지 모두 삭제 후 새로 생성)
         if images_data is not None:

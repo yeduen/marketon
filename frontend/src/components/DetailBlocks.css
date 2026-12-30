@@ -1,0 +1,14 @@
+/* 나눠 올린 긴 사진이 끊겨 보이지 않게 사진끼리는 붙임 */
+.detail-blocks img {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.detail-blocks p {
+  margin: 1.75rem 0;
+  font-size: 1.2rem;
+  line-height: 1.8;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

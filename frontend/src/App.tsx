@@ -34,6 +34,10 @@ import { PaymentFailPage, PaymentSuccessPage } from '@/pages/PaymentResultPage'
 import SellerHomePage from '@/pages/SellerHomePage'
 import SellerOrdersPage from '@/pages/SellerOrdersPage'
 import SellerPage from '@/pages/SellerPage'
+import SellerStoriesPage from '@/pages/SellerStoriesPage'
+import StoriesPage from '@/pages/StoriesPage'
+import StoryFormPage from '@/pages/StoryFormPage'
+import StoryPage from '@/pages/StoryPage'
 import SellerShopPage from '@/pages/SellerShopPage'
 import SellerShippingPage from '@/pages/SellerShippingPage'
 import SellerQuestionsPage from '@/pages/SellerQuestionsPage'
@@ -101,6 +105,9 @@ const App: React.FC = () => {
           <Route path="/admin/settlements" element={<ProtectedRoute component={AdminSettlementPage} allow={isAdmin} />} />
           <Route path="/products/:id/edit" element={<ProtectedRoute component={ProductFormPage} />} />
 
+          <Route path="/farmers" element={<StoriesPage />} />
+          <Route path="/farmers/:id" element={<StoryPage />} />
+
           {/* 마이페이지 */}
           <Route path="/my" element={<ProtectedRoute component={MyHomePage} />} />
           <Route path="/my/orders" element={<ProtectedRoute component={MyOrdersPage} />} />
@@ -122,6 +129,9 @@ const App: React.FC = () => {
           <Route path="/seller/products/new" element={<ProtectedRoute component={ProductFormPage} allow={canSell} />} />
           <Route path="/seller/questions" element={<ProtectedRoute component={SellerQuestionsPage} allow={canSell} />} />
           <Route path="/seller/reviews" element={<ProtectedRoute component={SellerReviewsPage} allow={canSell} />} />
+          <Route path="/seller/stories" element={<ProtectedRoute component={SellerStoriesPage} allow={canSell} />} />
+          <Route path="/seller/stories/new" element={<ProtectedRoute component={StoryFormPage} allow={canSell} />} />
+          <Route path="/seller/stories/:id/edit" element={<ProtectedRoute component={StoryFormPage} allow={canSell} />} />
           <Route path="/seller/shop" element={<ProtectedRoute component={SellerShopPage} allow={canSell} />} />
           <Route path="/seller/shipping" element={<ProtectedRoute component={SellerShippingPage} allow={canSell} />} />
           <Route path="/seller/settlement" element={<ProtectedRoute component={SellerSettlementPage} allow={canSell} />} />
@@ -131,7 +141,6 @@ const App: React.FC = () => {
 
           {/* 아직 옮기지 않은 화면 */}
           <Route path="/wishlist" element={<MovedTo path="/my/wishes" />} />
-          <Route path="/farmers" element={<ComingSoonPage title="농부스토리" />} />
           <Route path="/events" element={<ComingSoonPage title="이벤트" />} />
           
           {/* API Test Routes */}

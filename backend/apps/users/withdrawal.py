@@ -86,6 +86,7 @@ def erase_related(user):
     user.notifications.all().delete()
     # 사진 파일도 함께 지워짐
     user.reviews.all().delete()
+    user.stories.all().delete()
     user.questions.all().delete()
     user.wishes.all().delete()
     # 관리자에게 간 판매자 신청 알림에는 아이디가 적혀 있음

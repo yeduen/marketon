@@ -3,17 +3,22 @@ import { Link, useParams } from 'react-router-dom'
 import { IonButton, IonPage, IonSpinner } from '@ionic/react'
 import { productsApi, type Product } from '@/api/products'
 import { shopApi, type Seller } from '@/api/shop'
+import { storiesApi, type StorySummary } from '@/api/stories'
 import PageContent from '@/components/PageContent'
 import ProductCard from '@/components/ProductCard'
 import SellerPhoto from '@/components/SellerPhoto'
+import StoryCard from '@/components/StoryCard'
 import WebNavigation from '@/components/WebNavigation'
 import './ProductListPage.css'
 
-/** 판매자 한 사람의 소개와 판매 중인 상품 */
+const STORIES_SHOWN = 3
+
+/** 판매자 한 사람의 소개, 이야기, 판매 중인 상품 */
 const SellerShop: React.FC<{ id: number }> = ({ id }) => {
   const [seller, setSeller] = useState<Seller | null>(null)
   const [products, setProducts] = useState<Product[]>([])
   const [total, setTotal] = useState(0)
+  const [stories, setStories] = useState<StorySummary[]>([])
   const [request, setRequest] = useState({ page: 1 })
   const [status, setStatus] = useState<'loading' | 'ready' | 'error' | 'missing'>('loading')
 
@@ -34,6 +39,13 @@ const SellerShop: React.FC<{ id: number }> = ({ id }) => {
     return () => { cancelled = true }
   }, [id, request])
 
+  // 이야기는 없어도 되는 것이라, 불러오지 못하면 보여주지 않음
+  useEffect(() => {
+    let cancelled = false
+    storiesApi.list(1, id).then((data) => { if (!cancelled) setStories(data.results) }).catch(() => {})
+    return () => { cancelled = true }
+  }, [id])
+
   return (
     <>
       {seller && (
@@ -47,6 +59,15 @@ const SellerShop: React.FC<{ id: number }> = ({ id }) => {
         </header>
       )}
       <div className="product-list">
+        {seller && stories.length > 0 && (
+          <section>
+            <h2>농부스토리</h2>
+            <ul className="stories">
+              {stories.slice(0, STORIES_SHOWN).map(story => <li key={story.id}><StoryCard story={story} /></li>)}
+            </ul>
+            {stories.length > STORIES_SHOWN && <p><Link to={`/farmers?seller=${id}`}>{seller.name}의 이야기 모두 보기</Link></p>}
+          </section>
+        )}
         {seller && <div className="product-list__toolbar"><span>판매 중인 상품 {total}개</span></div>}
         <ul className="product-grid-list">
           {products.map(product => <li key={product.id}><ProductCard product={product} /></li>)}

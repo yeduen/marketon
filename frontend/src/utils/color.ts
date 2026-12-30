@@ -19,5 +19,10 @@ export const readableColor = (hex: string): string => {
   return `rgb(${rgb.map(Math.round).join(', ')})`
 }
 
+const SEASONS = ['green', 'orange', 'brown', 'blue', 'pink', 'purple']
+
+/** 카테고리가 없는 것에 번호마다 제철 색을 하나씩 정해 줌 */
+export const seasonStyle = (id: number) => ({ '--category': `var(--season-${SEASONS[id % SEASONS.length]})` }) as CSSProperties
+
 /** CSS에서 var(--category)로 쓸 카테고리 색 */
 export const categoryStyle = (hex: string) => ({ '--category': readableColor(hex) }) as CSSProperties

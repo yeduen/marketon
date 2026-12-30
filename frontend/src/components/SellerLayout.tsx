@@ -8,6 +8,7 @@ const menu = [
   { name: '상품 등록', path: '/seller/products/new' },
   { name: '상품 문의', path: '/seller/questions' },
   { name: '후기', path: '/seller/reviews' },
+  { name: '농부스토리', path: '/seller/stories' },
   { name: '상점 정보', path: '/seller/shop' },
   { name: '배송비', path: '/seller/shipping' },
   { name: '정산', path: '/seller/settlement' },

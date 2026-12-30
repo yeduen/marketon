@@ -1,0 +1,227 @@
+/* 농부스토리: 목록의 카드와 읽는 화면. 색은 이야기마다 하나씩 --category로 받음 */
+.stories {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stories li {
+  display: grid;
+  min-width: 0;
+}
+
+.story-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--category);
+  color: white;
+  text-decoration: none;
+}
+
+.story-card:focus-visible {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 3px;
+}
+
+.story-card > img,
+.story-card__quote {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.story-card__quote {
+  box-sizing: border-box;
+  padding: 1.5rem 1.5rem 0;
+  font-size: 1.7rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* 줄 중간에서 잘리지 않게 들어가는 줄까지만 */
+.story-card__quote > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.story-card__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem 1.5rem 1.4rem;
+  overflow-wrap: anywhere;
+}
+
+.story-card strong {
+  font-size: 1.6rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.story-card:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.story-card__excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.story-card small {
+  margin-top: auto;
+  padding-top: 0.35rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* 가장 새로 올라온 이야기는 넓게 */
+@media (min-width: 900px) {
+  .stories--lead > li:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .stories--lead > li:first-child .story-card {
+    flex-direction: row;
+  }
+
+  .stories--lead > li:first-child :is(img, .story-card__quote) {
+    flex-shrink: 0;
+    width: 58%;
+    aspect-ratio: 16 / 9;
+  }
+
+  .stories--lead > li:first-child .story-card__quote {
+    padding: 2.5rem;
+    font-size: 2.4rem;
+  }
+
+  .stories--lead > li:first-child .story-card__text {
+    gap: 1rem;
+    justify-content: center;
+    padding: 2.5rem;
+  }
+
+  .stories--lead > li:first-child strong {
+    font-size: 2.8rem;
+  }
+
+  .stories--lead > li:first-child .story-card__excerpt {
+    font-size: 1.25rem;
+    -webkit-line-clamp: 5;
+  }
+
+  .stories--lead > li:first-child small {
+    margin-top: 0;
+    font-size: 1.2rem;
+  }
+}
+
+.story__band {
+  padding: clamp(2rem, 6vw, 4.5rem) max(1.25rem, calc((100% - 48rem) / 2));
+  background: var(--category);
+  color: white;
+}
+
+.story__band h1 {
+  margin: 0;
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.story__band p {
+  margin: 1rem 0 0;
+  font-size: 1.2rem;
+}
+
+.story__band a {
+  color: white;
+  font-weight: 700;
+}
+
+.story__manage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.story__body {
+  padding: 1.5rem max(1.25rem, calc((100% - 48rem) / 2)) 0;
+}
+
+.story__body .detail-blocks img {
+  margin: 1.75rem auto;
+  border-radius: 10px;
+}
+
+.story__after {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 2rem;
+}
+
+.story__after h2 {
+  margin: 2rem 0 1rem;
+  font-size: 1.6rem;
+}
+
+.seller-stories {
+  margin: var(--spacing-lg) 0;
+  padding: 0;
+  border-top: 1px solid var(--border-color);
+  list-style: none;
+}
+
+.seller-stories li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.seller-stories__cover {
+  flex-shrink: 0;
+  width: 7rem;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  background: var(--category);
+  object-fit: cover;
+}
+
+.seller-stories li > div {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.seller-stories a {
+  color: var(--text-primary);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.seller-stories small {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
