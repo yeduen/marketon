@@ -30,26 +30,22 @@
 }
 
 .post-card > img,
-.post-card__quote {
+.post-card__picture {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
 }
 
-.post-card__quote {
-  box-sizing: border-box;
-  padding: 1.5rem 1.5rem 0;
-  font-size: 1.7rem;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
+/* 사진이 없는 글. 상품 카드처럼 흰 동그라미에 그림을 담음 */
+.post-card__picture {
+  display: grid;
+  place-items: center;
 }
 
-/* 줄 중간에서 잘리지 않게 들어가는 줄까지만 */
-.post-card__quote > span {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
+.post-card__picture .season-circle {
+  width: 9.5rem;
+  height: 9.5rem;
+  font-size: 5rem;
 }
 
 .post-card__text {
@@ -99,15 +95,21 @@
     flex-direction: row;
   }
 
-  .posts--lead > li:first-child :is(img, .post-card__quote) {
+  .posts--lead > li:first-child :is(img, .post-card__picture) {
     flex-shrink: 0;
     width: 58%;
     aspect-ratio: 16 / 9;
   }
 
-  .posts--lead > li:first-child .post-card__quote {
-    padding: 2.5rem;
-    font-size: 2.4rem;
+  /* 사진이 없으면 글 길이만큼만 높이를 씀 */
+  .posts--lead > li:first-child .post-card__picture {
+    width: 16rem;
+    aspect-ratio: auto;
+    padding: 2rem 0;
+  }
+
+  .posts--lead > li:first-child .post-card--plain .post-card__text {
+    padding-left: 0.5rem;
   }
 
   .posts--lead > li:first-child .post-card__text {
@@ -207,6 +209,17 @@
   object-fit: cover;
 }
 
+.post-rows__cover--empty {
+  display: grid;
+  place-items: center;
+}
+
+.post-rows__cover--empty .season-circle {
+  width: 4rem;
+  height: 4rem;
+  font-size: 2.1rem;
+}
+
 .post-rows li > div {
   flex: 1 1 12rem;
   min-width: 0;
@@ -226,7 +239,8 @@
   font-size: 1rem;
 }
 
-.post-card--over {
+.post-card--over,
+.post-rows__over {
   --category: #5f655f !important;
 }
 
@@ -249,7 +263,6 @@
   display: inline-block;
   margin-bottom: 0.9rem;
 }
-
 
 .post-form__dates {
   display: grid;

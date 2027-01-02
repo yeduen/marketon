@@ -62,6 +62,16 @@
   text-decoration: none;
 }
 
+.product-manage__info em {
+  padding: 0.1rem 0.6rem;
+  border-radius: 1rem;
+  background: var(--text-primary);
+  color: white;
+  font-size: 0.95rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
 .product-manage__buttons {
   display: flex;
   flex-shrink: 0;

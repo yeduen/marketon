@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { IonButton, IonHeader, IonIcon, IonSearchbar } from '@ionic/react'
+import { IonActionSheet, IonButton, IonHeader, IonIcon, IonSearchbar } from '@ionic/react'
 import { cart, chevronDown, notifications, person } from 'ionicons/icons'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCart } from '@/contexts/CartContext'
@@ -20,6 +20,9 @@ const mainMenuItems = [
   { name: '회사소개', path: '/about' },
 ]
 
+/** WebNavigation.css에서 계정 버튼을 숨기는 폭과 같은 값 */
+const PHONE = '(max-width: 600px)'
+
 const WebNavigation: React.FC = () => {
   const navigate = useNavigate()
   const isHome = useLocation().pathname === '/'
@@ -30,6 +33,14 @@ const WebNavigation: React.FC = () => {
   const cartCount = useCart().cart?.items.length ?? 0
   const [searchQuery, setSearchQuery] = useState('')
   const [showCategories, setShowCategories] = useState(false)
+  const [showAccount, setShowAccount] = useState(false)
+  const guest = !state.isLoading && !state.isAuthenticated
+  const name = `${state.user?.first_name || state.user?.username}님${state.user?.seller_requested ? ' (판매자 승인 대기)' : ''}`
+  const accountMenu = [
+    ...(canSell(state.user) ? [{ text: '판매자 센터', data: '/seller' }] : []),
+    ...(isAdmin(state.user) ? [{ text: '관리자', data: '/admin' }] : []),
+    { text: '마이페이지', data: '/my' },
+  ]
 
   // 터치는 클릭으로, 마우스는 올리기만 해도 열리도록 구분
   const handleHover = (event: React.PointerEvent, open: boolean) => {
@@ -48,13 +59,20 @@ const WebNavigation: React.FC = () => {
     navigate(query ? `/products?search=${encodeURIComponent(query)}` : '/products')
   }
 
+  // 휴대폰에서는 마이페이지, 판매자 센터, 로그아웃을 사람 버튼 하나에 모음
+  const handlePerson = () => {
+    if (!state.isAuthenticated) openLogin('/my')
+    else if (window.matchMedia(PHONE).matches) setShowAccount(true)
+    else navigate('/my')
+  }
+
   const openCategory = (name: string) => {
     setShowCategories(false)
     navigate(`/categories/${encodeURIComponent(name)}`)
   }
 
   return (
-    <IonHeader className="web-nav">
+    <IonHeader className={`web-nav${guest ? ' web-nav--guest' : ''}`}>
       {/* 상단: 로고, 검색, 아이콘 */}
       <div className="web-nav__top">
         <button type="button" className="web-nav__logo" onClick={() => navigate('/')}>
@@ -63,7 +81,7 @@ const WebNavigation: React.FC = () => {
 
         <form className="web-nav__search" role="search" onSubmit={handleSearch}>
           <IonSearchbar
-            placeholder="농산물을 검색해보세요"
+            placeholder="농산물 검색"
             value={searchQuery}
             onIonInput={(e) => setSearchQuery(e.detail.value || '')}
           />
@@ -75,6 +93,7 @@ const WebNavigation: React.FC = () => {
             {cartCount > 0 && <span className="web-nav__badge">{cartCount}</span>}
           </IonButton>
           <IonButton
+            className="web-nav__member"
             fill="clear"
             aria-label={unread ? `알림, 새 알림 ${unread}개` : '알림'}
             disabled={state.isLoading}
@@ -84,13 +103,15 @@ const WebNavigation: React.FC = () => {
             {unread > 0 && <span className="web-nav__badge">{unread > 99 ? '99+' : unread}</span>}
           </IonButton>
           <IonButton
+            className="web-nav__member"
             fill="clear"
             aria-label="마이페이지"
             disabled={state.isLoading}
-            onClick={() => state.isAuthenticated ? navigate('/my') : openLogin('/my')}
+            onClick={handlePerson}
           >
             <IonIcon icon={person} slot="icon-only" />
           </IonButton>
+          {guest && <IonButton className="web-nav__login" size="small" onClick={() => openLogin()}>로그인</IonButton>}
         </div>
       </div>
 
@@ -129,7 +150,7 @@ const WebNavigation: React.FC = () => {
 
         <nav className="web-nav__menu">
           {mainMenuItems.map((item) => (
-            <IonButton key={item.path} fill="clear" onClick={() => navigate(item.path)}>
+            <IonButton key={item.path} fill="clear" className={item.path === '/about' ? 'web-nav__about' : undefined} onClick={() => navigate(item.path)}>
               {item.name}
             </IonButton>
           ))}
@@ -139,14 +160,10 @@ const WebNavigation: React.FC = () => {
         <div className="web-nav__actions">
           {!state.isLoading && (state.isAuthenticated ? (
             <>
-              {canSell(state.user) && (
-                <IonButton size="small" onClick={() => navigate('/seller')}>판매자 센터</IonButton>
-              )}
-              {isAdmin(state.user) && (
-                <IonButton size="small" onClick={() => navigate('/admin')}>관리자</IonButton>
-              )}
-              <IonButton size="small" onClick={() => navigate('/my')}>마이페이지</IonButton>
-              <span>{state.user?.first_name || state.user?.username}님{state.user?.seller_requested && ' (판매자 승인 대기)'}</span>
+              {accountMenu.map(({ text, data }) => (
+                <IonButton key={data} size="small" onClick={() => navigate(data)}>{text}</IonButton>
+              ))}
+              <span>{name}</span>
               <IonButton fill="outline" size="small" onClick={logout}>로그아웃</IonButton>
             </>
           ) : (
@@ -163,6 +180,21 @@ const WebNavigation: React.FC = () => {
         <div className="web-nav__colors" aria-hidden="true">
           {categories.map(({ id, color }) => <span key={id} style={categoryStyle(color)} />)}
         </div>
+      )}
+
+      {/* 창이 완전히 닫힌 뒤에 옮겨 감. 닫히는 중에 화면이 바뀌면 창이 남을 수 있음 */}
+      {state.isAuthenticated && (
+        <IonActionSheet
+          key={name}
+          isOpen={showAccount}
+          header={name}
+          buttons={[...accountMenu, { text: '로그아웃', role: 'destructive' }, { text: '닫기', role: 'cancel' }]}
+          onDidDismiss={({ detail }) => {
+            setShowAccount(false)
+            if (detail.role === 'destructive') logout()
+            else if (detail.data) navigate(detail.data)
+          }}
+        />
       )}
     </IonHeader>
   )

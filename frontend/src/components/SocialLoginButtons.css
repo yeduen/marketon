@@ -59,39 +59,7 @@
   cursor: default;
 }
 
-/* 로그인하고 돌아온 화면. 로그인 창과 같은 초록색 버튼 */
-.social-login__card {
-  max-width: 32rem;
-  margin: 5vh auto;
-}
-
-.social-login__card ion-card-title {
-  font-size: 1.6rem;
-}
-
-.social-login__card ion-card-content {
-  color: var(--ion-text-color);
-  font-size: 1rem;
-}
-
-.social-login__card ion-card-content p {
-  font-size: 1rem;
-  line-height: 1.6;
-}
-
-ion-card.social-login__card ion-card-content > * + *,
-ion-card.social-login__card [role='status'] > p + p {
-  margin-top: var(--spacing-md);
-}
-
 .social-login__forgot {
-  margin: var(--spacing-sm) 0 0;
+  margin: var(--spacing-md) 0 0;
   text-align: center;
-}
-
-.account-note {
-  margin-top: var(--spacing-md);
-  padding: var(--spacing-sm) var(--spacing-md);
-  border-radius: var(--radius-md);
-  background: var(--green-tint);
 }

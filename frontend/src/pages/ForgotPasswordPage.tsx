@@ -34,7 +34,7 @@ const ForgotPasswordPage: React.FC = () => {
   }
 
   return (
-    <AccountCard title="비밀번호 찾기" heading={sent ? '메일을 확인해주세요' : '비밀번호를 잊으셨나요?'}>
+    <AccountCard heading={sent ? '메일을 확인해주세요' : '비밀번호를 잊으셨나요?'}>
       {sent ? (
         <div role="status">
           <p>
@@ -77,7 +77,7 @@ const ForgotPasswordPage: React.FC = () => {
           </IonButton>
         </form>
       )}
-      <p className="ion-text-center"><Link to="/login">로그인으로 돌아가기</Link></p>
+      <p className="account-card__switch"><Link to="/login">로그인으로 돌아가기</Link></p>
     </AccountCard>
   )
 }

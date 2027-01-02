@@ -8,6 +8,7 @@ import FieldError from '@/components/FieldError'
 import MyLayout from '@/components/MyLayout'
 import { useAuth } from '@/contexts/AuthContext'
 import { getErrorMessage } from '@/utils/errors'
+import { formatPhone } from '@/utils/format'
 import { isAdmin } from '@/utils/roles'
 import './my.css'
 
@@ -109,7 +110,7 @@ const MyProfilePage: React.FC = () => {
           <dl>
             <div><dt>아이디</dt><dd>{profile.username}</dd></div>
             <div><dt>이메일</dt><dd>{profile.email}</dd></div>
-            <div><dt>휴대폰</dt><dd>{profile.phone_number || '등록되지 않음'}</dd></div>
+            <div><dt>휴대폰</dt><dd>{formatPhone(profile.phone_number) || '등록되지 않음'}</dd></div>
           </dl>
 
           <form onSubmit={saveInfo} noValidate>

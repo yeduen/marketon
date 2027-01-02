@@ -49,6 +49,7 @@ import EventFormPage from '@/pages/EventFormPage'
 import EventPage from '@/pages/EventPage'
 import EventsPage from '@/pages/EventsPage'
 import AdminInquiriesPage from '@/pages/AdminInquiriesPage'
+import AdminSellersPage from '@/pages/AdminSellersPage'
 import AdminSettlementPage from '@/pages/AdminSettlementPage'
 import MyHomePage from '@/pages/MyHomePage'
 import MyOrdersPage from '@/pages/MyOrdersPage'
@@ -108,6 +109,7 @@ const App: React.FC = () => {
           <Route path="/admin/events/new" element={<ProtectedRoute component={EventFormPage} allow={isAdmin} />} />
           <Route path="/admin/events/:id/edit" element={<ProtectedRoute component={EventFormPage} allow={isAdmin} />} />
           <Route path="/admin/inquiries" element={<ProtectedRoute component={AdminInquiriesPage} allow={isAdmin} />} />
+          <Route path="/admin/sellers" element={<ProtectedRoute component={AdminSellersPage} allow={isAdmin} />} />
           <Route path="/admin/settlements" element={<ProtectedRoute component={AdminSettlementPage} allow={isAdmin} />} />
           <Route path="/products/:id/edit" element={<ProtectedRoute component={ProductFormPage} />} />
 

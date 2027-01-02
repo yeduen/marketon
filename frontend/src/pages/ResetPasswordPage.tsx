@@ -50,7 +50,7 @@ const ResetPasswordPage: React.FC = () => {
 
   if (done) {
     return (
-      <AccountCard title="새 비밀번호" heading="비밀번호를 바꿨습니다">
+      <AccountCard heading="비밀번호를 바꿨습니다">
         <p role="status">다른 기기에 남아 있던 로그인은 모두 끊었습니다. 새 비밀번호로 로그인해주세요.</p>
         <IonButton expand="block" className="ion-margin-top" onClick={() => navigate('/login')}>로그인</IonButton>
       </AccountCard>
@@ -59,7 +59,7 @@ const ResetPasswordPage: React.FC = () => {
 
   if (badLink) {
     return (
-      <AccountCard title="새 비밀번호" heading="쓸 수 없는 링크입니다">
+      <AccountCard heading="쓸 수 없는 링크입니다">
         <p role="alert">링크를 받은 지 한 시간이 지났거나 이미 쓴 링크입니다. 메일을 다시 받아주세요.</p>
         <IonButton expand="block" className="ion-margin-top" onClick={() => navigate('/password/forgot')}>메일 다시 받기</IonButton>
       </AccountCard>
@@ -67,7 +67,7 @@ const ResetPasswordPage: React.FC = () => {
   }
 
   return (
-    <AccountCard title="새 비밀번호" heading="새 비밀번호를 정해주세요">
+    <AccountCard heading="새 비밀번호를 정해주세요">
       <form onSubmit={submit} noValidate>
         {fields.map(({ name, label }) => (
           <IonItem key={name}>

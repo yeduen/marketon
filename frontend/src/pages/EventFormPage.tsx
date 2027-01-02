@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { IonButton, IonPage, IonSpinner } from '@ionic/react'
+import { IonButton, IonSpinner } from '@ionic/react'
 import { eventsApi, type ShopEvent } from '@/api/events'
+import AdminLayout from '@/components/AdminLayout'
 import DetailEditor, { appendDetail, newText, toBlocks } from '@/components/DetailEditor'
-import PageContent from '@/components/PageContent'
-import WebNavigation from '@/components/WebNavigation'
 import { getErrorMessage } from '@/utils/errors'
 import '@/components/Post.css'
 import './ProductFormPage.css'
@@ -105,17 +104,14 @@ const EventFormPage: React.FC = () => {
   }, [id])
 
   return (
-    <IonPage>
-      <WebNavigation />
-      <PageContent>
-        {(!id || event) && <EventForm key={event?.id} event={event} />}
-        {id && !event && (
-          <div className="product-form__status">
-            {failed ? <><p>이벤트를 불러오지 못했습니다.</p><Link to="/admin/events">이벤트 관리로</Link></> : <IonSpinner name="crescent" />}
-          </div>
-        )}
-      </PageContent>
-    </IonPage>
+    <AdminLayout>
+      {(!id || event) && <EventForm key={event?.id} event={event} />}
+      {id && !event && (
+        <div className="product-form__status">
+          {failed ? <><p>이벤트를 불러오지 못했습니다.</p><Link to="/admin/events">이벤트 관리로</Link></> : <IonSpinner name="crescent" />}
+        </div>
+      )}
+    </AdminLayout>
   )
 }
 

@@ -82,13 +82,13 @@
   position: absolute;
   top: 0;
   right: 0;
-  min-width: 1.2rem;
+  min-width: 1.3rem;
   padding: 0 0.3rem;
   border-radius: 1rem;
   background: #c62828;
   color: white;
-  font-size: 0.75rem;
-  line-height: 1.2rem;
+  font-size: 0.85rem;
+  line-height: 1.3rem;
   letter-spacing: 0;
 }
 
@@ -198,6 +198,11 @@
   font-size: 1.5rem;
 }
 
+/* 휴대폰에서만 쓰는 로그인 버튼 */
+.web-nav__icons .web-nav__login {
+  display: none;
+}
+
 /* 한 줄에 들어가지 않으면 메뉴를 아래 줄로 내림 */
 @media (max-width: 1400px) {
   .web-nav__top,
@@ -247,37 +252,90 @@
   }
 }
 
-/* 휴대폰에서 로고와 아이콘이 한 줄에 들어가게 함 */
-@media (max-width: 480px) {
+/* 휴대폰에서는 세 줄로 줄임: 로고와 아이콘, 카테고리와 검색, 메뉴.
+   위아래 두 칸의 내용을 한데 섞어 놓으려고 칸을 없앰(contents) */
+@media (max-width: 600px) {
+  .web-nav {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    padding-top: calc(0.35rem + var(--ion-safe-area-top, 0px));
+    padding-inline: 0.75rem;
+  }
+
+  .web-nav__top,
+  .web-nav__bottom {
+    display: contents;
+  }
+
+  .web-nav__logo,
+  .web-nav__icons {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+
   .web-nav .web-nav__logo {
+    justify-self: start;
     font-size: 1.9rem;
+  }
+
+  .web-nav__icons {
+    justify-self: end;
   }
 
   .web-nav__icons ion-button {
     font-size: 1.1rem;
   }
 
-  .web-nav__menu ion-button {
-    font-size: 1.15rem;
+  .web-nav__actions,
+  .web-nav--guest .web-nav__member {
+    display: none;
+  }
+
+  .web-nav__icons .web-nav__login {
+    display: inline-block;
+    --background: var(--primary-light);
+    --color: white;
+    --padding-start: 0.9rem;
+    --padding-end: 0.9rem;
+    margin-left: 0.4rem;
+    font-size: 1.05rem;
+  }
+
+  .web-nav__categories {
+    grid-area: 2 / 1;
   }
 
   .web-nav__categories-button {
     gap: 0.3rem;
-    padding: 0.4rem 0.55rem;
+    min-height: 2.6rem;
+    padding: 0.4rem 0.7rem;
     font-size: 1.05rem !important;
   }
 
-  /* 관리자처럼 버튼이 많아도 글씨가 꺾이지 않고, 넘치면 버튼째 다음 줄로 내려가게 함 */
-  .web-nav__actions {
-    flex-wrap: wrap;
-    gap: 0.25rem;
+  .web-nav__search {
+    grid-area: 2 / 2;
   }
 
-  .web-nav__actions ion-button {
-    flex-shrink: 0;
-    --padding-start: 0.6rem;
-    --padding-end: 0.6rem;
-    font-size: 0.9rem;
-    white-space: nowrap;
+  .web-nav__menu {
+    grid-area: 3 / 1 / 4 / 3;
+    justify-content: space-between;
+  }
+
+  .web-nav__menu ion-button {
+    --padding-start: 0.3rem;
+    --padding-end: 0.3rem;
+    margin-inline: 0;
+    font-size: 1.05rem;
+  }
+
+  /* 회사소개는 화면 맨 아래에도 있어서, 메뉴가 잘리지 않게 뺌 */
+  .web-nav__menu .web-nav__about {
+    display: none;
+  }
+
+  .web-nav__colors {
+    grid-area: 4 / 1 / 5 / 3;
+    margin-inline: -0.75rem;
   }
 }

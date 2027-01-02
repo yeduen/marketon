@@ -111,7 +111,7 @@ const ProductListPage: React.FC = () => {
                 <IonButton onClick={() => setReloadCount(prev => prev + 1)}>다시 시도</IonButton>
               </>
             )}
-            {status === 'ready' && total === 0 && <p>등록된 상품이 없습니다.</p>}
+            {status === 'ready' && total === 0 && <p>{search ? '검색 결과가 없습니다. 다른 낱말로 찾아보세요.' : '아직 올라온 상품이 없습니다.'}</p>}
             {status === 'ready' && products.length < total && (
               <IonButton fill="outline" onClick={() => setPage(prev => prev + 1)}>더 보기</IonButton>
             )}

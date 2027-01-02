@@ -1,19 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import {
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardTitle,
-  IonContent,
-  IonHeader,
-  IonPage,
-  IonSpinner,
-  IonText,
-  IonTitle,
-  IonToolbar
-} from '@ionic/react'
+import { IonSpinner, IonText } from '@ionic/react'
 import { authApi, type SocialProvider, type SocialSignup } from '@/api/auth'
+import AccountCard from '@/components/AccountCard'
 import SocialLoginButtons from '@/components/SocialLoginButtons'
 import RegisterPanel from '@/components/RegisterPanel'
 import { useAuth } from '@/contexts/AuthContext'
@@ -60,47 +49,30 @@ const SocialCallbackPage: React.FC<{ provider: SocialProvider }> = ({ provider }
   }, [state.isLoading, provider, search, signIn, navigate, returnTo])
 
   return (
-    <IonPage>
-      <IonHeader>
-        <IonToolbar>
-          <IonTitle>{signup ? '회원가입' : `${providerNames[provider]} 로그인`}</IonTitle>
-        </IonToolbar>
-      </IonHeader>
-
-      <IonContent className="ion-padding">
-        <IonCard className="social-login__card">
-          <IonCardHeader>
-            <IonCardTitle className="ion-text-center">
-              {signup ? '거의 다 됐습니다' : error ? '로그인하지 못했습니다' : '로그인하는 중입니다'}
-            </IonCardTitle>
-          </IonCardHeader>
-          <IonCardContent>
-            {signup ? (
-              <>
-                <p className="ion-text-center ion-margin-bottom">
-                  {signup.email || `${providerNames[provider]}${signup.name && ` ${signup.name}님`}`} 계정으로 가입합니다.<br />아래 정보만 입력하면 끝납니다.
-                </p>
-                <RegisterPanel social={{ ...signup, provider }} onDone={() => navigate(returnTo, { replace: true })} />
-              </>
-            ) : error ? (
-              <>
-                <IonText color="danger">
-                  <p role="alert" className="ion-text-center ion-margin-bottom">{error}</p>
-                </IonText>
-                <SocialLoginButtons returnTo={returnTo} />
-                <p className="ion-text-center ion-margin-top">
-                  <Link to="/login" replace>아이디로 로그인</Link>
-                </p>
-              </>
-            ) : (
-              <div className="ion-text-center" role="status" aria-label="로그인하는 중">
-                <IonSpinner />
-              </div>
-            )}
-          </IonCardContent>
-        </IonCard>
-      </IonContent>
-    </IonPage>
+    <AccountCard heading={signup ? '거의 다 됐습니다' : error ? '로그인하지 못했습니다' : '로그인하는 중입니다'}>
+      {signup ? (
+        <>
+          <p className="ion-text-center ion-margin-bottom">
+            {signup.email || `${providerNames[provider]}${signup.name && ` ${signup.name}님`}`} 계정으로 가입합니다.<br />아래 정보만 입력하면 끝납니다.
+          </p>
+          <RegisterPanel social={{ ...signup, provider }} onDone={() => navigate(returnTo, { replace: true })} />
+        </>
+      ) : error ? (
+        <>
+          <IonText color="danger">
+            <p role="alert" className="ion-text-center ion-margin-bottom">{error}</p>
+          </IonText>
+          <SocialLoginButtons returnTo={returnTo} />
+          <p className="account-card__switch">
+            <Link to="/login" replace>아이디로 로그인</Link>
+          </p>
+        </>
+      ) : (
+        <div className="ion-text-center" role="status" aria-label="로그인하는 중">
+          <IonSpinner />
+        </div>
+      )}
+    </AccountCard>
   )
 }
 

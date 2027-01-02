@@ -42,8 +42,8 @@
   --ion-font-family: var(--font-family);
   --ion-text-color: var(--text-primary);
   --page-width: 84rem;             /* 화면 내용의 가장 넓은 폭 */
-  --font-size-xs: 0.75rem;
-  --font-size-sm: 0.875rem;
+  --font-size-xs: 0.875rem;
+  --font-size-sm: 0.95rem;
   --font-size-base: 1rem;
   --font-size-lg: 1.125rem;
   --font-size-xl: 1.25rem;

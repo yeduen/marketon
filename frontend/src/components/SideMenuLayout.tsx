@@ -11,7 +11,7 @@ interface SideMenuLayoutProps {
   children: ReactNode
 }
 
-/** 마이페이지와 판매자 센터가 함께 쓰는 틀. 왼쪽(휴대폰은 위쪽)에 메뉴를 보여줌 */
+/** 마이페이지, 판매자 센터, 관리자가 함께 쓰는 틀. 왼쪽(휴대폰은 위쪽)에 메뉴를 보여줌 */
 const SideMenuLayout: React.FC<SideMenuLayoutProps> = ({ title, menu, children }) => (
   <IonPage>
     <WebNavigation />

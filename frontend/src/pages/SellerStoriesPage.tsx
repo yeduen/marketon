@@ -34,7 +34,7 @@ const SellerStoriesPage: React.FC = () => {
           <li key={story.id} style={seasonStyle(story.id)}>
             {story.cover
               ? <img className="post-rows__cover" src={story.cover} alt="" />
-              : <span className="post-rows__cover" aria-hidden="true" />}
+              : <span className="post-rows__cover post-rows__cover--empty" aria-hidden="true"><span className="season-circle">🌾</span></span>}
             <div>
               <Link to={`/farmers/${story.id}`}>{story.title}</Link>
               <small>{formatDate(story.created_at)}</small>
@@ -43,7 +43,7 @@ const SellerStoriesPage: React.FC = () => {
               <IonButton size="small" fill="outline" onClick={() => navigate(`/seller/stories/${story.id}/edit`)}>고치기</IonButton>
               <DeleteButton
                 name="이야기"
-                message={`‘${story.title}’을(를) 지울까요? 사진도 함께 지워지고, 되돌릴 수 없습니다.`}
+                message={`‘${story.title}’ 이야기를 지울까요? 사진도 함께 지워지고, 되돌릴 수 없습니다.`}
                 onDelete={async () => {
                   await storiesApi.remove(story.id)
                   list.reload()

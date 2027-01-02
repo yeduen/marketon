@@ -7,8 +7,9 @@ interface PostCardProps {
   id: number
   to: string
   title: string
-  /** 표지 사진. 없으면 excerpt를 크게 보여줌 */
+  /** 표지 사진. 없으면 emoji를 흰 동그라미에 담아 보여줌 */
   cover: string | null
+  emoji: string
   excerpt: string
   /** 맨 아래의 한 줄. 누가 썼는지나 기간 */
   footer: string
@@ -18,15 +19,15 @@ interface PostCardProps {
 }
 
 /** 농부스토리와 이벤트 목록의 한 칸 */
-const PostCard: React.FC<PostCardProps> = ({ id, to, title, cover, excerpt, footer, label, over }) => (
-  <Link to={to} className={`post-card${over ? ' post-card--over' : ''}`} style={seasonStyle(id)}>
+const PostCard: React.FC<PostCardProps> = ({ id, to, title, cover, emoji, excerpt, footer, label, over }) => (
+  <Link to={to} className={`post-card${cover ? '' : ' post-card--plain'}${over ? ' post-card--over' : ''}`} style={seasonStyle(id)}>
     {cover
       ? <img src={cover} alt="" loading="lazy" />
-      : <span className="post-card__quote title-font" aria-hidden="true"><span>{excerpt}</span></span>}
+      : <span className="post-card__picture" aria-hidden="true"><span className="season-circle">{emoji}</span></span>}
     <span className="post-card__text">
       {label && <span className="post-card__label">{label}</span>}
       <strong className="title-font">{title}</strong>
-      {cover && excerpt && <span className="post-card__excerpt">{excerpt}</span>}
+      {excerpt && <span className="post-card__excerpt">{excerpt}</span>}
       <small>{footer}</small>
     </span>
   </Link>

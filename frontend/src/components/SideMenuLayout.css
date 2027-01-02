@@ -163,16 +163,11 @@
   }
 }
 
-/* 휴대폰에서는 세 개씩 놓음. 판매자 메뉴 여섯 개는 한 줄에 들어가지 않음 */
-@media (max-width: 480px) {
+/* 휴대폰에서는 세 개씩 놓음. 메뉴가 많아 한 줄에 들어가지 않음 */
+@media (max-width: 600px) {
   .seller__menu {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-  }
-
-  /* 마이페이지 메뉴 네 개는 글자 길이에 맞추면 한 줄에 들어감 */
-  .seller__menu:has(> a:nth-of-type(4):last-child) {
-    grid-template-columns: repeat(4, auto);
   }
 
   .seller__menu a {

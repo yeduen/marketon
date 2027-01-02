@@ -7,7 +7,7 @@ import RefundForm from '@/components/RefundForm'
 import RefundPanel from '@/components/RefundPanel'
 import TrackingForm from '@/components/TrackingForm'
 import { getErrorMessage } from '@/utils/errors'
-import { formatPrice } from '@/utils/format'
+import { formatPhone, formatPrice, withRo } from '@/utils/format'
 
 interface OrderCardProps {
   order: Order
@@ -80,7 +80,7 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, received, onChange }) => {
       )}
 
       <address>
-        {order.recipient} {order.phone}<br />
+        {order.recipient} {formatPhone(order.phone)}<br />
         ({order.postal_code}) {order.address} {order.address_detail}
         {order.memo && <><br />메모: {order.memo}</>}
       </address>
@@ -126,7 +126,7 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, received, onChange }) => {
           )}
           {next && (
             <IonButton size="small" disabled={busy} onClick={() => setAsking(shipping ? 'tracking' : 'next')}>
-              {shipping ? '송장 등록하고 배송 시작' : `'${next.label}'(으)로 바꾸기`}
+              {shipping ? '송장 등록하고 배송 시작' : `${withRo(next.label)} 바꾸기`}
             </IonButton>
           )}
         </div>
@@ -149,7 +149,7 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, received, onChange }) => {
           key={next.value}
           isOpen={asking === 'next'}
           header="주문 상태 바꾸기"
-          message={`${title} 주문을 '${next.label}'(으)로 바꿀까요? 이전 단계로 되돌릴 수 없습니다.`}
+          message={`${title} 주문을 ${withRo(next.label)} 바꿀까요? 이전 단계로 되돌릴 수 없습니다.`}
           buttons={[{ text: '아니요', role: 'cancel' }, { text: '바꾸기', role: 'confirm' }]}
           onDidDismiss={({ detail }) => {
             setAsking(null)

@@ -142,6 +142,7 @@ class EventTests(PaymentTestCase):
                 'phone_token': make_phone_token(f'0109999000{number}'),
                 'postal_code': '58217', 'address': '전남 나주시 시청길 22', 'address_detail': '', **AGREED})
         self.assertEqual(self.told(), [('boss', '판매자 신청이 들어왔습니다')])
+        self.assertEqual(Notification.objects.get().link, '/admin/sellers')
         Notification.objects.all().delete()
 
         applicant = get_user_model().objects.get(username='new_seller')

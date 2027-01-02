@@ -212,7 +212,7 @@ const MyWithdrawPage: React.FC = () => {
 
   if (!done) return <ProtectedRoute component={Form} />
   return (
-    <AccountCard title="회원 탈퇴" heading="탈퇴했습니다">
+    <AccountCard heading="탈퇴했습니다">
       <div role="status">
         <p>개인정보를 지웠고 모든 기기에서 로그아웃했습니다. 그동안 마켓온을 이용해주셔서 고맙습니다.</p>
       </div>

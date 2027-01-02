@@ -42,6 +42,20 @@ small {
   font-size: 0.95rem;
 }
 
+/* 제목 옆의 개수. 예: 카테고리 7개 */
+:is(h1, h2) small {
+  font-family: var(--font-family);
+  font-size: 1.25rem;
+}
+
+/* 입력칸의 이름. Ionic은 글씨를 4분의 3으로 줄여서 보여줌 */
+ion-item ion-label.label-stacked.label-stacked {
+  max-width: 100%;
+  margin-top: 0.5rem;
+  transform: none;
+  font-size: 1rem;
+}
+
 ion-button {
   --border-radius: 10px;
   --box-shadow: none;
