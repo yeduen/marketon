@@ -87,7 +87,7 @@ const PhoneVerifyField: React.FC<PhoneVerifyFieldProps> = ({ onChange, verified,
           value={phone}
           onIonInput={e => changePhone(e.detail.value || '')}
           onKeyDown={onEnter(send)}
-          placeholder="예: 010-1234-5678"
+          placeholder="숫자만 입력"
           disabled={disabled || busy}
         />
         <IonButton slot="end" fill="outline" disabled={disabled || busy || wait > 0 || verified} onClick={send}>

@@ -79,7 +79,7 @@
 }
 
 .product-card strong {
-  margin-top: auto;
+  margin-top: 0.2rem;
   font-family: var(--title-font);
   font-size: 1.75rem;
   font-weight: 400;

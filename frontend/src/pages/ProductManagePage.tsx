@@ -60,7 +60,7 @@ const ProductManagePage: React.FC = () => {
                 <small>{product.category}{admin && product.created_by && ` · ${product.created_by}`}</small>
                 <Link to={`/products/${product.id}`}>{product.name}</Link>
                 <span>
-                  {formatPrice(product.price)} · 재고 {product.stock}개
+                  {formatPrice(product.price)} · {product.stock === 0 ? <em>품절</em> : `재고 ${product.stock}개`}
                   {!product.is_active && <strong> · 숨김</strong>}
                 </span>
               </div>

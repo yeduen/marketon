@@ -1,24 +1,6 @@
 import React, { useState, useRef, useCallback } from 'react'
-import {
-  IonButton,
-  IonIcon,
-  IonInput,
-  IonItem,
-  IonCard,
-  IonCardContent,
-  IonToast,
-  IonSpinner,
-  IonChip,
-  IonNote,
-} from '@ionic/react'
-import { 
-  add, 
-  trash, 
-  reorderThree, 
-  star, 
-  starOutline,
-  cloudUploadOutline 
-} from 'ionicons/icons'
+import { IonButton, IonIcon, IonToast } from '@ionic/react'
+import { imagesOutline, reorderThree, star, starOutline, trash } from 'ionicons/icons'
 import {
   DndContext,
   closestCenter,
@@ -32,12 +14,13 @@ import {
   arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
-  horizontalListSortingStrategy,
+  rectSortingStrategy,
 } from '@dnd-kit/sortable'
 import {
   useSortable,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import './ImageUpload.css'
 
 export interface ImageFile {
   id: string
@@ -89,95 +72,42 @@ function SortableItem({
   }
 
   return (
-    <div ref={setNodeRef} style={style}>
-      <IonCard style={{ width: '200px', margin: 0 }}>
-        <IonCardContent style={{ padding: '8px' }}>
-          {/* 이미지 헤더 */}
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'space-between', 
-            alignItems: 'center',
-            marginBottom: '8px'
-          }}>
-            <IonChip 
-              color={image.isMain ? 'primary' : 'medium'}
-            >
-              {image.isMain ? '메인' : `${image.order + 1}번`}
-            </IonChip>
-            
-            <div style={{ display: 'flex', gap: '4px' }}>
-              <IonButton
-                size="small"
-                fill="clear"
-                color={image.isMain ? 'primary' : 'medium'}
-                onClick={() => onSetMain(image.id)}
-                disabled={image.isMain}
-              >
-                <IonIcon icon={image.isMain ? star : starOutline} />
-              </IonButton>
-              
-              <IonButton
-                size="small"
-                fill="clear"
-                color="danger"
-                onClick={() => onRemove(image.id)}
-                disabled={loading}
-              >
-                <IonIcon icon={trash} />
-              </IonButton>
-            </div>
-          </div>
-
-          {/* 드래그 핸들 */}
-          <div
-            {...attributes}
-            {...listeners}
-            style={{ 
-              cursor: 'grab',
-              textAlign: 'center',
-              marginBottom: '8px'
-            }}
-          >
-            <IonIcon icon={reorderThree} color="medium" />
-          </div>
-
-          {/* 이미지 미리보기 */}
-          <div style={{ 
-            width: '100%', 
-            height: '120px', 
-            overflow: 'hidden',
-            borderRadius: '4px',
-            marginBottom: '8px'
-          }}>
-            <img
-              src={image.preview}
-              alt={image.altText}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover'
-              }}
-            />
-          </div>
-
-          {/* 이미지 정보 입력 */}
-          <IonItem style={{ '--padding-start': '0', '--padding-end': '0' }}>
-            <IonInput
-              label="설명"
-              value={image.altText}
-              onIonInput={(e) => onUpdateAltText(image.id, e.detail.value!)}
-              placeholder="이미지 설명"
-              style={{ fontSize: '12px' }}
-            />
-          </IonItem>
-
-          {/* 파일 정보 */}
-          <IonNote style={{ fontSize: '10px', color: '#666' }}>
-            {image.file.name} ({(image.file.size / 1024).toFixed(1)}KB)
-          </IonNote>
-        </IonCardContent>
-      </IonCard>
-    </div>
+    <li ref={setNodeRef} style={style}>
+      <div className="image-upload__tools">
+        <strong>{image.isMain ? '대표 사진' : `${image.order + 1}번 사진`}</strong>
+        <IonButton
+          size="small"
+          fill="clear"
+          aria-label={`${image.order + 1}번 사진을 대표로`}
+          onClick={() => onSetMain(image.id)}
+          disabled={image.isMain || loading}
+        >
+          <IonIcon icon={image.isMain ? star : starOutline} slot="icon-only" />
+        </IonButton>
+        <IonButton
+          size="small"
+          fill="clear"
+          color="danger"
+          aria-label={`${image.order + 1}번 사진 빼기`}
+          onClick={() => onRemove(image.id)}
+          disabled={loading}
+        >
+          <IonIcon icon={trash} slot="icon-only" />
+        </IonButton>
+      </div>
+      <img src={image.preview} alt={image.altText} />
+      <div {...attributes} {...listeners} className="image-upload__handle" aria-label={`${image.order + 1}번 사진 순서 바꾸기`}>
+        <IonIcon icon={reorderThree} aria-hidden="true" /> 끌어서 순서 바꾸기
+      </div>
+      <label>
+        사진 설명
+        <input
+          value={image.altText}
+          onChange={event => onUpdateAltText(image.id, event.target.value)}
+          placeholder="예: 잘 익은 딸기"
+        />
+      </label>
+    </li>
   )
 }
 
@@ -211,13 +141,13 @@ function ImageUpload({
       
       // 파일 타입 검증
       if (!file.type.startsWith('image/')) {
-        showMessage(`${file.name}은(는) 이미지 파일이 아닙니다.`)
+        showMessage(`사진 파일만 넣을 수 있습니다: ${file.name}`)
         continue
       }
 
       // 파일 크기 검증 (5MB 제한)
       if (file.size > 5 * 1024 * 1024) {
-        showMessage(`${file.name}의 크기가 너무 큽니다. (5MB 이하)`)
+        showMessage(`5MB가 넘어 넣지 못했습니다: ${file.name}`)
         continue
       }
 
@@ -236,7 +166,7 @@ function ImageUpload({
     if (newImages.length > 0) {
       const updatedImages = [...images, ...newImages]
       onImagesChange(updatedImages)
-      showMessage(`${newImages.length}개의 이미지가 추가되었습니다.`)
+      showMessage(`사진 ${newImages.length}장을 추가했습니다.`)
     }
 
     // 파일 입력 초기화
@@ -262,7 +192,7 @@ function ImageUpload({
     })
     
     onImagesChange(updatedImages)
-    showMessage('이미지가 제거되었습니다.')
+    showMessage('사진을 뺐습니다.')
   }, [images, onImagesChange])
 
   const setMainImage = useCallback((id: string) => {
@@ -271,7 +201,7 @@ function ImageUpload({
       isMain: img.id === id
     }))
     onImagesChange(updatedImages)
-    showMessage('메인 이미지가 설정되었습니다.')
+    showMessage('대표 사진을 바꿨습니다.')
   }, [images, onImagesChange])
 
   const updateAltText = useCallback((id: string, altText: string) => {
@@ -304,7 +234,7 @@ function ImageUpload({
         })
 
         onImagesChange(newImages)
-        showMessage('이미지 순서가 변경되었습니다.')
+        showMessage('사진 순서를 바꿨습니다.')
       }
     }
   }, [images, onImagesChange])
@@ -317,94 +247,56 @@ function ImageUpload({
 
   return (
     <>
-      <IonCard>
-        <IonCardContent>
-          <div style={{ marginBottom: '16px' }}>
-            <h2 className="product-form__photos">상품 사진</h2>
-            <p>상품 목록과 상품 화면 맨 위에 보입니다. {maxImages}장까지 넣을 수 있습니다 ({remainingSlots}장 남음).</p>
-          </div>
+      <fieldset className="image-upload" disabled={disabled}>
+        <legend>상품 사진</legend>
+        <p>상품 목록과 상품 화면 맨 위에 보입니다.</p>
 
-          {/* 파일 업로드 영역 */}
-          {remainingSlots > 0 && (
-            <div
-              style={{
-                border: '2px dashed #ccc',
-                borderRadius: '8px',
-                padding: '20px',
-                textAlign: 'center',
-                marginBottom: '16px',
-                cursor: disabled ? 'not-allowed' : 'pointer',
-                opacity: disabled ? 0.6 : 1,
-                backgroundColor: '#f9f9f9'
-              }}
-              onClick={disabled ? undefined : openFileDialog}
+        {images.length > 0 && (
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={images.map(img => img.id)}
+              strategy={rectSortingStrategy}
             >
-              <IonIcon 
-                icon={cloudUploadOutline} 
-                style={{ fontSize: '48px', color: '#666', marginBottom: '8px' }}
-              />
-              <p style={{ margin: '8px 0', color: '#666' }}>
-                눌러서 사진 고르기
-              </p>
-              <p style={{ fontSize: '12px', color: '#999' }}>
-                지원 형식: JPG, PNG, GIF (최대 5MB)
-              </p>
-            </div>
-          )}
+              <ul>
+                {images.map((image) => (
+                  <SortableItem
+                    key={image.id}
+                    image={image}
+                    onRemove={removeImage}
+                    onSetMain={setMainImage}
+                    onUpdateAltText={updateAltText}
+                    loading={loading || disabled}
+                  />
+                ))}
+              </ul>
+            </SortableContext>
+          </DndContext>
+        )}
 
-          {/* 숨겨진 파일 입력 */}
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple
-            accept={accept}
-            onChange={handleFileSelect}
-            style={{ display: 'none' }}
-            disabled={disabled}
-          />
+        {remainingSlots > 0 && (
+          <button type="button" className="image-upload__add" disabled={disabled || loading} onClick={openFileDialog}>
+            <IonIcon icon={imagesOutline} aria-hidden="true" />
+            <strong>사진 추가</strong>
+            <span>JPG, PNG, GIF를 한 장에 5MB까지, {images.length > 0 ? `${remainingSlots}장 더` : `${maxImages}장까지`} 넣을 수 있습니다.</span>
+          </button>
+        )}
 
-          {/* 이미지 목록 */}
-          {images.length > 0 && (
-            <DndContext
-              sensors={sensors}
-              collisionDetection={closestCenter}
-              onDragEnd={handleDragEnd}
-            >
-              <SortableContext
-                items={images.map(img => img.id)}
-                strategy={horizontalListSortingStrategy}
-              >
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
-                  {images.map((image) => (
-                    <SortableItem
-                      key={image.id}
-                      image={image}
-                      onRemove={removeImage}
-                      onSetMain={setMainImage}
-                      onUpdateAltText={updateAltText}
-                      loading={loading}
-                    />
-                  ))}
-                </div>
-              </SortableContext>
-            </DndContext>
-          )}
-
-          {/* 업로드 버튼 */}
-          {remainingSlots > 0 && (
-            <IonButton
-              expand="block"
-              fill="outline"
-              onClick={openFileDialog}
-              disabled={disabled || loading}
-              style={{ marginTop: '16px' }}
-            >
-              <IonIcon icon={add} slot="start" />
-              {loading ? <IonSpinner /> : `${remainingSlots}개 이미지 추가`}
-            </IonButton>
-          )}
-        </IonCardContent>
-      </IonCard>
+        {/* 숨겨진 파일 입력 */}
+        <input
+          ref={fileInputRef}
+          type="file"
+          multiple
+          accept={accept}
+          onChange={handleFileSelect}
+          hidden
+          aria-label="상품 사진"
+          disabled={disabled}
+        />
+      </fieldset>
 
       <IonToast
         isOpen={showToast}

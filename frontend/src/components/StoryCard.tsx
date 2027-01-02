@@ -9,6 +9,7 @@ const StoryCard: React.FC<{ story: StorySummary }> = ({ story: { seller, ...stor
     to={`/farmers/${story.id}`}
     title={story.title}
     cover={story.cover}
+    emoji="🌾"
     excerpt={story.excerpt}
     footer={seller.name + (seller.region && `, ${seller.region}`)}
   />

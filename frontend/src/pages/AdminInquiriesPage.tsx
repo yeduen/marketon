@@ -1,12 +1,10 @@
 import React, { useCallback, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { IonButton, IonPage } from '@ionic/react'
+import { IonButton } from '@ionic/react'
 import { supportApi, type Inquiry } from '@/api/support'
+import AdminLayout from '@/components/AdminLayout'
 import InquiryCard from '@/components/InquiryCard'
 import PagedList from '@/components/PagedList'
-import PageContent from '@/components/PageContent'
 import ReplyForm from '@/components/ReplyForm'
-import WebNavigation from '@/components/WebNavigation'
 import { usePagedList } from '@/hooks/usePagedList'
 import '@/components/SideMenuLayout.css'
 import './settlement.css'
@@ -55,23 +53,17 @@ const AdminInquiriesPage: React.FC = () => {
   const [answered, setAnswered] = useState(false)
 
   return (
-    <IonPage>
-      <WebNavigation />
-      <PageContent>
-        <div className="settlement settlement--admin">
-          <header>
-            <h1>1:1 문의</h1>
-            <Link to="/admin">관리자 페이지로</Link>
-          </header>
-          <p className="settlement__hint">답변을 보내면 회원에게 알림이 갑니다. 기다리는 문의는 오래된 것부터 나옵니다.</p>
-          <div className="seller__filters" role="group" aria-label="답변 여부">
-            <button type="button" className="status--preparing" aria-pressed={!answered} onClick={() => setAnswered(false)}>답변 기다림</button>
-            <button type="button" className="status--delivered" aria-pressed={answered} onClick={() => setAnswered(true)}>답변 완료</button>
-          </div>
-          <Inquiries key={String(answered)} answered={answered} />
+    <AdminLayout>
+      <div className="settlement">
+        <h1>1:1 문의</h1>
+        <p className="settlement__hint">답변을 보내면 회원에게 알림이 갑니다. 기다리는 문의는 오래된 것부터 나옵니다.</p>
+        <div className="seller__filters" role="group" aria-label="답변 여부">
+          <button type="button" className="status--preparing" aria-pressed={!answered} onClick={() => setAnswered(false)}>답변 기다림</button>
+          <button type="button" className="status--delivered" aria-pressed={answered} onClick={() => setAnswered(true)}>답변 완료</button>
         </div>
-      </PageContent>
-    </IonPage>
+        <Inquiries key={String(answered)} answered={answered} />
+      </div>
+    </AdminLayout>
   )
 }
 

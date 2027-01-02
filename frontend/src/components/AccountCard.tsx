@@ -1,47 +1,20 @@
-import React, { ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
-import {
-  IonButton,
-  IonButtons,
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardTitle,
-  IonContent,
-  IonHeader,
-  IonIcon,
-  IonPage,
-  IonTitle,
-  IonToolbar
-} from '@ionic/react'
-import { home } from 'ionicons/icons'
-import '@/components/SocialLoginButtons.css'
+import React, { type ReactNode } from 'react'
+import { IonPage } from '@ionic/react'
+import PageContent from '@/components/PageContent'
+import WebNavigation from '@/components/WebNavigation'
+import './AccountCard.css'
 
-/** 비밀번호 찾기처럼 로그인하지 않고 쓰는 작은 화면의 틀 */
-const AccountCard: React.FC<{ title: string; heading: string; children: ReactNode }> = ({ title, heading, children }) => {
-  const navigate = useNavigate()
-  return (
-    <IonPage>
-      <IonHeader>
-        <IonToolbar>
-          <IonTitle>{title}</IonTitle>
-          <IonButtons slot="end">
-            <IonButton aria-label="홈으로" onClick={() => navigate('/')}>
-              <IonIcon icon={home} slot="icon-only" />
-            </IonButton>
-          </IonButtons>
-        </IonToolbar>
-      </IonHeader>
-      <IonContent className="ion-padding">
-        <IonCard className="social-login__card">
-          <IonCardHeader>
-            <IonCardTitle className="ion-text-center">{heading}</IonCardTitle>
-          </IonCardHeader>
-          <IonCardContent>{children}</IonCardContent>
-        </IonCard>
-      </IonContent>
-    </IonPage>
-  )
-}
+/** 로그인, 회원가입, 비밀번호 찾기처럼 로그인하지 않고 쓰는 작은 화면의 틀 */
+const AccountCard: React.FC<{ heading: ReactNode; children: ReactNode }> = ({ heading, children }) => (
+  <IonPage>
+    <WebNavigation />
+    <PageContent>
+      <section className="account-card">
+        <h1>{heading}</h1>
+        {children}
+      </section>
+    </PageContent>
+  </IonPage>
+)
 
 export default AccountCard

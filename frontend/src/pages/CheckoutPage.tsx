@@ -10,7 +10,7 @@ import PageContent from '@/components/PageContent'
 import WebNavigation from '@/components/WebNavigation'
 import { useCart } from '@/contexts/CartContext'
 import { getErrorMessage } from '@/utils/errors'
-import { formatPrice } from '@/utils/format'
+import { formatPhone, formatPrice } from '@/utils/format'
 import { describePaymentError, openPaymentWindow } from '@/utils/tossPayments'
 import './shop.css'
 
@@ -44,7 +44,7 @@ const CheckoutPage: React.FC = () => {
         setForm({
           ...emptyShipping,
           recipient: profile.first_name || '',
-          phone: profile.phone_number || '',
+          phone: formatPhone(profile.phone_number),
           postal_code: profile.postal_code,
           address: profile.address,
           address_detail: profile.address_detail,

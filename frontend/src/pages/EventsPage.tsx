@@ -35,6 +35,7 @@ const EventsPage: React.FC = () => {
                   to={`/events/${event.id}`}
                   title={event.title}
                   cover={event.cover}
+                  emoji="🎁"
                   excerpt={event.excerpt}
                   footer={describePeriod(event)}
                   label={eventLabels[event.status]}

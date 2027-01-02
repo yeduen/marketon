@@ -102,7 +102,7 @@ def paid_out(settlement, actor):
 
 
 def seller_applied(user):
-    notify(admins(), Kind.MEMBER, '판매자 신청이 들어왔습니다', user.username, '/admin', user)
+    notify(admins(), Kind.MEMBER, '판매자 신청이 들어왔습니다', user.username, '/admin/sellers', user)
 
 
 def seller_approved(user, actor):

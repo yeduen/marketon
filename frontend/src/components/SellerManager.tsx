@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react'
 import { IonButton, IonSpinner } from '@ionic/react'
 import { membersApi, type Member } from '@/api/members'
 import { getErrorMessage } from '@/utils/errors'
+import { formatPhone } from '@/utils/format'
+import '@/pages/AdminPage.css'
 
 /** 관리자 페이지에서 회원을 입점 판매자로 지정하거나 해제하는 부분 */
 const SellerManager: React.FC = () => {
@@ -51,9 +53,9 @@ const SellerManager: React.FC = () => {
   }
 
   return (
-    <section className="admin-page__section">
+    <section>
       <div className="admin-page__title">
-        <h2>입점 판매자 관리 <small>회원 {total}명</small></h2>
+        <h1>판매자 승인 <small>회원 {total}명</small></h1>
         <form className="admin-page__search" role="search" onSubmit={handleSearch}>
           <input
             type="search"
@@ -77,7 +79,7 @@ const SellerManager: React.FC = () => {
               {member.is_seller && <span className="admin-page__badge">판매자</span>}
               {member.is_staff && <span className="admin-page__badge">관리자</span>}
               {member.seller_requested && <span className="admin-page__badge admin-page__badge--waiting">승인 대기</span>}
-              <small>{[member.email, member.phone_number, member.address].filter(Boolean).join(' · ')}</small>
+              <small>{[member.email, formatPhone(member.phone_number), member.address].filter(Boolean).map(text => <span key={text}>{text}</span>)}</small>
             </div>
             {member.seller_requested && (
               <div className="admin-page__decision">

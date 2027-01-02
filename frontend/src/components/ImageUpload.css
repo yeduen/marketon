@@ -1,0 +1,112 @@
+.image-upload {
+  margin: var(--spacing-lg) 0;
+  padding: var(--spacing-md);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.image-upload legend {
+  padding: 0 var(--spacing-sm);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.image-upload p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.image-upload ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+  gap: var(--spacing-md);
+  margin: var(--spacing-md) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.image-upload li {
+  padding: var(--spacing-sm) var(--spacing-md) var(--spacing-md);
+  border-radius: var(--radius-md);
+  background: var(--background-light);
+}
+
+.image-upload__tools {
+  display: flex;
+  align-items: center;
+}
+
+.image-upload__tools strong {
+  flex: 1;
+}
+
+.image-upload__tools ion-button {
+  --padding-start: 0.35rem;
+  --padding-end: 0.35rem;
+}
+
+.image-upload img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.image-upload__handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  color: var(--text-secondary);
+  cursor: grab;
+  touch-action: none;
+}
+
+.image-upload label {
+  font-weight: 600;
+}
+
+.image-upload label input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: var(--spacing-xs);
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: var(--radius-md);
+  background: white;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 400;
+}
+
+.image-upload__add {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  width: 100%;
+  margin-top: var(--spacing-md);
+  padding: 1.5rem 1rem;
+  border: 2px dashed var(--season-green);
+  border-radius: var(--radius-lg);
+  background: var(--green-tint);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.image-upload__add ion-icon {
+  color: var(--season-green);
+  font-size: 2.75rem;
+}
+
+.image-upload__add strong {
+  font-size: 1.2rem;
+}
+
+.image-upload__add:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
